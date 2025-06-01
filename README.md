@@ -9,7 +9,7 @@
 
     1.	cd to flask-server folder
 	2.	export FLASK_APP=server.py export FLASK_ENV=development flask run
-	3.  again flask run
+	3.	again flask run
 	4.	a second terminal 
 	5.	cd to client folder
 	6.	npm start
