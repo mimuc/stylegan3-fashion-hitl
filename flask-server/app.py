@@ -3,6 +3,7 @@ from flask_cors import CORS
 import json
 import os
 import latent_manipulation
+import eeg_ratings
 
 
 app = Flask(__name__)
@@ -220,8 +221,26 @@ def ratings():
 @app.route("/ratings/<int:user_id>", methods=["GET"])
 def get_user_ratings(user_id):
     user_ratings = load_user_ratings(user_id)
-    #als Python Dictionary zurückgeben
     return jsonify(user_ratings)
+
+# Neuer Endpunkt für EEG-Bewertungen
+@app.route("/eeg_ratings", methods=["POST"])
+def post_eeg_rating():
+    data = request.json
+    
+    # Erforderliche Daten aus der Anfrage extrahieren
+    user_id = data.get('userId')
+    iteration = data.get('iteration')
+    image_index = data.get('imageIndex') 
+    rating = data.get('rating')
+    
+    if None in [user_id, iteration, image_index, rating]:
+        return jsonify({"error": "Unvollständige Daten"}), 400
+        
+    # EEG-Bewertung speichern
+    result = eeg_ratings.save_eeg_rating(user_id, iteration, image_index, rating)
+    
+    return jsonify(result)
 
 #Lösche alles 
 @app.route("/delete_all_userIDs", methods=["POST", "OPTIONS"])

@@ -8,7 +8,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 
 export default function ImageRatingComponent() {
 
-    // Anfängliche Platzhalter, bis Bilder geladen sind
+
     const placeholderImage = ["images/original.png"];
 
     const [currentIteration, setCurrentIteration] = useState(0);
@@ -25,6 +25,8 @@ export default function ImageRatingComponent() {
     const [ratedImages, setRatedImages] = useState({});
     const [userDataInitialized, setUserDataInitialized] = useState(false);
     const [isResetting, setIsResetting] = useState(false);
+    const [showPreview, setShowPreview] = useState(false);
+    const [previewTimer, setPreviewTimer] = useState(null);
 
     // Laden/Erstellen Benutzerdaten, immer aufgerufen, wenn komponente geladen oder sich in dem Abhängigkeiten der Arrays
     // am ende was ändert
@@ -115,7 +117,7 @@ export default function ImageRatingComponent() {
                     setCurrentImages(serverImages);
                     setImagesLoaded(true);
                 } else {
-                    // Wenn keine Bilder für die aktuelle Iteration vorhanden sind, generierte anfordern
+                    // keine Bilder für die aktuelle Iteration vorhanden sind, nimm generierte
                     console.log("Keine Bilder für die aktuelle Iteration gefunden, fordere neue an...");
                     fetch(`http://127.0.0.1:5000/get_initial_images/${id}`)
                         .then(response => response.json())
@@ -126,7 +128,7 @@ export default function ImageRatingComponent() {
                                 );
                                 setCurrentImages(serverImages);
                                 setImagesLoaded(true);
-                                console.log("Generierte Bilder geladen:", serverImages);
+
                             }
                         })
                         .catch(error => console.error("Fehler beim Laden der generierten Bilder:", error));
@@ -143,8 +145,39 @@ export default function ImageRatingComponent() {
         }
     }, [userId, userDataInitialized]);
 
+    // Starte den erstes 3 sek bild, wenn die Bilder geladen wurden
+    useEffect(() => {
+        if (imagesLoaded && currentImages.length > 0 && !showPreview) {
+            console.log("Starte ersten Bildvorschau-Zyklus...");
+            setTimeout(() => {
+                startImage3sec();
+            }, 1000); // Kurze Verzögerung für bessere UX
+        }
 
+    }, [imagesLoaded, currentImages.length]);
 
+    // Auto-Bildwechsel mit 3-Sekunden Vorschau
+    // Starte den Prozess mit 3-Sekunden Vorschau → dann Rating
+    useEffect(() => {
+        if (imagesLoaded && currentImages.length > 0) {
+            startImage3sec();
+        }
+
+    }, [imagesLoaded, currentImages, currentImageIndex]);
+
+    // 3 sek Bild
+    const startImage3sec = () => {
+
+        setShowPreview(true);
+        //  Timer für 3 Sekunden
+        clearTimeout(previewTimer);
+        const timer = setTimeout(() => {
+            // Nach 3 Sekunden Rating-Interface zeigen
+            setShowPreview(false);
+        }, 3000);
+
+        setPreviewTimer(timer);
+    };
     // setzte ratings zurück
     const resetRating = () => {
         setNewRating(0);
@@ -175,6 +208,7 @@ export default function ImageRatingComponent() {
         setHasRated(false);
     };
 
+    //currently not needed
     const prevImage = () => {
         if (!hasRated) {
             // Prüfen, ob das aktuelle Bild bereits in einer früheren Sitzung bewertet wurde
@@ -248,7 +282,7 @@ export default function ImageRatingComponent() {
                 setCurrentImageIndex(0);
                 setHasRated(false);
                 setNewRating(0);
-                // Sofort generierte Bilder laden, statt Defaults zu verwenden
+                // Sofort generierte Bilder laden
                 // Server-Anfrage für generierte Bilder senden
                 fetch(`http://127.0.0.1:5000/get_initial_images/${newUserId}`)
                     .then(response => response.json())
@@ -264,7 +298,7 @@ export default function ImageRatingComponent() {
                     })
                     .catch(error => console.error("Fehler beim Laden der initialen Bilder:", error));
 
-                // Zusätzliche Aktionen nur bei manueller Erstellung
+                // Zusätzliche Aktionen bei manueller Erstellung
                 if (isManualCreation) {
                     setIsResetting(false);
                     setAlertTitle("New User Created");
@@ -295,11 +329,11 @@ export default function ImageRatingComponent() {
 
     const handleAddRating = () => {
         // Bild bereits bewertet ? Erstelle Schlüssel für das aktuelle Bild,
-        //  aus der Iteration und dem Bildindex
+        // aus der Iteration und dem Bildindex
         const imageKey = `${currentIteration}_${currentImageIndex}`;
 
-        // Prüfen der Bewertungsgröße - falls 0, verwende 5 als Standardwert
-        const ratingValue = newRating === 0 ? 5 : newRating;
+        // Prüfen der Bewertungsgröße - falls 0, verwende 0 als Standardwert
+        const ratingValue = newRating === 0 ? 0 : newRating;
 
         //Aktuelles Bild bereits bewertet? Gehe einfach zum nächsten Bild
         if (ratedImages[imageKey]) {
@@ -336,25 +370,23 @@ export default function ImageRatingComponent() {
                 setCount(newCount);
                 setHasRated(true);
 
-                // Automatisch zum nächsten Bild wechseln
-                setCurrentImageIndex((prevIndex) => (prevIndex + 1) % currentImages.length);
+                // Zum nächsten Bild gehen und den Vorschau
+                const nextIndex = (currentImageIndex + 1) % currentImages.length;
+                setCurrentImageIndex(nextIndex);
                 setNewRating(0);
                 setHasRated(false);
 
-                // Neue Bilder für die nächste Iteration setzen, wenn vorhanden
-                if (data.newImagesAvailable && data.images) {
-                    const serverImages = data.images.map(
-                        img => `http://127.0.0.1:5000/images/${img}`
-                    );
-
-                }
+                // Verzögerung dann die 3 sek image starten
+                setTimeout(() => {
+                    startImage3sec();
+                }, 500);
 
                 // Nach 4 Bewertungen zur nächsten Iteration
                 if (count === 3) {
                     additeration();
                     setCount(0);
 
-                    // Wenn wir eine neue Iteration beginnen, laden wir die neuen Bilder
+                    // Neue Iteration beginnen, neu generierte Bilder
                     if (data.newImagesAvailable && data.images) {
                         const serverImages = data.images.map(
                             img => `http://127.0.0.1:5000/images/${img}`
@@ -406,19 +438,16 @@ export default function ImageRatingComponent() {
                 // Benutzer hat Bild bewertet, state ist für navigation
                 setHasRated(true);
 
-                // Automatisch zum nächsten Bild wechseln
-                setCurrentImageIndex((prevIndex) => (prevIndex + 1) % currentImages.length);
+                // Nächstes Bild gehen & den Vorschau-Zyklus starten
+                const nextIndex = (currentImageIndex + 1) % currentImages.length;
+                setCurrentImageIndex(nextIndex);
                 setNewRating(0);
                 setHasRated(false);
 
-                // Neue Bilder für die nächste Iteration setzen
-                if (data.newImagesAvailable && data.images) {
-                    const serverImages = data.images.map(
-                        //Bildpfade mit Server URL ergänzen
-                        img => `http://127.0.0.1:5000/images/${img}`
-                    );
-
-                }
+                // Nach kurzer Verzögerung automatisch die Vorschau für das nächste Bild starten
+                setTimeout(() => {
+                    startImage3sec();
+                }, 500);
 
                 // Nach 4 Bewertungen zur nächsten Iteration 
                 if (count === 3) {
@@ -428,10 +457,10 @@ export default function ImageRatingComponent() {
 
                     //Neue It, lade neuen Bilder
                     if (data.newImagesAvailable && data.images) {
-                        const serverImages = data.images.map(
+                        const newServerImages = data.images.map(
                             img => `http://127.0.0.1:5000/images/${img}`
                         );
-                        setCurrentImages(serverImages);
+                        setCurrentImages(newServerImages);
                     }
                 }
             })
@@ -581,42 +610,63 @@ export default function ImageRatingComponent() {
                         alt={`Bild ${currentImageIndex + 1}`}
                         style={{ maxWidth: '100%', maxHeight: '50vh', padding: '5px' }}
                     />
+
+                    {showPreview && (
+                        <div style={{
+                            position: 'absolute',
+                            top: '20',
+                            right: '10px',
+                            background: 'rgba(0,0,0,0.7)',
+                            color: 'white',
+                            padding: '5px 10px',
+                            borderRadius: '5px',
+                            fontSize: '14px'
+                        }}>
+                            Recording brain activity
+                        </div>
+                    )}
                 </div>
             </div>
 
+            {!showPreview && (
+                <>
+                    <div style={{ width: '100%', maxWidth: '400px', margin: '20px 0' }}>
+                        <DiscreteSlider onChange={(value) => setNewRating(value)} value={newRating} />
+                    </div>
 
-            <div style={{ width: '100%', maxWidth: '400px', margin: '20px 0' }}>
-                <DiscreteSlider onChange={(value) => setNewRating(value)} value={newRating} />
-            </div>
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
+                        <Button
+                            onClick={handleAddRating}
+                            variant="contained"
+                            color="primary"
+                        >
+                            Confirm Rating
+                        </Button>
 
+                        <Button
+                            onClick={handleNoOpinion}
+                            variant="outlined"
+                            color="primary"
+                        >
+                            No Opinion
+                        </Button>
+                    </div>
+                </>
+            )}
 
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
-                <Button
-                    onClick={handleAddRating}
-                    variant="contained"
-                    color="primary"
-                >
-                    Confirm Rating
-                </Button>
+            {/* Vorschau-Info anzeigen, wenn im Vorschaumodus
+            {showPreview && (
+                <div style={{
+                    marginTop: '20px',
+                    padding: '15px',
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: '5px',
+                    textAlign: 'center'
+                }}>
+                    <p>Bitte warten Sie, während das EEG aufgenommen wird...</p>
+                </div>
+            )} */}
 
-                <Button
-                    onClick={handleNoOpinion}
-                    variant="outlined"
-                    color="primary"
-                >
-                    No Opinion
-                </Button>
-
-                {/* <IconButton
-                    onClick={resetRating}
-                    color="default"
-                    title="Bewertung zurücksetzen"
-                >
-                    <RestartAltIcon />
-                </IconButton> */}
-            </div>
-
-           
             <Dialog
                 open={openAlert}
                 onClose={handleCloseAlert}

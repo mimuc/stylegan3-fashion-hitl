@@ -10,7 +10,7 @@ def ensure_directories():
     os.makedirs(images_dir, exist_ok=True)
     return images_dir
 
-# Laden vorhandener Vektoren für einen Benutzer oder Erstellen einer neuen Vektordatei
+#  vorhandener Vektoren 
 def load_user_vectors(user_id):
     server_dir = os.path.dirname(os.path.abspath(__file__))
     vectors_dir = os.path.join(server_dir, "vectors")
@@ -19,20 +19,20 @@ def load_user_vectors(user_id):
     vectors_filename = f"user{user_id}_vectors.npy"
     vectors_filepath = os.path.join(vectors_dir, vectors_filename)
     
-    # Wenn die Datei existiert, lade sie
+  
     if os.path.exists(vectors_filepath):
         try:
             vectors_data = np.load(vectors_filepath, allow_pickle=True).item()
             return vectors_data
         except Exception as e:
             print(f"Fehler beim Laden der Vektordatei: {e}")
-            # Falls beschädigt, erstelle eine neue
+           
             return {}
     else:
-        # Wenn nicht existiert, erstelle ein leeres Dictionary
+       
         return {}
 
-# Speichern der Vektoren für einen Benutzer
+#
 def save_user_vectors(user_id, vectors_data):
     server_dir = os.path.dirname(os.path.abspath(__file__))
     vectors_dir = os.path.join(server_dir, "vectors")
@@ -53,20 +53,20 @@ def generate_new_images_for_iteration(user_id, iteration, num_images=4):
     # Bilder und Vektoren generieren
     new_vectors = []
     filenames = []
-    colors = ["blue", "red", "green", "white", "lila", "yellow"]
+    colors = ["blue", "red", "green", "lila", "yellow"]
     
     for i in range(num_images):
         # Zufällige Farbe
         color = random.choice(colors)
         
-        # Latenten Vektor generieren (800-dimensional)
+        # Latenten Vektor (800-dimensional) wie später Bilder
         vector = np.random.randn(800)
         new_vectors.append(vector)
         
-        # Helligkeitswert 
+        ########## erstmal Farben als dummy Bilder ########## 
         brightness = round(np.random.uniform(5.0, 7.0), 4)
         
-        # Eindeutiger Dateiname
+        # Dateiname
         filename = f"img_{color}_{brightness}.png"
         filepath = os.path.join(images_dir, filename)
         
@@ -77,14 +77,12 @@ def generate_new_images_for_iteration(user_id, iteration, num_images=4):
             img_color = (255, 0, 0)
         elif color == "green":
             img_color = (0, 255, 0)
-        elif color == "white":
-            img_color = (255, 255, 255)
         elif color == "lila":
             img_color = (128, 0, 128)
-        else:  # yellow
-            img_color = (255, 255, 0)
+        else: 
+            img_color = (255, 255, 347)
         
-        # Dummy-Bild 
+        # Dummy-Bild erstellen
         img = Image.new("RGB", (512, 512), img_color)
         img.save(filepath)
         
@@ -97,10 +95,10 @@ def generate_new_images_for_iteration(user_id, iteration, num_images=4):
     iteration_key = f"it{iteration}"
     all_vectors[iteration_key] = np.array(new_vectors)
     
-    # Speichere alle Vektoren zurück
+    # Speichere alle Vektoren für user X
     vectors_filename = save_user_vectors(user_id, all_vectors)
     
-    # Rückgabe mit allen relevanten Informationen
+    # Rückgabe mit allen Informationen
     return {
         "filenames": filenames,
         "vectors": new_vectors,
@@ -124,7 +122,7 @@ def get_vectors_for_iteration(user_id, iteration):
         print(f"Keine Vektoren für Benutzer {user_id}, Iteration {iteration} gefunden.")
         return None
 
-# Wenn direkt ausgeführt, generiere Beispielbilder
+# generiere Beispielbilder, bei direkter Ausführung
 if __name__ == "__main__":
     ensure_directories()
     vectors = []
@@ -136,8 +134,8 @@ if __name__ == "__main__":
         img_array = np.clip((vector[:3] * 255).astype(np.uint8), 0, 255)
         img = Image.new("RGB", (100, 100), tuple(img_array))
         img.save(f"images/img_{i}.png")
-    
-    # Beispielweise Speichern im neuen Format
+        
+    # np format um vektoren ohne verlust zu speichern
     example_vectors = {"it0": np.array(vectors)}
     np.save("vectors/example_vectors.npy", example_vectors)
 
