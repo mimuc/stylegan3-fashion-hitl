@@ -1,3 +1,5 @@
+.venv
+
 ./flask-server/new_venv/
 new_venv/
 **/new_venv/
