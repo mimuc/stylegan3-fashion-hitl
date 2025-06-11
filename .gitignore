@@ -1,3 +1,7 @@
+# OS-specific
+.DS_Store
+Thumbs.db
+
 .venv
 
 ./flask-server/new_venv/
@@ -9,8 +13,6 @@ vectors/
 ./flask-server/images/
 images/
 **/images/
-package-lock.json
-package.json
 # dependencies
 client/node_modules/
 
@@ -38,9 +40,6 @@ client/.idea/
 client/*.sublime-project
 client/*.sublime-workspace
 
-# OS-specific
-client/.DS_Store
-client/Thumbs.db
 
 # optional cache files
 client/.cache/
