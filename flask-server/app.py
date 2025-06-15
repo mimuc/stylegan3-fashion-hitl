@@ -18,7 +18,7 @@ USER_RATINGS_PREFIX = 'user'
 USER_RATINGS_SUFFIX = '.json'
 IMAGES_DIR = latent_manipulation.ensure_directories()
 
-GEN_SERVER_URL = "https://jupyter.medien.ifi.lmu.de:50010"
+GEN_SERVER_URL = "http://jupyter.medien.ifi.lmu.de:50010"
 
 @app.route('/api/')
 def index():
@@ -364,13 +364,46 @@ def get_initial_images(user_id):
 
 @app.route("/api/gen-server/status", methods=["GET", "POST"])
 def generate_server_status():
-    # Fetch the status from the generation server using GEN_SERVER_URL and return it
+    '''
+    Get the status of the generation server
+    This endpoint is used to check the status of the generation server.
+    '''
     try:
-        response = requests.get(f"{GEN_SERVER_URL}/status")
+        response = requests.get(f"{GEN_SERVER_URL}")
         if response.status_code == 200:
             return jsonify(response.json())
         else:
             return jsonify({"error": "Failed to fetch status from generation server"}), response.status_code
+    except requests.RequestException as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/gen-server/load_model", methods=["GET", "POST"])
+def load_generation_model():
+    '''
+    Trigger the model loading on the generation server
+    This endpoint is used to load the model on the generation server.
+    '''
+    try:
+        response = requests.post(f"{GEN_SERVER_URL}/load_model")
+        if response.status_code == 200:
+            return jsonify(response.json())
+        else:
+            return jsonify({"error": "Failed to load model on generation server"}), response.status_code
+    except requests.RequestException as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/gen-server/unload_model", methods=["GET", "POST"])
+def unload_generation_model():
+    '''
+    Trigger the model unloading on the generation server
+    This endpoint is used to unload the model from the generation server.
+    '''
+    try:
+        response = requests.post(f"{GEN_SERVER_URL}/unload_model")
+        if response.status_code == 200:
+            return jsonify(response.json())
+        else:
+            return jsonify({"error": "Failed to unload model on generation server"}), response.status_code
     except requests.RequestException as e:
         return jsonify({"error": str(e)}), 500
 
