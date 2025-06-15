@@ -1,6 +1,7 @@
 import os
 import requests
 import json
+import glob
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
@@ -26,6 +27,15 @@ def index():
         "message": "Welcome to the API server.",
         "status": "running"
     })
+
+@app.route('/api/members', methods=['GET'])
+def get_members():
+    memberCount = len(glob.glob(f'{get_user_data_dir()}/*.json'))
+    return jsonify({
+        "message": "Member count retrieved successfully.",
+        "memberCount": memberCount
+    })
+
 
 # Endpoint - neuer User
 @app.route("/api/create_user", methods=["POST"])

@@ -4,7 +4,7 @@ module.exports = function (app) {
     app.use(
         '/members',
         createProxyMiddleware({
-            target: 'http://127.0.0.1:5000',
+            target: 'https://genfashioneeg.medien.ifi.lmu.de/api',
             changeOrigin: true,
         })
     );
@@ -12,7 +12,7 @@ module.exports = function (app) {
     app.use(
         '/ratings',
         createProxyMiddleware({
-            target: 'http://127.0.0.1:5000/ratings',
+            target: 'https://genfashioneeg.medien.ifi.lmu.de/api',
             changeOrigin: true,
         })
     );
