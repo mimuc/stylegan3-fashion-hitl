@@ -8,3 +8,10 @@ htmlcov/
 docs/_build/
 
 .ipynb_checkpoints/
+
+
+bin/
+lib/
+lib64/
+lib64
+pyvenv.cfg
