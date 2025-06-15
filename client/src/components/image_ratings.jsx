@@ -654,19 +654,6 @@ export default function ImageRatingComponent() {
                 </>
             )}
 
-            {/* Vorschau-Info anzeigen, wenn im Vorschaumodus
-            {showPreview && (
-                <div style={{
-                    marginTop: '20px',
-                    padding: '15px',
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: '5px',
-                    textAlign: 'center'
-                }}>
-                    <p>Bitte warten Sie, während das EEG aufgenommen wird...</p>
-                </div>
-            )} */}
-
             <Dialog
                 open={openAlert}
                 onClose={handleCloseAlert}

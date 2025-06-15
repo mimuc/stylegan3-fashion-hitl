@@ -4,9 +4,68 @@ import numpy as np
 import re
 
 
+'''Utility functions for managing user data and ratings in a Flask server application.
+This module provides functions to handle user ratings, load and save user data, and manage user directories.
+'''
+
+def get_user_data_dir():
+    '''Returns the directory where user data is stored.
+    If the directory does not exist, it will be created.
+
+    Returns:
+        str: The path to the user data directory.
+    '''
+    server_dir = os.path.dirname(os.path.abspath(__file__))
+    user_data_dir = os.path.join(server_dir, "user-data")
+    
+    # Create user-data directory if it doesn't exist
+    if not os.path.exists(user_data_dir):
+        os.makedirs(user_data_dir)
+    
+    return user_data_dir
+
+
+# gibt directory zurück in Form userX.json
+def get_user_ratings_file(user_id):
+    
+    server_dir = get_user_data_dir()
+    return os.path.join(server_dir, f"{USER_RATINGS_PREFIX}{user_id}{USER_RATINGS_SUFFIX}")
+
+#  Laden der Bewertungen, für userX
+def load_user_ratings(user_id):
+    ratings_file = get_user_ratings_file(user_id)
+    if os.path.exists(ratings_file):
+        with open(ratings_file, 'r') as f:
+            try:
+                #lese
+                data = json.load(f)
+                
+                #  nicht? dann erstelle Leeres
+                if not data:
+                    data = {}
+                # gebe Daten zurück
+                return data
+            except json.JSONDecodeError:
+                print(f"Fehler beim Laden der JSON-Datei für User {user_id}, erstelle neue Struktur")
+                return {}
+    else:
+        print(f"Datei {ratings_file} existiert nicht, erstelle neue")
+        # Datei mit Grundstruktur
+        data = {}
+        with open(ratings_file, 'w') as f:
+            # Leere Struktur als json geschrieben mit zwei Einrückungen für bessere Lesbarkeit
+            json.dump(data, f, indent=2)
+        return data
+
+# Speicher Bewertungen für UserX
+def save_user_ratings(user_id, ratings):
+    ratings_file = get_user_ratings_file(user_id)
+    with open(ratings_file, 'w') as f:
+        json.dump(ratings, f, indent=2)
+        
 
 def get_current_user_id():
-    server_dir = os.path.dirname(os.path.abspath(__file__))
+    server_dir = get_user_data_dir()
 
     # Alle JSON-Dateien im Verzeichnis finden
     json_files = [f for f in os.listdir(server_dir) if f.endswith('.json')]
@@ -27,7 +86,7 @@ def get_current_user_id():
       
       
 def get_vectors_and_ratings(user_id):
-    server_dir = os.path.dirname(os.path.abspath(__file__))
+    server_dir = get_user_data_dir()
     json_path= os.path.join(server_dir, f"user{user_id}.json")
     if not os.path.exists(json_path):
         raise FileNotFoundError(f"Benutzerdatei nicht gefunden: {json_path}")

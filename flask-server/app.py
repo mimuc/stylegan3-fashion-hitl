@@ -4,7 +4,7 @@ import json
 import os
 import latent_manipulation
 import eeg_ratings
-
+from utils import get_user_ratings_file, load_user_ratings, save_user_ratingsm, get_user_data_dir
 
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS"], "allow_headers": ["Content-Type"]}})
@@ -14,59 +14,6 @@ USER_RATINGS_PREFIX = 'user'
 USER_RATINGS_SUFFIX = '.json'
 IMAGES_DIR = latent_manipulation.ensure_directories()
 
-
-################### HELPERS ###################
-
-def get_user_data_dir():
-    server_dir = os.path.dirname(os.path.abspath(__file__))
-    user_data_dir = os.path.join(server_dir, "user-data")
-    
-    # Create user-data directory if it doesn't exist
-    if not os.path.exists(user_data_dir):
-        os.makedirs(user_data_dir)
-    
-    return user_data_dir
-
-# gibt directory zurück in Form userX.json
-def get_user_ratings_file(user_id):
-    
-    server_dir = get_user_data_dir()
-    return os.path.join(server_dir, f"{USER_RATINGS_PREFIX}{user_id}{USER_RATINGS_SUFFIX}")
-
-#  Laden der Bewertungen, für userX
-def load_user_ratings(user_id):
-    ratings_file = get_user_ratings_file(user_id)
-    if os.path.exists(ratings_file):
-        with open(ratings_file, 'r') as f:
-            try:
-                #lese
-                data = json.load(f)
-                
-                #  nicht? dann erstelle Leeres
-                if not data:
-                    data = {}
-                # gebe Daten zurück
-                return data
-            except json.JSONDecodeError:
-                print(f"Fehler beim Laden der JSON-Datei für User {user_id}, erstelle neue Struktur")
-                return {}
-    else:
-        print(f"Datei {ratings_file} existiert nicht, erstelle neue")
-        # Datei mit Grundstruktur
-        data = {}
-        with open(ratings_file, 'w') as f:
-            # Leere Struktur als json geschrieben mit zwei Einrückungen für bessere Lesbarkeit
-            json.dump(data, f, indent=2)
-        return data
-
-# Speicher Bewertungen für UserX
-def save_user_ratings(user_id, ratings):
-    ratings_file = get_user_ratings_file(user_id)
-    with open(ratings_file, 'w') as f:
-        json.dump(ratings, f, indent=2)
-        
-
-################### ENDPOINTS ###################
 
 @app.route('/')
 def index():
@@ -237,25 +184,6 @@ def ratings():
 def get_user_ratings(user_id):
     user_ratings = load_user_ratings(user_id)
     return jsonify(user_ratings)
-
-# Neuer Endpunkt für EEG-Bewertungen
-@app.route("/eeg_ratings", methods=["POST"])
-def post_eeg_rating():
-    data = request.json
-    
-    # Erforderliche Daten aus der Anfrage extrahieren
-    user_id = data.get('userId')
-    iteration = data.get('iteration')
-    image_index = data.get('imageIndex') 
-    rating = data.get('rating')
-    
-    if None in [user_id, iteration, image_index, rating]:
-        return jsonify({"error": "Unvollständige Daten"}), 400
-        
-    # EEG-Bewertung speichern
-    result = eeg_ratings.save_eeg_rating(user_id, iteration, image_index, rating)
-    
-    return jsonify(result)
 
 #Lösche alles 
 @app.route("/delete_all_userIDs", methods=["POST", "OPTIONS"])
