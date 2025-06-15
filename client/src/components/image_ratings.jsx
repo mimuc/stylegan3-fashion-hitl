@@ -57,7 +57,7 @@ export default function ImageRatingComponent() {
 
     // rufe endpunkt auf, der die Bewertungsdaten für User X abruft
     const loadUserData = (id) => {
-        fetch(`http://127.0.0.1:5000/ratings/${id}`)
+        fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${id}`)
             // HTTP Response -> Json & .then für asynchrone Antwortverarbeitung
             .then(response => response.json())
             .then(data => {
@@ -111,7 +111,7 @@ export default function ImageRatingComponent() {
                     // Server-URL 
                     const serverImages = data[currentIterKey].images.map(
                         // URLS zeigen direkt auf Bildresourcen auf dem Server
-                        img => `http://127.0.0.1:5000/images/${img}`
+                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                     );
                     // Aktualisieren mit Server-Pfaden
                     setCurrentImages(serverImages);
@@ -119,12 +119,12 @@ export default function ImageRatingComponent() {
                 } else {
                     // keine Bilder für die aktuelle Iteration vorhanden sind, nimm generierte
                     console.log("Keine Bilder für die aktuelle Iteration gefunden, fordere neue an...");
-                    fetch(`http://127.0.0.1:5000/get_initial_images/${id}`)
+                    fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${id}`)
                         .then(response => response.json())
                         .then(imageData => {
                             if (imageData.images && imageData.images.length > 0) {
                                 const serverImages = imageData.images.map(
-                                    img => `http://127.0.0.1:5000/images/${img}`
+                                    img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                                 );
                                 setCurrentImages(serverImages);
                                 setImagesLoaded(true);
@@ -259,7 +259,7 @@ export default function ImageRatingComponent() {
         }
 
         // Post-Anfrage -> Erstellen neuen Benutzers
-        fetch("http://127.0.0.1:5000/create_user", {
+        fetch("https://genfashioneeg.medien.ifi.lmu.de/api/create_user", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -284,12 +284,12 @@ export default function ImageRatingComponent() {
                 setNewRating(0);
                 // Sofort generierte Bilder laden
                 // Server-Anfrage für generierte Bilder senden
-                fetch(`http://127.0.0.1:5000/get_initial_images/${newUserId}`)
+                fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${newUserId}`)
                     .then(response => response.json())
                     .then(data => {
                         if (data.images && data.images.length > 0) {
                             const serverImages = data.images.map(
-                                img => `http://127.0.0.1:5000/images/${img}`
+                                img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                             );
                             setCurrentImages(serverImages);
                             setImagesLoaded(true);
@@ -349,7 +349,7 @@ export default function ImageRatingComponent() {
 
         console.log(`Sending rating ${newRating} for image ${currentImageIndex} in iteration ${currentIteration}`);
 
-        fetch("http://127.0.0.1:5000/ratings", {
+        fetch("https://genfashioneeg.medien.ifi.lmu.de/api/ratings", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -389,7 +389,7 @@ export default function ImageRatingComponent() {
                     // Neue Iteration beginnen, neu generierte Bilder
                     if (data.newImagesAvailable && data.images) {
                         const serverImages = data.images.map(
-                            img => `http://127.0.0.1:5000/images/${img}`
+                            img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                         );
                         setCurrentImages(serverImages);
                         console.log("Neue Bilder:", serverImages);
@@ -415,7 +415,7 @@ export default function ImageRatingComponent() {
 
         console.log(`Sending "No Opinion" for image ${currentImageIndex} in iteration ${currentIteration}`);
 
-        fetch("http://127.0.0.1:5000/ratings", {
+        fetch("https://genfashioneeg.medien.ifi.lmu.de/api/ratings", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -458,7 +458,7 @@ export default function ImageRatingComponent() {
                     //Neue It, lade neuen Bilder
                     if (data.newImagesAvailable && data.images) {
                         const newServerImages = data.images.map(
-                            img => `http://127.0.0.1:5000/images/${img}`
+                            img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                         );
                         setCurrentImages(newServerImages);
                     }
@@ -486,7 +486,7 @@ export default function ImageRatingComponent() {
             setNewRating(0);
 
             // API-Aufruf zum Löschen von allen Dateien
-            fetch("http://127.0.0.1:5000/delete_all_userIDs", {
+            fetch("https://genfashioneeg.medien.ifi.lmu.de/api/delete_all_userIDs", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -513,7 +513,7 @@ export default function ImageRatingComponent() {
                     // Sicherstellen -> keine race condition 
                     setTimeout(() => {
                         // Direk neuen Benutzer zu erstellen
-                        fetch("http://127.0.0.1:5000/create_user", {
+                        fetch("https://genfashioneeg.medien.ifi.lmu.de/api/create_user", {
                             method: "POST",
                             headers: {
                                 "Content-Type": "application/json",

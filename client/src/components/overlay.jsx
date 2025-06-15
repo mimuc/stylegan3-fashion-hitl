@@ -13,7 +13,7 @@ export function Overlay({ isOpen, onClose, children }) {
     // Diese Funktion lädt die Bilder für eine bestimmte User-ID
     const getFirstGeneratedImageOfIt = (id) => {
         console.log(`Lade Bilder für Benutzer ${id}`);
-        fetch(`http://127.0.0.1:5000/ratings/${id}`)
+        fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${id}`)
             // HTTP Response -> Json & .then für asynchrone Antwortverarbeitung
             .then(response => response.json())
             .then(data => {
@@ -45,7 +45,7 @@ export function Overlay({ isOpen, onClose, children }) {
                     // Server-URL 
                     const serverImages = data[currentIterKey].images.map(
                         // URLS zeigen direkt auf Bildresourcen auf dem Server
-                        img => `http://127.0.0.1:5000/images/${img}`
+                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                     );
                     // Aktualisieren mit Server-Pfaden
                     console.log("Setze Bildpfade:", serverImages);
