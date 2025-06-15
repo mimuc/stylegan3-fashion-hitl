@@ -8,6 +8,7 @@ $ /python3 -m venv gen-server
 $ cd gen-server
 $ source ./bin/activate
 $ pip install -r requirements.txt
+$ ! git clone https://github.com/NVlabs/stylegan3
 ```
 
 ## Start
