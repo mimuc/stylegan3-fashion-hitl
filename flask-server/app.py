@@ -1,12 +1,16 @@
+import os
+import requests
+import json
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-import json
-import os
+
 import latent_manipulation
-import eeg_ratings
-from utils import get_user_ratings_file, load_user_ratings, save_user_ratingsm, get_user_data_dir
+# import eeg_ratings
+
+from utils import get_user_ratings_file, load_user_ratings, get_user_data_dir
 
 app = Flask(__name__)
+
 CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS"], "allow_headers": ["Content-Type"]}})
 
 # Dateien
@@ -14,8 +18,9 @@ USER_RATINGS_PREFIX = 'user'
 USER_RATINGS_SUFFIX = '.json'
 IMAGES_DIR = latent_manipulation.ensure_directories()
 
+GEN_SERVER_URL = "https://jupyter.medien.ifi.lmu.de:50010"
 
-@app.route('/')
+@app.route('/api/')
 def index():
     return jsonify({
         "message": "Welcome to the API server.",
@@ -23,7 +28,7 @@ def index():
     })
 
 # Endpoint - neuer User
-@app.route("/create_user", methods=["POST"])
+@app.route("/api/create_user", methods=["POST"])
 def create_user():
     server_dir = get_user_data_dir()
     print(f"User file directory: {server_dir}")
@@ -78,7 +83,7 @@ def create_user():
         "images": [] #Leer, weil die ersten Bilder aus dem Frontend kommen aktuell
     })
     
-@app.route("/ratings", methods=["POST"])
+@app.route("/api/ratings", methods=["POST"])
 def ratings():
     # extrahiere Bewertungenung speichere sie
     new_rating = request.json
@@ -180,13 +185,13 @@ def ratings():
     return jsonify(response_data)
 
 # Endpoint der Bewertungen, für best. Benutzer
-@app.route("/ratings/<int:user_id>", methods=["GET"])
+@app.route("/api/ratings/<int:user_id>", methods=["GET"])
 def get_user_ratings(user_id):
     user_ratings = load_user_ratings(user_id)
     return jsonify(user_ratings)
 
 #Lösche alles 
-@app.route("/delete_all_userIDs", methods=["POST", "OPTIONS"])
+@app.route("/api/delete_all_userIDs", methods=["POST", "OPTIONS"])
 def deleteUserIDs():
     # CORS preflight request
     if request.method == "OPTIONS":
@@ -257,7 +262,7 @@ def deleteUserIDs():
         response.headers.add('Access-Control-Allow-Origin', '*')
         return response
 
-@app.route("/ratings", methods=["GET"])
+@app.route("/api/ratings", methods=["GET"])
 def get_all_ratings():
     # Alle Benutzer-Dateien
     server_dir = get_user_data_dir()
@@ -284,13 +289,13 @@ def get_all_ratings():
     return jsonify(summary)
 
 # Bilder aus images abrufen, später nicht mehr gebraucht
-@app.route("/images/<path:filename>")
+@app.route("/api/images/<path:filename>")
 def get_image(filename):
     server_dir = get_user_data_dir()
     return send_from_directory(os.path.join(server_dir, "images"), filename)
 
 # Abrufen verfügbarer Bilder für bestimmte It eines UsersX
-@app.route("/user_images/<int:user_id>/<int:iteration>", methods=["GET"])
+@app.route("/api/user_images/<int:user_id>/<int:iteration>", methods=["GET"])
 def get_user_iteration_images(user_id, iteration):
     user_ratings = load_user_ratings(user_id)
     iteration_key = f"it{iteration}"
@@ -307,7 +312,7 @@ def get_user_iteration_images(user_id, iteration):
         }), 404
 
 # Endpunkt für initiale Bilder beim Start
-@app.route("/get_initial_images/<int:user_id>", methods=["GET"])
+@app.route("/api/get_initial_images/<int:user_id>", methods=["GET"])
 def get_initial_images(user_id):
     # Lade die Benutzerdaten
     user_ratings = load_user_ratings(user_id)
@@ -357,7 +362,17 @@ def get_initial_images(user_id):
             "iteration": highest_iteration
         })
 
+@app.route("/api/gen-server/status", methods=["GET", "POST"])
+def generate_server_status():
+    # Fetch the status from the generation server using GEN_SERVER_URL and return it
+    try:
+        response = requests.get(f"{GEN_SERVER_URL}/status")
+        if response.status_code == 200:
+            return jsonify(response.json())
+        else:
+            return jsonify({"error": "Failed to fetch status from generation server"}), response.status_code
+    except requests.RequestException as e:
+        return jsonify({"error": str(e)}), 500
+
 if __name__ == "__main__":
-    app.run(debug=True)
-
-
+    app.run(port=5000, debug=True)
