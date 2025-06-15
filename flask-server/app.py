@@ -4,7 +4,7 @@ import json
 import os
 import latent_manipulation
 import eeg_ratings
-from utils import get_user_ratings_file, load_user_ratings, save_user_ratings
+from utils import get_user_ratings_file, load_user_ratings, save_user_ratingsm, get_user_data_dir
 
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS"], "allow_headers": ["Content-Type"]}})
@@ -15,14 +15,18 @@ USER_RATINGS_SUFFIX = '.json'
 IMAGES_DIR = latent_manipulation.ensure_directories()
 
 
-################### ENDPOINTS ###################
+@app.route('/')
+def index():
+    return jsonify({
+        "message": "Welcome to the API server.",
+        "status": "running"
+    })
 
 # Endpoint - neuer User
 @app.route("/create_user", methods=["POST"])
 def create_user():
-    #Verzeichnis zurückgeben + in absoluten Pfad umwandeln
-    server_dir = os.path.dirname(os.path.abspath(__file__))
-    print(f"Server-Verzeichnis: {server_dir}")
+    server_dir = get_user_data_dir()
+    print(f"User file directory: {server_dir}")
     all_user_files = [f for f in os.listdir(server_dir) if f.startswith(USER_RATINGS_PREFIX) and f.endswith(USER_RATINGS_SUFFIX)]
     print(f"Vorhandene Dateien: {all_user_files}")
     existing_user_ids = []
@@ -71,7 +75,6 @@ def create_user():
     
     return jsonify({
         "userId": user_id, 
-       
         "images": [] #Leer, weil die ersten Bilder aus dem Frontend kommen aktuell
     })
     
@@ -193,7 +196,7 @@ def deleteUserIDs():
     
     try:
         # Server-Verzeichnis ermitteln
-        server_dir = os.path.dirname(os.path.abspath(__file__))
+        server_dir = get_user_data_dir()
         print(f"Server-Verzeichnis für Löschvorgang: {server_dir}")
         
         # Alle JSON-Benutzerdateien finden
@@ -257,7 +260,7 @@ def deleteUserIDs():
 @app.route("/ratings", methods=["GET"])
 def get_all_ratings():
     # Alle Benutzer-Dateien
-    server_dir = os.path.dirname(os.path.abspath(__file__))
+    server_dir = get_user_data_dir()
     all_user_files = [f for f in os.listdir(server_dir) if f.startswith(USER_RATINGS_PREFIX) and f.endswith(USER_RATINGS_SUFFIX)]
     
     # Extrahiere Benutzer-IDs & sortier 
@@ -283,7 +286,7 @@ def get_all_ratings():
 # Bilder aus images abrufen, später nicht mehr gebraucht
 @app.route("/images/<path:filename>")
 def get_image(filename):
-    server_dir = os.path.dirname(os.path.abspath(__file__))
+    server_dir = get_user_data_dir()
     return send_from_directory(os.path.join(server_dir, "images"), filename)
 
 # Abrufen verfügbarer Bilder für bestimmte It eines UsersX
