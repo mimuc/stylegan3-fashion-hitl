@@ -119,3 +119,22 @@ def get_vectors_and_ratings(user_id):
     return result
     
     
+def model_fake_data():
+       
+    #to test optimization until server runs
+    ratings=[20,40,79,80]
+    
+    latent_vector_1 = np.random.rand(512)
+    latent_vector_2 = np.random.rand(512)
+    latent_vector_3 = np.random.rand(512)
+    latent_vector_4 = np.random.rand(512)
+
+    latent_vectors = np.array([
+        latent_vector_1,
+        latent_vector_2,
+        latent_vector_3,
+        latent_vector_4
+    ])
+    
+    values_for_optimization = {ratings[i]:latent_vectors[i] for i in range(len(ratings))}
+    return values_for_optimization
