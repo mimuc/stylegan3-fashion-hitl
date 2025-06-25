@@ -5,12 +5,13 @@ import random
 
 # Verzeichnisse für Bilder 
 def ensure_directories():
-    server_dir = os.path.dirname(os.path.abspath(__file__))
-    images_dir = os.path.join(server_dir, "images")
+    from utils import get_user_data_dir
+    user_data_dir = get_user_data_dir()
+    images_dir = os.path.join(user_data_dir, "images")
     os.makedirs(images_dir, exist_ok=True)
     return images_dir
 
-#  vorhandener Vektoren 
+#  vorhandene Vektoren 
 def load_user_vectors(user_id):
     server_dir = os.path.dirname(os.path.abspath(__file__))
     vectors_dir = os.path.join(server_dir, "vectors")
@@ -46,9 +47,7 @@ def save_user_vectors(user_id, vectors_data):
 
 # Generiere neue Bilder für eine neue Iteration
 def generate_new_images_for_iteration(user_id, iteration, num_images=4):
-    server_dir = os.path.dirname(os.path.abspath(__file__))
-    images_dir = os.path.join(server_dir, "images")
-    os.makedirs(images_dir, exist_ok=True)
+    images_dir = ensure_directories()
     
     # Bilder und Vektoren generieren
     new_vectors = []
@@ -59,8 +58,8 @@ def generate_new_images_for_iteration(user_id, iteration, num_images=4):
         # Zufällige Farbe
         color = random.choice(colors)
         
-        # Latenten Vektor (800-dimensional) wie später Bilder
-        vector = np.random.randn(800)
+        # Latenten Vektor (512-dimensional) wie später Bilder
+        vector = np.random.randn(512)
         new_vectors.append(vector)
         
         ########## erstmal Farben als dummy Bilder ########## 

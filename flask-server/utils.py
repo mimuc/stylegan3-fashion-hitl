@@ -27,6 +27,9 @@ def get_user_data_dir():
 
 # gibt directory zurück in Form userX.json
 def get_user_ratings_file(user_id):
+  
+    USER_RATINGS_PREFIX = 'user'
+    USER_RATINGS_SUFFIX = '.json'
     
     server_dir = get_user_data_dir()
     return os.path.join(server_dir, f"{USER_RATINGS_PREFIX}{user_id}{USER_RATINGS_SUFFIX}")

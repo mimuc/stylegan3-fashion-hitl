@@ -58,10 +58,10 @@ export default function ImageRatingComponent() {
     // rufe endpunkt auf, der die Bewertungsdaten für User X abruft
     const loadUserData = (id) => {
         fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${id}`)
-            // HTTP Response -> Json & .then für asynchrone Antwortverarbeitung
+        
             .then(response => response.json())
             .then(data => {
-                // Konviertiertes Json als data object + Hauptlogik
+                // Konviertiertes JSON als data object + Hauptlogik
                 console.log(`Bewertungsdaten für Benutzer ${id} geladen:`, data);
                 //  speichert später alle bewerteten Bilder, um schnell zu übersprüfen ob schon bewertet
                 const ratedImagesMap = {};
@@ -119,8 +119,7 @@ export default function ImageRatingComponent() {
                 } else {
                     // keine Bilder für die aktuelle Iteration vorhanden sind, nimm generierte
                     console.log("Keine Bilder für die aktuelle Iteration gefunden, fordere neue an...");
-                    fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${id}`)
-                        .then(response => response.json())
+                    fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${id}`).then(response => response.json())
                         .then(imageData => {
                             if (imageData.images && imageData.images.length > 0) {
                                 const serverImages = imageData.images.map(
@@ -151,7 +150,7 @@ export default function ImageRatingComponent() {
             console.log("Starte ersten Bildvorschau-Zyklus...");
             setTimeout(() => {
                 startImage3sec();
-            }, 1000); // Kurze Verzögerung für bessere UX
+            }, 1000); 
         }
 
     }, [imagesLoaded, currentImages.length]);
@@ -258,7 +257,7 @@ export default function ImageRatingComponent() {
             setIsResetting(true);
         }
 
-        // Post-Anfrage -> Erstellen neuen Benutzers
+        // Post-Anfrage -> Erstellen eines neuen Benutzers
         fetch("https://genfashioneeg.medien.ifi.lmu.de/api/create_user", {
             method: "POST",
             headers: {
@@ -267,7 +266,7 @@ export default function ImageRatingComponent() {
             body: JSON.stringify({})
         })
             .then(response => response.json())
-            //json als data Objekt 
+            //JSON als data Objekt 
             .then(data => {
                 console.log("Neuer Benutzer erstellt:", data);
                 const newUserId = data.userId;
