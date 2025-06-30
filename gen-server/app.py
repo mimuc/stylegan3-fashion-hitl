@@ -50,7 +50,6 @@ def generate_image():
 
         if request.method == 'GET':
             z = np.random.randn(1, 512)
-            z_list = z.tolist()
             
         else:
             data = request.get_json()
@@ -71,7 +70,7 @@ def generate_image():
             "status": "success",
             "message": "Image generated successfully.",
             "image": f"data:image/png;base64,{encoded_image}",
-            "latent_vector": z_list,
+            "latent_vector": z.tolist(),
             "generation_time": generation_time
         })
     except Exception as e:
