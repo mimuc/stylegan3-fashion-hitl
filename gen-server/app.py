@@ -50,6 +50,8 @@ def generate_image():
 
         if request.method == 'GET':
             z = np.random.randn(1, 512)
+            z_list = z.tolist()
+            
         else:
             data = request.get_json()
             z = np.array(data.get('latent_vector', np.random.randn(1, 512)))
@@ -69,10 +71,13 @@ def generate_image():
             "status": "success",
             "message": "Image generated successfully.",
             "image": f"data:image/png;base64,{encoded_image}",
+            "latent_vector": z_list,
             "generation_time": generation_time
         })
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
+    
+    
 
 @app.route('/unload_model', methods=['GET'])
 def unload_model():

@@ -4,6 +4,7 @@ import json
 import glob
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+from flask_socketio import SocketIO, emit
 
 import latent_manipulation
 # import eeg_ratings

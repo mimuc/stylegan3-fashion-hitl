@@ -47,7 +47,9 @@ def save_user_vectors(user_id, vectors_data):
 
 # Generiere neue Bilder für eine neue Iteration
 def generate_new_images_for_iteration(user_id, iteration, num_images=4):
-    images_dir = ensure_directories()
+    server_dir = os.path.dirname(os.path.abspath(__file__))
+    images_dir = os.path.join(server_dir, "images")
+    os.makedirs(images_dir, exist_ok=True)
     
     # Bilder und Vektoren generieren
     new_vectors = []
