@@ -2,6 +2,7 @@ import os
 import requests
 import json
 import glob
+import numpy as np
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit
@@ -9,7 +10,7 @@ from flask_socketio import SocketIO, emit
 import latent_manipulation
 # import eeg_ratings
 
-from utils import get_user_ratings_file, load_user_ratings, get_user_data_dir
+from utils import get_user_ratings_file, load_user_ratings, save_user_ratings, get_user_data_dir
 
 app = Flask(__name__)
 
@@ -72,8 +73,11 @@ def create_user():
     ratings_file = get_user_ratings_file(user_id)
     print(f"Ratings-Datei-Pfad: {ratings_file}")
     
+  
    # Generiere Bilder 
-    initial_images_info = latent_manipulation.generate_new_images_for_iteration(user_id, 0)
+
+    initial_images_info = latent_manipulation.generate_new_images_for_iteration_from_gen_server(user_id, 0)
+        
     
     # Initialisiere Dictionary (0) 
     with open(ratings_file, 'w') as f:
@@ -81,7 +85,7 @@ def create_user():
             "it0": {
                 "index": [],
                 "rating": [],
-                #Initial Images und Datei mit Vektoren, inital images später löschen
+                #Initial Images und Datei mit Vektoren
                 "images": initial_images_info["filenames"],
                 "vectors_file": initial_images_info["vectors_file"]
             }
@@ -161,7 +165,7 @@ def ratings():
         next_iteration_key = f"it{next_iteration}"
         
         # Generiere Bilder für die nächste Iteration 
-        new_images_info = latent_manipulation.generate_new_images_for_iteration(user_id, next_iteration)
+        new_images_info = latent_manipulation.generate_new_images_for_iteration_from_gen_server(user_id, next_iteration)
         
         # Neue Iteration + generierten Bilddaten initialisieren
         if next_iteration_key not in user_ratings:
@@ -305,7 +309,7 @@ def get_image(filename):
     server_dir = get_user_data_dir()
     return send_from_directory(os.path.join(server_dir, "images"), filename)
 
-# Abrufen verfügbarer Bilder für bestimmte It eines UsersX
+# Abrufen verfügbarer Bilder für bestimmte Iteration eines UsersX
 @app.route("/api/user_images/<int:user_id>/<int:iteration>", methods=["GET"])
 def get_user_iteration_images(user_id, iteration):
     user_ratings = load_user_ratings(user_id)
@@ -350,28 +354,50 @@ def get_initial_images(user_id):
     else:
         # Wenn keine Bilder vorhanden sind, neue generieren
         print(f"Keine Bilder für Benutzer {user_id}, Iteration {highest_iteration} gefunden. Generiere neue Bilder...")
-        images_info = latent_manipulation.generate_new_images_for_iteration(user_id, highest_iteration)
         
-        # Sicherstellen, dass die Iteration in den Benutzerdaten existiert
-        if iteration_key not in user_ratings:
-            user_ratings[iteration_key] = {
-                "index": [],
-                "rating": [],
+        ####### HIER auch
+        #  Bilder vom Generierungsserver 
+        images_info = None
+        error = ""
+        try:
+            print("Versuche, Bilder vom Generierungsserver zu generieren...")
+            images_info = latent_manipulation.generate_new_images_for_iteration_from_gen_server(user_id, highest_iteration)
+        except Exception as e:
+            error = str(e)
+            print(f"Error when generating images for user {user_id}, iteration {highest_iteration}: {error}")
+            
+       
+        if images_info != None:
+            # Sicherstellen, dass die Iteration in den Benutzerdaten existiert
+            if iteration_key not in user_ratings:
+                user_ratings[iteration_key] = {
+                    "index": [], # test
+                    "rating": [],
+                    "images": images_info["filenames"],
+                    "vectors_file": images_info["vectors_file"],
+                    "error": ""
+                }
+            else:
+                user_ratings[iteration_key]["images"] = images_info["filenames"]
+                user_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+        
+            # Speichere die aktualisierten Benutzerdaten
+            save_user_ratings(user_id, user_ratings)
+            
+            return jsonify({
+                "userId": user_id,
                 "images": images_info["filenames"],
-                "vectors_file": images_info["vectors_file"]
-            }
+                "iteration": highest_iteration
+            })
         else:
-            user_ratings[iteration_key]["images"] = images_info["filenames"]
-            user_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
-        
-        # Speichere die aktualisierten Benutzerdaten
-        save_user_ratings(user_id, user_ratings)
-        
-        return jsonify({
-            "userId": user_id,
-            "images": images_info["filenames"],
-            "iteration": highest_iteration
-        })
+            print(f"Error generating images for user {user_id}, iteration {highest_iteration}")
+            return jsonify({
+                "index": [], # test
+                "rating": [],
+                "images": "",
+                "vectors_file": "",
+                "error": f"Error when generating images for user {user_id}, iteration {highest_iteration} – {error}"
+            })
 
 @app.route("/api/gen-server/status", methods=["GET", "POST"])
 def generate_server_status():
@@ -415,6 +441,23 @@ def unload_generation_model():
             return jsonify(response.json())
         else:
             return jsonify({"error": "Failed to unload model on generation server"}), response.status_code
+    except requests.RequestException as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/gen-server/generate", methods=["GET", "POST"])
+def generate():
+    '''
+    Trigger the model unloading on the generation server
+    This endpoint is used to unload the model from the generation server.
+    '''
+    try:
+        response = requests.post(f"{GEN_SERVER_URL}/generate",
+                    json={'latent_vector': np.random.randn(1, 512).tolist()},
+                    timeout=30)
+        if response.status_code == 200:
+            return jsonify(response.json())
+        else:
+            return jsonify({"error": "Failed to unload model on generation server", "message": response.json()}), response.status_code
     except requests.RequestException as e:
         return jsonify({"error": str(e)}), 500
 

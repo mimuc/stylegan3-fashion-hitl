@@ -59,7 +59,7 @@ acq_function = qExpectedImprovement(
 )
 
 # Optimize Acquisition Function to find the next batch
-#h eart of code
+#heart of code
 # acq_value-> expected improvement of vectors 
 new_latent_vectors, acq_value = optimize_acqf(
     acq_function=acq_function, # how promising nw value

@@ -27,6 +27,9 @@ def get_user_data_dir():
 
 # gibt directory zurück in Form userX.json
 def get_user_ratings_file(user_id):
+  
+    USER_RATINGS_PREFIX = 'user'
+    USER_RATINGS_SUFFIX = '.json'
     
     server_dir = get_user_data_dir()
     return os.path.join(server_dir, f"{USER_RATINGS_PREFIX}{user_id}{USER_RATINGS_SUFFIX}")
@@ -87,7 +90,7 @@ def get_current_user_id():
       
 def get_vectors_and_ratings(user_id):
     server_dir = get_user_data_dir()
-    json_path= os.path.join(server_dir, f"user{user_id}.json")
+    json_path = os.path.join(server_dir, f"user{user_id}.json")
     if not os.path.exists(json_path):
         raise FileNotFoundError(f"Benutzerdatei nicht gefunden: {json_path}")
      

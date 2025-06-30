@@ -58,7 +58,7 @@ export default function ImageRatingComponent() {
     // rufe endpunkt auf, der die Bewertungsdaten für User X abruft
     const loadUserData = (id) => {
         fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${id}`)
-        
+
             .then(response => response.json())
             .then(data => {
                 // Konviertiertes JSON als data object + Hauptlogik
@@ -114,20 +114,25 @@ export default function ImageRatingComponent() {
                         img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                     );
                     // Aktualisieren mit Server-Pfaden
+                    console.log("Bild-URLs:", serverImages);
                     setCurrentImages(serverImages);
                     setImagesLoaded(true);
                 } else {
                     // keine Bilder für die aktuelle Iteration vorhanden sind, nimm generierte
-                    console.log("Keine Bilder für die aktuelle Iteration gefunden, fordere neue an...");
+                    console.log("Keine Bilder für die aktuelle Iteration gefunden, fordere neue an... X");
                     fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${id}`).then(response => response.json())
                         .then(imageData => {
-                            if (imageData.images && imageData.images.length > 0) {
+                            console.log("Response von get_initial_images:", imageData);
+                            if (imageData.error == "" && imageData.images && imageData.images.length > 0) {
                                 const serverImages = imageData.images.map(
                                     img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                                 );
                                 setCurrentImages(serverImages);
                                 setImagesLoaded(true);
 
+                            } else {
+                                console.error(`Error when generating images: No images returned from server. Response: ${imageData.error}`);
+                                setCurrentImages(placeholderImage);
                             }
                         })
                         .catch(error => console.error("Fehler beim Laden der generierten Bilder:", error));
@@ -147,16 +152,16 @@ export default function ImageRatingComponent() {
     // Starte den erstes 3 sek bild, wenn die Bilder geladen wurden
     useEffect(() => {
         if (imagesLoaded && currentImages.length > 0 && !showPreview) {
-            console.log("Starte ersten Bildvorschau-Zyklus...");
+            console.log("Starte ersten 3-sec-eeg-Zyklus...");
             setTimeout(() => {
                 startImage3sec();
-            }, 1000); 
+            }, 1000);
         }
 
     }, [imagesLoaded, currentImages.length]);
 
-    // Auto-Bildwechsel mit 3-Sekunden Vorschau
-    // Starte den Prozess mit 3-Sekunden Vorschau → dann Rating
+    // Auto-Bildwechsel mit 3-Sekunden-eeg-zykulus
+    // Starte den Prozess mit 3-Sekunden-eeg-zyklus → dann Rating
     useEffect(() => {
         if (imagesLoaded && currentImages.length > 0) {
             startImage3sec();
@@ -282,6 +287,9 @@ export default function ImageRatingComponent() {
                 setHasRated(false);
                 setNewRating(0);
                 // Sofort generierte Bilder laden
+
+                // ##################### IMAGE GENERATION #########################################
+
                 // Server-Anfrage für generierte Bilder senden
                 fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${newUserId}`)
                     .then(response => response.json())
@@ -354,7 +362,7 @@ export default function ImageRatingComponent() {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                rating: ratingValue, // Verwenden des angepassten Werts
+                rating: ratingValue,
                 imageIndex: currentImageIndex,
                 iteration: currentIteration,
                 userId: userId
@@ -437,13 +445,13 @@ export default function ImageRatingComponent() {
                 // Benutzer hat Bild bewertet, state ist für navigation
                 setHasRated(true);
 
-                // Nächstes Bild gehen & den Vorschau-Zyklus starten
+                // Nächstes Bild gehen & den eeg3-sec-Zyklus starten
                 const nextIndex = (currentImageIndex + 1) % currentImages.length;
                 setCurrentImageIndex(nextIndex);
                 setNewRating(0);
                 setHasRated(false);
 
-                // Nach kurzer Verzögerung automatisch die Vorschau für das nächste Bild starten
+                // Nach kurzer Verzögerung automatisch die eeg3-sec-Zyklus für das nächste Bild starten
                 setTimeout(() => {
                     startImage3sec();
                 }, 500);
@@ -483,6 +491,8 @@ export default function ImageRatingComponent() {
             setCurrentImageIndex(0);
             setHasRated(false);
             setNewRating(0);
+
+            //############################## NO IMAGE GENERATION ANYMORE ####################
 
             // API-Aufruf zum Löschen von allen Dateien
             fetch("https://genfashioneeg.medien.ifi.lmu.de/api/delete_all_userIDs", {
@@ -608,6 +618,12 @@ export default function ImageRatingComponent() {
                         src={currentImages[currentImageIndex]}
                         alt={`Bild ${currentImageIndex + 1}`}
                         style={{ maxWidth: '100%', maxHeight: '50vh', padding: '5px' }}
+                        onError={(e) => {
+                            console.error("Fehler beim Laden des Bildes:", e);
+                            console.log("Bild-URL:", currentImages[currentImageIndex]);
+                            // Lade das Bild erneut
+                            e.target.src = currentImages[currentImageIndex] + "?reload=" + new Date().getTime();
+                        }}
                     />
 
                     {showPreview && (

@@ -3,10 +3,10 @@
     "index": [],
     "rating": [],
     "images": [
-      "img_green_6.805.png",
-      "img_blue_6.2358.png",
-      "img_red_5.9781.png",
-      "img_lila_6.2451.png"
+      "user1_it0_img0.png",
+      "user1_it0_img1.png",
+      "user1_it0_img2.png",
+      "user1_it0_img3.png"
     ],
     "vectors_file": "user1_vectors.npy"
   }
