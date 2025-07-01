@@ -1,7 +1,11 @@
 {
   "it0": {
-    "index": [],
-    "rating": [],
+    "index": [
+      0
+    ],
+    "rating": [
+      0
+    ],
     "images": [
       "user1_it0_img0.png",
       "user1_it0_img1.png",

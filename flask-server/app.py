@@ -7,7 +7,7 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit
 
-import latent_manipulation
+import latent_manipulation_interface
 # import eeg_ratings
 
 from utils import get_user_ratings_file, load_user_ratings, save_user_ratings, get_user_data_dir
@@ -19,7 +19,7 @@ CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS
 # Dateien
 USER_RATINGS_PREFIX = 'user'
 USER_RATINGS_SUFFIX = '.json'
-IMAGES_DIR = latent_manipulation.ensure_directories()
+IMAGES_DIR = latent_manipulation_interface.ensure_directories()
 
 GEN_SERVER_URL = "http://jupyter.medien.ifi.lmu.de:50010"
 
@@ -76,7 +76,7 @@ def create_user():
   
    # Generiere Bilder 
 
-    initial_images_info = latent_manipulation.generate_new_images_for_iteration_from_gen_server(user_id, 0)
+    initial_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(user_id, 0)
         
     
     # Initialisiere Dictionary (0) 
@@ -165,7 +165,7 @@ def ratings():
         next_iteration_key = f"it{next_iteration}"
         
         # Generiere Bilder für die nächste Iteration 
-        new_images_info = latent_manipulation.generate_new_images_for_iteration_from_gen_server(user_id, next_iteration)
+        new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(user_id, next_iteration)
         
         # Neue Iteration + generierten Bilddaten initialisieren
         if next_iteration_key not in user_ratings:
@@ -361,7 +361,7 @@ def get_initial_images(user_id):
         error = ""
         try:
             print("Versuche, Bilder vom Generierungsserver zu generieren...")
-            images_info = latent_manipulation.generate_new_images_for_iteration_from_gen_server(user_id, highest_iteration)
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(user_id, highest_iteration)
         except Exception as e:
             error = str(e)
             print(f"Error when generating images for user {user_id}, iteration {highest_iteration}: {error}")
