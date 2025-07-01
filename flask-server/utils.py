@@ -8,6 +8,47 @@ import re
 This module provides functions to handle user ratings, load and save user data, and manage user directories.
 '''
 
+
+# Verzeichnis für Bilder 
+def ensure_directories():
+    from utils import get_user_data_dir
+    user_data_dir = get_user_data_dir()
+    images_dir = os.path.join(user_data_dir, "images")
+    os.makedirs(images_dir, exist_ok=True)
+    return images_dir
+
+#  vorhandene Vektoren 
+def load_user_vectors(user_id):
+    server_dir = os.path.dirname(os.path.abspath(__file__))
+    vectors_dir = os.path.join(server_dir, "vectors")
+    os.makedirs(vectors_dir, exist_ok=True)
+    
+    vectors_filename = f"user{user_id}_vectors.npy"
+    vectors_filepath = os.path.join(vectors_dir, vectors_filename)
+    
+  
+    if os.path.exists(vectors_filepath):
+       
+        vectors_data = np.load(vectors_filepath, allow_pickle=True).item()
+        return vectors_data
+       
+    else:
+       
+        return {}
+
+def save_user_vectors(user_id, vectors_data):
+    server_dir = os.path.dirname(os.path.abspath(__file__))
+    vectors_dir = os.path.join(server_dir, "vectors")
+    os.makedirs(vectors_dir, exist_ok=True)
+    
+    vectors_filename = f"user{user_id}_vectors.npy"
+    vectors_filepath = os.path.join(vectors_dir, vectors_filename)
+    
+    np.save(vectors_filepath, vectors_data)
+    return vectors_filename
+
+
+## both app.py and bayes.py
 def get_user_data_dir():
     '''Returns the directory where user data is stored.
     If the directory does not exist, it will be created.
@@ -24,7 +65,7 @@ def get_user_data_dir():
     
     return user_data_dir
 
-
+# app.py
 # gibt directory zurück in Form userX.json
 def get_user_ratings_file(user_id):
   
@@ -34,6 +75,7 @@ def get_user_ratings_file(user_id):
     server_dir = get_user_data_dir()
     return os.path.join(server_dir, f"{USER_RATINGS_PREFIX}{user_id}{USER_RATINGS_SUFFIX}")
 
+#app.py
 #  Laden der Bewertungen, für userX
 def load_user_ratings(user_id):
     ratings_file = get_user_ratings_file(user_id)
@@ -59,14 +101,14 @@ def load_user_ratings(user_id):
             # Leere Struktur als json geschrieben mit zwei Einrückungen für bessere Lesbarkeit
             json.dump(data, f, indent=2)
         return data
-
+#app.py
 # Speicher Bewertungen für UserX
 def save_user_ratings(user_id, ratings):
     ratings_file = get_user_ratings_file(user_id)
     with open(ratings_file, 'w') as f:
         json.dump(ratings, f, indent=2)
         
-
+#bayes.py
 def get_current_user_id():
     server_dir = get_user_data_dir()
 
@@ -85,7 +127,7 @@ def get_current_user_id():
             
     return max(user_ids) if user_ids else 0
 
-
+#bayes.py
 def get_vectors_and_ratings(userID):
     # acces user data dir
     server_dir = get_user_data_dir()
@@ -130,22 +172,3 @@ def get_vectors_and_ratings(userID):
     return result
     
     
-# def model_fake_data():
-       
-#     #to test optimization until server runs
-#     ratings=[20,40,79,80]
-    
-#     latent_vector_1 = np.random.rand(512)
-#     latent_vector_2 = np.random.rand(512)
-#     latent_vector_3 = np.random.rand(512)
-#     latent_vector_4 = np.random.rand(512)
-
-#     latent_vectors = np.array([
-#         latent_vector_1,
-#         latent_vector_2,
-#         latent_vector_3,
-#         latent_vector_4
-#     ])
-    
-#     values_for_optimization = {ratings[i]:latent_vectors[i] for i in range(len(ratings))}
-#     return values_for_optimization

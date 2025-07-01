@@ -5,44 +5,7 @@ import random
 import requests
 import base64
 from io import BytesIO
-
-# Verzeichnis für Bilder 
-def ensure_directories():
-    from utils import get_user_data_dir
-    user_data_dir = get_user_data_dir()
-    images_dir = os.path.join(user_data_dir, "images")
-    os.makedirs(images_dir, exist_ok=True)
-    return images_dir
-
-#  vorhandene Vektoren 
-def load_user_vectors(user_id):
-    server_dir = os.path.dirname(os.path.abspath(__file__))
-    vectors_dir = os.path.join(server_dir, "vectors")
-    os.makedirs(vectors_dir, exist_ok=True)
-    
-    vectors_filename = f"user{user_id}_vectors.npy"
-    vectors_filepath = os.path.join(vectors_dir, vectors_filename)
-    
-  
-    if os.path.exists(vectors_filepath):
-       
-        vectors_data = np.load(vectors_filepath, allow_pickle=True).item()
-        return vectors_data
-       
-    else:
-       
-        return {}
-
-def save_user_vectors(user_id, vectors_data):
-    server_dir = os.path.dirname(os.path.abspath(__file__))
-    vectors_dir = os.path.join(server_dir, "vectors")
-    os.makedirs(vectors_dir, exist_ok=True)
-    
-    vectors_filename = f"user{user_id}_vectors.npy"
-    vectors_filepath = os.path.join(vectors_dir, vectors_filename)
-    
-    np.save(vectors_filepath, vectors_data)
-    return vectors_filename
+from utils import ensure_directories, load_user_vectors, save_user_vectors
 
 def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_images=4):
 
