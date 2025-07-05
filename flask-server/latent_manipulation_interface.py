@@ -7,6 +7,8 @@ import base64
 from io import BytesIO
 from utils import ensure_directories, load_user_vectors, save_user_vectors
 
+
+
 def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_images=4):
 
     images_dir = ensure_directories()
@@ -32,8 +34,14 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
     else:
         print("Modell erfolgreich geladen")
         model_loaded = True
-
         
+        z_send = None
+        
+        if iteration > 0:
+        
+            import bayes
+            z_optimized_list = bayes.optimize()
+            
         
         for i in range(num_images):
             try:
@@ -42,6 +50,10 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
                 # Zufälliger 512 dimensionaler Vektor 
                 z_send = np.random.randn(1, 512).tolist()
                 
+                if iteration > 0:
+                    z_send = z_optimized_list[i].tolist()
+                  
+
                 # Gen-Server -> sende Vektor
                 print(f"Sende Anfrage an {gen_server_url}/generate...")
                 resp_gen = requests.post(
@@ -109,7 +121,7 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
                 z_receive = np.array(z_send[0])  
             new_vectors.append(z_receive)
                 
-        
+        cf1a50f6880e3a8e6fbdccc06731013c3c320015
         # Vektoren für später speichern
         if filenames:  
             all_vectors = load_user_vectors(user_id)
@@ -122,6 +134,9 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
                 "vectors": new_vectors,
                 "vectors_file": vectors_filename,
                 "iteration": iteration,
+                
+                
+
                 "user_id": user_id,
                 "error": ""
             }
@@ -137,19 +152,4 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
             
   
 
-
-def get_vectors_for_iteration(user_id, iteration):
-    # Lade alle Vektoren
-    all_vectors = load_user_vectors(user_id)
-    
-    # Erstelle Iterationsschlüssel
-    iteration_key = f"it{iteration}"
-    
-    # Wenn diese Iteration existiert, gebe die Vektoren zurück
-    if iteration_key in all_vectors:
-        return all_vectors[iteration_key]
-    else:
-        print(f"Keine Vektoren für Benutzer {user_id}, Iteration {iteration} gefunden.")
-        return None
-
-    
+generate_new_images_for_iteration_from_gen_server(1, 1, 4)

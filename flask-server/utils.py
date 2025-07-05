@@ -19,8 +19,8 @@ def ensure_directories():
 
 #  vorhandene Vektoren 
 def load_user_vectors(user_id):
-    server_dir = os.path.dirname(os.path.abspath(__file__))
-    vectors_dir = os.path.join(server_dir, "vectors")
+    user_data_dir = get_user_data_dir()
+    vectors_dir = os.path.join(user_data_dir, "vectors")
     os.makedirs(vectors_dir, exist_ok=True)
     
     vectors_filename = f"user{user_id}_vectors.npy"
@@ -37,8 +37,9 @@ def load_user_vectors(user_id):
         return {}
 
 def save_user_vectors(user_id, vectors_data):
-    server_dir = os.path.dirname(os.path.abspath(__file__))
-    vectors_dir = os.path.join(server_dir, "vectors")
+    # Verwende user-data/vectors statt flask-server/vectors
+    user_data_dir = get_user_data_dir()
+    vectors_dir = os.path.join(user_data_dir, "vectors")
     os.makedirs(vectors_dir, exist_ok=True)
     
     vectors_filename = f"user{user_id}_vectors.npy"
@@ -127,12 +128,12 @@ def get_current_user_id():
             
     return max(user_ids) if user_ids else 0
 
-#bayes.py
 def get_vectors_and_ratings(userID):
     # acces user data dir
     server_dir = get_user_data_dir()
     #suche user data 
     json_path = os.path.join(server_dir, f"user{userID}.json")
+    print(f"Suche JSON-Datei: {json_path}")
     if not os.path.exists(json_path):
         raise FileNotFoundError(f"Benutzerdatei nicht gefunden: {json_path}")
     
@@ -143,32 +144,96 @@ def get_vectors_and_ratings(userID):
     iterations = [int(key.replace("it", "")) for key in user_data.keys() 
                   if key.startswith("it")]
     max_iteration = max(iterations) if iterations else 0
-    iteration_key=f"it{max_iteration}"
-    if iteration_key not in user_data:
+    rating_key = f"it{max_iteration}"
+    if rating_key not in user_data:
         raise ValueError(f"No data for {max_iteration} found.")
     
-    ratings = user_data[iteration_key].get("rating", [])
+    ratings = user_data[rating_key].get("rating", [])
+    print(f"Geladene Bewertungen aus {rating_key}: {ratings}")
 
-    iteration_key = f"it{user_data.get('current_iteration', 0)}"
-    vectors_filename = user_data.get("vectors_file", f"user{userID}_vectors.npz")
+    # Für die Vektoren verwenden wir die maximale Iteration 
+    # (damit Bewertungen und Vektoren der gleichen Iteration entsprechen)
+    iteration_key = f"it{max_iteration}"
+    vectors_filename = user_data.get("vectors_file", f"user{userID}_vectors.npy")
+    
+    # Suche nur im user-data/vectors Verzeichnis
     vectors_dir = os.path.join(get_user_data_dir(), "vectors")
     vectors_path = os.path.join(vectors_dir, vectors_filename)
-
-    if os.path.exists(vectors_path):
+    print(f"Suche nach Vektordatei: {vectors_path}")
+    
+    if not os.path.exists(vectors_path):
+        raise ValueError(f"Vektordatei {vectors_filename} nicht gefunden in: {vectors_path}")
+    
+    # Überprüfe die Dateiendung, um die richtige Ladefunktion zu verwenden
+    if vectors_path.endswith('.npy'):
+        # .npy Datei - ein einzelnes Array oder Dictionary
+        loaded_data = np.load(vectors_path, allow_pickle=True)
+        print(f"Vektordatei geladen. Typ: {type(loaded_data)}")
+        
+        # Wenn es ein Dictionary ist (oft bei .npy der Fall wenn item() verwendet wurde)
+        if isinstance(loaded_data, np.ndarray) and loaded_data.dtype == np.dtype('O'):
+            try:
+                # Versuchen, es als Dictionary zu behandeln
+                vectors_dict = loaded_data.item()
+                print(f"Vektordatei enthält ein Dictionary mit Schlüsseln: {list(vectors_dict.keys())}")
+                
+                if iteration_key in vectors_dict:
+                    print(f"Verwende Vektoren aus Iteration {iteration_key}")
+                    vectors = vectors_dict[iteration_key]
+                else:
+                    # Versuchen, das erste Element zu nehmen, wenn kein passender Schlüssel gefunden wird
+                    # Das ist eine Notlösung, wenn die Datenstruktur nicht wie erwartet ist
+                    if isinstance(vectors_dict, dict) and len(vectors_dict) > 0:
+                        first_key = list(vectors_dict.keys())[0]
+                        vectors = vectors_dict[first_key]
+                        print(f"Warnung: Iteration {iteration_key} nicht gefunden, verwende {first_key}")
+                    else:
+                        vectors = loaded_data  # Fallback: Verwende das ganze Array
+                        print("Verwende das gesamte Array als Fallback")
+            except (ValueError, TypeError) as e:
+                # Wenn es kein Dictionary ist, verwende es direkt
+                print(f"Fehler beim Verarbeiten des Dictionary: {e}")
+                vectors = loaded_data
+        else:
+            # Wenn es ein einfaches Array ist, verwende es direkt
+            print("Vektordatei enthält ein einfaches Array")
+            vectors = loaded_data
+    else:
+        # .npz Datei - mehrere Arrays mit Schlüsseln
         npz_data = np.load(vectors_path, allow_pickle=True)
         if iteration_key in npz_data:
             vectors = npz_data[iteration_key]
         else:
-            raise ValueError(f"Keine Vektoren für Iteration {iteration_key} in der Datei gefunden.")
-    else:
-        raise ValueError(f"Vektordatei {vectors_filename} nicht gefunden.")
-        
+            # Wenn der erwartete Schlüssel nicht existiert, versuche den ersten Schlüssel
+            if len(npz_data.files) > 0:
+                vectors = npz_data[npz_data.files[0]]
+            else:
+                raise ValueError(f"Keine Vektoren für Iteration {iteration_key} in der Datei gefunden.")
+    
+    # Test
+    print(f"Bewertungen vor Rückgabe: {ratings}")
+    print(f"Typ der Vektoren: {type(vectors)}")
+    if hasattr(vectors, 'shape'):
+        print(f"Form der Vektoren: {vectors.shape}")
+    elif isinstance(vectors, list):
+        print(f"Länge der Vektorliste: {len(vectors)}")
+    
+    # Ratings not empty check
+    if not ratings and iteration_key == f"it{max_iteration}" and max_iteration > 0:
+        # Load ratings from the previous iteration if available
+        prev_iteration = max_iteration - 1
+        prev_iteration_key = f"it{prev_iteration}"
+        if prev_iteration_key in user_data:
+            ratings = user_data[prev_iteration_key].get("rating", [])
+            print(f"Keine Bewertungen in {iteration_key} gefunden, verwende stattdessen {prev_iteration_key}: {ratings}")
+    
     result = {
         "rating": ratings,
         "vectors": vectors,
         "current_iteration": max_iteration
     }
     
+    print(f"Loaded Values: {ratings}")
+    print(f"Amount vectors: {len(vectors) if isinstance(vectors, list) or (hasattr(vectors, 'shape') and len(vectors.shape) > 0) else 'nicht zählbar (kein Array)'}")
+    
     return result
-    
-    
