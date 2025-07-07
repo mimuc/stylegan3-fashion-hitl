@@ -3,7 +3,7 @@ import DiscreteSlider from './discreteslider';
 import { Button, IconButton, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import DeleteIcon from '@mui/icons-material/Delete';
-
+import { useLocation } from "react-router-dom";
 
 
 export default function ImageRatingComponent() {
@@ -37,13 +37,25 @@ export default function ImageRatingComponent() {
         }
         // wiederholte inizialisierung verhindern
         if (!userDataInitialized) {
+            // const location = useLocation();
+            // const queryParams = new URLSearchParams(location.search);
+            // const userId = queryParams.get("userid");
+            // const isUserIdSet = userId !== null && userId.trim() !== "";
+            const isUserIdSet = false;
+            
+
             // User-ID aus lokalen Speicher?
             const savedUserId = localStorage.getItem('currentUserId');
-            // zuvorgespiecherte nutzer ID aus lokalem speicher
-            if (savedUserId) {
+
+            if (isUserIdSet) {
+                // Wenn eine User-ID in der URL vorhanden ist, diese verwenden
+                const parsedId = parseInt(userId, 10);
+                setUserId(parsedId);
+                loadUserData(parsedId);
+                setUserDataInitialized(true);
+            } else if (savedUserId) {
                 const parsedId = parseInt(savedUserId, 10);
                 setUserId(parsedId);
-
                 //  Bewertungen für nutzer vom Server laden
                 loadUserData(parsedId);
                 // Benutzer daten jetzt initialisiert

@@ -40,18 +40,18 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
         if iteration > 0:
         
             import bayes
-            z_optimized_list = bayes.optimize()
+            z_optimized_list = bayes.optimize(user_id)
             
         
         for i in range(num_images):
             try:
                 print(f"Generiere Bild {i+1} von {num_images}")
                 
-                # Zufälliger 512 dimensionaler Vektor 
-                z_send = np.random.randn(1, 512).tolist()
-                
                 if iteration > 0:
                     z_send = z_optimized_list[i].tolist()
+                else:
+                    # Zufälliger 512 dimensionaler Vektor 
+                    z_send = np.random.randn(1, 512).tolist()
                   
 
                 # Gen-Server -> sende Vektor

@@ -8,8 +8,7 @@ from botorch.acquisition.monte_carlo import qExpectedImprovement
 from botorch.sampling import SobolQMCNormalSampler
 from utils import get_vectors_and_ratings, get_current_user_id
 
-def optimize():
-    userID = get_current_user_id()
+def optimize(userID):
     print(f"Aktuelle Benutzer-ID: {userID}")
 
     user_data = get_vectors_and_ratings(userID)
@@ -138,5 +137,3 @@ def optimize():
         # print(f"Shape des ersten Vektors in der Liste: {vektoren_liste_numpy[0].shape}")
         
     return vektoren_liste_numpy
-
-optimize()
