@@ -36,19 +36,19 @@ def optimize():
 
     vectors = user_data.get("vectors")
     if vectors is None:
-        raise ValueError("Keine Vektoren für den Benutzer gefunden. Bitte stellen Sie sicher, dass der Benutzer Vektoren generiert hat.")
+        raise ValueError("Keine Vektoren für den Benutzer gefunden.")
     print(f"Typ der geladenen Vektoren: {type(vectors)}")
     print(f"Form der Vektoren: {np.array(vectors).shape if hasattr(vectors, 'shape') else 'keine Form bestimmbar'}")
 
     user_ratings = user_data.get("rating")
     if not user_ratings:
-        raise ValueError("Keine Bewertungen für den Benutzer gefunden. Bitte stellen Sie sicher, dass der Benutzer Vektoren bewertet hat.")
+        raise ValueError("Keine Bewertungen für den Benutzer gefunden.")
     print(f"Geladene Bewertungen: {user_ratings}")
 
     latent_vectors = []
     ratings = []
 
-    print(f"Form der Vektoren vor der Verarbeitung: {np.array(vectors).shape}")
+    print(f"Form der Vektoren: {np.array(vectors).shape}")
 
     if hasattr(vectors, 'shape') and len(vectors.shape) == 3 and vectors.shape[1] == 1:
         vectors = vectors.reshape(vectors.shape[0], vectors.shape[2])
@@ -60,11 +60,11 @@ def optimize():
                 latent_vectors.append(torch.tensor(vectors[idx], dtype=torch.float))
                 ratings.append(float(rating_value))
             except (ValueError, IndexError) as e:
-                print(f"Fehler beim Verarbeiten von Bewertung {idx}: {e}")
+                print(f"Fehler beim Verarbeiten Ratings {idx}: {e}")
                 continue
 
     if not latent_vectors:
-        raise ValueError("Keine gültigen Vektor-Bewertungs-Paare gefunden.")
+        raise ValueError("Keine gültigen Vektor-Bewertungs-Paare.")
 
     # data
     num_initial_points = 4
