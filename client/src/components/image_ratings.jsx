@@ -3,11 +3,9 @@ import DiscreteSlider from './discreteslider';
 import { Button, IconButton, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { useLocation } from "react-router-dom";
 
 
 export default function ImageRatingComponent() {
-
 
     const placeholderImage = ["images/original.png"];
 
@@ -21,145 +19,155 @@ export default function ImageRatingComponent() {
     const [alertTitle, setAlertTitle] = useState("");
     const [currentImages, setCurrentImages] = useState(placeholderImage);
     const [imagesLoaded, setImagesLoaded] = useState(false);
-    const [userId, setUserId] = useState(1);
+    const [taskId, settaskId] = useState(1);
     const [ratedImages, setRatedImages] = useState({});
-    const [userDataInitialized, setUserDataInitialized] = useState(false);
+    const [taskDataInitialized, settaskDataInitialized] = useState(false);
     const [isResetting, setIsResetting] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
     const [previewTimer, setPreviewTimer] = useState(null);
+    const [showInitialImage, setShowInitialImage] = useState(true);
 
-    // Laden/Erstellen Benutzerdaten, immer aufgerufen, wenn komponente geladen oder sich in dem Abhängigkeiten der Arrays
-    // am ende was ändert
+
     useEffect(() => {
-        // Überprüfen, ob gerade zurückgesetzt wird - in diesem Fall nichts tun
+        // Currently resetting, do nothing
         if (isResetting) {
             return;
         }
-        // wiederholte inizialisierung verhindern
-        if (!userDataInitialized) {
-            // const location = useLocation();
-            // const queryParams = new URLSearchParams(location.search);
-            // const userId = queryParams.get("userid");
-            // const isUserIdSet = userId !== null && userId.trim() !== "";
-            const isUserIdSet = false;
-            
 
-            // User-ID aus lokalen Speicher?
-            const savedUserId = localStorage.getItem('currentUserId');
+        //  query params
+        const queryParams = new URLSearchParams(window.location.search);
+        const taskIdParam = queryParams.get("taskid");
+        const iterationParam = queryParams.get("iteration");
+        const istaskIdSet = taskIdParam !== null && taskIdParam.trim() !== "";
 
-            if (isUserIdSet) {
-                // Wenn eine User-ID in der URL vorhanden ist, diese verwenden
-                const parsedId = parseInt(userId, 10);
-                setUserId(parsedId);
-                loadUserData(parsedId);
-                setUserDataInitialized(true);
-            } else if (savedUserId) {
-                const parsedId = parseInt(savedUserId, 10);
-                setUserId(parsedId);
-                //  Bewertungen für nutzer vom Server laden
-                loadUserData(parsedId);
-                // Benutzer daten jetzt initialisiert
-                setUserDataInitialized(true);
-            } else {
-                // keine ID? Dann neuen Nutzer erstellen
-                createNewUserFile();
+        console.log(`URL Parameter geladen: taskid=${taskIdParam}, iteration=${iterationParam}`);
+
+        // task-ID  from local storage?
+        const savedtaskId = localStorage.getItem('currenttaskId');
+
+        // initialize taskId 
+        let idToUse;
+
+        if (istaskIdSet) {
+            // Use taskID from Url
+            idToUse = parseInt(taskIdParam, 10);
+            console.log(`Verwende task-ID ${idToUse} aus der URL`);
+            // save for later
+            localStorage.setItem('currenttaskId', idToUse.toString());
+            settaskId(idToUse);
+            settaskDataInitialized(true);
+
+            // Load data of current task
+            loadtaskData(idToUse);
+
+            // if iteration in url load it
+            if (iterationParam !== null && iterationParam.trim() !== "") {
+                const iterToLoad = parseInt(iterationParam, 10);
+                console.log(`Lade spezifische Iteration ${iterToLoad} aus URL-Parameter`);
+                // little delay so task data will be loaded before
+                setTimeout(() => {
+                    loadSpecifictaskIteration(idToUse, iterToLoad);
+                }, 500);
             }
+        } else if (savedtaskId) {
+            // Usae saved TaskID
+            idToUse = parseInt(savedtaskId, 10);
+            console.log(`Keine URL-Parameter gefunden, verwende gespeicherte task-ID ${idToUse}`);
+            settaskId(idToUse);
+            settaskDataInitialized(true);
+            loadtaskData(idToUse);
+        } else {
+            // KNo task ID use new taskID
+            console.log("Keine task-ID gefunden, erstelle neuen task");
+            createNewtaskFile();
         }
-    }, [userDataInitialized, isResetting]);
+    }, [isResetting]);
+    // define loadtaskData-function
+    const loadtaskData = (id) => {
+        console.log(`Lade Bewertungsdaten für task ${id}...`);
 
-    // rufe endpunkt auf, der die Bewertungsdaten für User X abruft
-    const loadUserData = (id) => {
+        // initialize eine Map für rated images
+        const ratedImagesMap = {};
+
         fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${id}`)
-
             .then(response => response.json())
             .then(data => {
-                // Konviertiertes JSON als data object + Hauptlogik
-                console.log(`Bewertungsdaten für Benutzer ${id} geladen:`, data);
-                //  speichert später alle bewerteten Bilder, um schnell zu übersprüfen ob schon bewertet
-                const ratedImagesMap = {};
-
-                //  object durchgehen
-                Object.keys(data).forEach(iterKey => {
-                    // Iterationsschlüssel extrahieren (z.B. it0, it1, -> 0,1)
-                    const iteration = iterKey.replace("it", "");
-                    // Für jedes Bild entsprechenden Key setzen  der bestimmten It.
-                    // Prüft, ob der Iterationsschlüssel im Datenobjekt existiert und ob er einen index - Array enthält
-                    // verhindert Fehler, falls die Datenstruktur nicht der erwarteten Form entspricht
-
-                    if (data[iterKey] && data[iterKey].index) {
-                        // iteration über bild indizes die bereits bewertet wurden
-                        data[iterKey].index.forEach((imageIndex, idx) => {
-                            //schlüssel für bewertetes Bild
-                            const key = `${iteration}_${imageIndex}`;
-                            // makiert als bewertet
-                            ratedImagesMap[key] = true;
-                        });
-                    }
-                });
-
-                //höchste It finden und setzen
+                //find highest iteration
                 let highestIteration = 0;
-                //höchste it finden
                 Object.keys(data).forEach(iterKey => {
-                    // wieder it nr in zahl umwandeln basis 10 für korrekte umwandlung
+                    // in number with base 10
                     const iteration = parseInt(iterKey.replace("it", ""), 10);
-                    //korret und aktuelle höher als biher höchste?
+                    //correct and current higher than highest?
                     if (!isNaN(iteration) && iteration > highestIteration) {
-                        // setze wert
+                        // add
                         highestIteration = iteration;
                     }
                 });
 
-                // Map aller Bilder in Rated Images
+                // Map all images in rated images
                 setRatedImages(ratedImagesMap);
-                //setzte it auf höchst gefundene 
+                //sat it on highet found
                 setCurrentIteration(highestIteration);
 
-                // Schlüssel für die höchste It
+                // key for the highest iteration
                 const currentIterKey = `it${highestIteration}`;
 
-                // Immer generierte Bilder verwenden, auch wenn Iteration 0 ist
+                // Always use generated images, even if iteration is 0
                 if (data[currentIterKey] && data[currentIterKey].images) {
                     // Server-URL 
                     const serverImages = data[currentIterKey].images.map(
-                        // URLS zeigen direkt auf Bildresourcen auf dem Server
+                        // URLS point directly to image resources on the server
                         img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                     );
-                    // Aktualisieren mit Server-Pfaden
+                    // Updating with server paths
                     console.log("Bild-URLs:", serverImages);
                     setCurrentImages(serverImages);
                     setImagesLoaded(true);
                 } else {
                     // keine Bilder für die aktuelle Iteration vorhanden sind, nimm generierte
-                    console.log("Keine Bilder für die aktuelle Iteration gefunden, fordere neue an... X");
-                    fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${id}`).then(response => response.json())
+                    console.log("Keine Bilder für die aktuelle Iteration gefunden, fordere neue an...");
+
+                    // Zuerst versuchen, vom Server generierte Bilder zu laden
+                    fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${id}`)
+                        .then(response => response.json())
                         .then(imageData => {
                             console.log("Response von get_initial_images:", imageData);
-                            if (imageData.error == "" && imageData.images && imageData.images.length > 0) {
+                            if (imageData.error === "" && imageData.images && imageData.images.length > 0) {
                                 const serverImages = imageData.images.map(
                                     img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                                 );
+                                console.log(`Bilder vom Server geladen für task ${id}:`, serverImages);
                                 setCurrentImages(serverImages);
                                 setImagesLoaded(true);
-
                             } else {
-                                console.error(`Error when generating images: No images returned from server. Response: ${imageData.error}`);
-                                setCurrentImages(placeholderImage);
+                                // Wenn keine Bilder vom Server verfügbar sind, versuche nutzerspezifische Initialbilder
+                                console.log(`Keine Bilder vom Server verfügbar für task ${id}, verwende nutzerspezifische Initialbilder`);
+                                const initialImages = getInitialImageFortaskId(id);
+                                setCurrentImages(initialImages);
+                                setImagesLoaded(true);
+                                console.log(`Verwende initialBilder für task ${id}:`, initialImages);
                             }
                         })
-                        .catch(error => console.error("Fehler beim Laden der generierten Bilder:", error));
+                        .catch(error => {
+                            console.error("Fehler beim Laden der generierten Bilder:", error);
+                            // Bei Fehler ebenfalls auf Initialbilder zurückfallen
+                            const initialImages = getInitialImageFortaskId(id);
+                            setCurrentImages(initialImages);
+                            setImagesLoaded(true);
+                            console.log(`Nach Fehler: Verwende initialBilder für task ${id}:`, initialImages);
+                        });
                 }
             })
             .catch(error => console.error(`Fehler beim Laden der Bewertungen für Benutzer ${id}:`, error));
     };
 
-    // Lädt user daten automatisch neu wenn sich die Ähngen userId oder userDataInitialized ändern
-    // Wichtig z.B. bei Reset, Aktuelle Daten neu gerendert werden oder New User angelegt wird
+    // Lädt task daten automatisch neu wenn sich die Ähngen taskId oder taskDataInitialized ändern
+    // Wichtig z.B. bei Reset, Aktuelle Daten neu gerendert werden oder New task angelegt wird
     useEffect(() => {
-        if (userDataInitialized && userId) {
-            loadUserData(userId);
+        if (taskDataInitialized && taskId) {
+            loadtaskData(taskId);
         }
-    }, [userId, userDataInitialized]);
+    }, [taskId, taskDataInitialized]);
 
     // Starte den erstes 3 sek bild, wenn die Bilder geladen wurden
     useEffect(() => {
@@ -224,6 +232,8 @@ export default function ImageRatingComponent() {
         setHasRated(false);
     };
 
+
+
     //currently not needed
     const prevImage = () => {
         if (!hasRated) {
@@ -262,12 +272,19 @@ export default function ImageRatingComponent() {
         setCurrentIteration(prevIteration => {
             const newIteration = prevIteration + 1;
             console.log(`Iteration wird erhöht von ${prevIteration} auf ${newIteration}`);
+
+            // URL aktualisieren, um die neue Iteration zu reflektieren
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set("iteration", newIteration.toString());
+            window.history.replaceState({}, '', currentUrl.toString());
+            console.log(`URL aktualisiert mit neuer Iteration: ${currentUrl.toString()}`);
+
             return newIteration;
         });
     };
 
     // Erstellung automatisch beim Laden oder manueller Nutzerklick
-    const createUserCommon = (isManualCreation = false) => {
+    const createtaskCommon = (isManualCreation = false) => {
         // Wenn manuelle Erstellung, dann Reset-Prozess aktivieren
         if (isManualCreation) {
             //andere automatische Initialisierungen verhindern
@@ -275,7 +292,7 @@ export default function ImageRatingComponent() {
         }
 
         // Post-Anfrage -> Erstellen eines neuen Benutzers
-        fetch("https://genfashioneeg.medien.ifi.lmu.de/api/create_user", {
+        fetch("https://genfashioneeg.medien.ifi.lmu.de/api/create_task", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -285,27 +302,36 @@ export default function ImageRatingComponent() {
             .then(response => response.json())
             //JSON als data Objekt 
             .then(data => {
+                const newtaskId = data.taskId;
                 console.log("Neuer Benutzer erstellt:", data);
-                const newUserId = data.userId;
+
 
                 // State-Updates
-                localStorage.setItem('currentUserId', newUserId.toString());
-                setUserId(newUserId);
+                localStorage.setItem('currenttaskId', newtaskId.toString());
+                settaskId(newtaskId);
                 setRatedImages({});
-                setUserDataInitialized(true);
+                settaskDataInitialized(true);
                 setCurrentIteration(0);
                 setCount(0);
                 setCurrentImageIndex(0);
                 setHasRated(false);
                 setNewRating(0);
+
+                // URL-Parameter aktualisieren, um die neue Task-ID und Iteration 0 zu reflektieren
+                const currentUrl = new URL(window.location.href);
+                currentUrl.searchParams.set("taskid", newtaskId.toString());
+                currentUrl.searchParams.set("iteration", "0");
+                window.history.replaceState({}, '', currentUrl.toString());
+                console.log(`URL aktualisiert für neuen Task: ${currentUrl.toString()}`);
                 // Sofort generierte Bilder laden
 
                 // ##################### IMAGE GENERATION #########################################
 
                 // Server-Anfrage für generierte Bilder senden
-                fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${newUserId}`)
+                fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${newtaskId}`)
                     .then(response => response.json())
                     .then(data => {
+
                         if (data.images && data.images.length > 0) {
                             const serverImages = data.images.map(
                                 img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
@@ -320,29 +346,39 @@ export default function ImageRatingComponent() {
                 // Zusätzliche Aktionen bei manueller Erstellung
                 if (isManualCreation) {
                     setIsResetting(false);
-                    setAlertTitle("New User Created");
-                    setAlertMessage(`User ${newUserId} was successfully created. The iteration starts again at 0.`);
-                    setOpenAlert(true);
+                    setAlertTitle("New task Created");
+                    setAlertMessage(`task ${newtaskId} was successfully created. The iteration starts again at 0.`);
+                    //setOpenAlert(true);
+                    // Kurze Verzögerung, damit der Alert angezeigt werden kann
+                    setTimeout(() => {
+                        // Hier verwendest du es mit dem gleichen Namen wie oben definiert
+                        window.location.href = `${window.location.origin}${window.location.pathname}?taskid=${newtaskId}&iteration=0`;
+                    }, 200);
                 }
             })
             .catch(error => {
                 if (isManualCreation) {
                     setAlertTitle("Error");
-                    setAlertMessage("There was an error creating a new user. Please try again.");
+                    setAlertMessage("There was an error creating a new task. Please try again.");
                     setOpenAlert(true);
                     setIsResetting(false);
                 }
             });
+
+
     };
 
     // Automatische Erstellung beim ersten Laden
-    const createNewUserFile = () => {
-        createUserCommon(false);
+    const createNewtaskFile = () => {
+        createtaskCommon(false);
     };
 
     // Manuelle Erstellung durch Benutzerinteraktion
-    const handleNewUser = () => {
-        createUserCommon(true);
+    const handleNewtask = () => {
+        createtaskCommon(true);
+
+
+
     };
 
 
@@ -351,22 +387,16 @@ export default function ImageRatingComponent() {
         // aus der Iteration und dem Bildindex
         const imageKey = `${currentIteration}_${currentImageIndex}`;
 
-        // Prüfen der Bewertungsgröße - falls 0, verwende 0 als Standardwert
         const ratingValue = newRating === 0 ? 0 : newRating;
 
-        //Aktuelles Bild bereits bewertet? Gehe einfach zum nächsten Bild
-        if (ratedImages[imageKey]) {
-            console.log("Bild wurde bereits bewertet, gehe zum nächsten Bild");
-            // Zum nächsten Bild gehen
-            setCurrentImageIndex((prevIndex) => (prevIndex + 1) % currentImages.length);
-            setNewRating(0);
-            return;
-        }
 
-        // Verhindern zusätzlicher Bewertungen nochmal markieren um sicher zu gehen
+        // Bild als bewertet markieren
         setRatedImages(prev => ({ ...prev, [imageKey]: true }));
 
-        console.log(`Sending rating ${newRating} for image ${currentImageIndex} in iteration ${currentIteration}`);
+        // Prüfen, ob das Bild bereits bewertet wurde
+        const isUpdatingRating = ratedImages[imageKey];
+
+        console.log(`${isUpdatingRating ? 'Überschreibe' : 'Sende neue'} Bewertung ${newRating} für Bild ${currentImageIndex} in Iteration ${currentIteration}`);
 
         fetch("https://genfashioneeg.medien.ifi.lmu.de/api/ratings", {
             method: "POST",
@@ -376,43 +406,91 @@ export default function ImageRatingComponent() {
             body: JSON.stringify({
                 rating: ratingValue,
                 imageIndex: currentImageIndex,
-                iteration: currentIteration,
-                userId: userId
+                iteration: currentIteration, // Stellen wir sicher, dass dies die richtige Iteration ist
+                taskId: taskId,
+                isUpdate: isUpdatingRating,
+                forceIteration: currentIteration // Parameter, der das Backend anweist, die aktuelle Iteration zu verwenden
             }),
         })
             .then(response => response.json())
             .then(data => {
                 console.log("Rating submitted successfully:", data);
+
                 // Bild als bewertet markieren
                 setRatedImages(prev => ({ ...prev, [imageKey]: true }));
-                const newCount = count + 1;
-                setCount(newCount);
+
+                // Prüfe, ob wir zu einer höheren Iteration navigieren müssen
+                if (data.navigateToHighest && data.highestIteration !== undefined) {
+                    console.log(`Server verlangt Navigation zur höchsten Iteration ${data.highestIteration}`);
+                    // Nach kurzer Verzögerung zur höchsten Iteration navigieren
+                    setTimeout(() => {
+                        navigateToHighestIteration(data.highestIteration);
+                    }, 500);
+                    return; // Weitere Verarbeitung stoppen, da wir zur höchsten Iteration navigieren
+                }
+
+                // Nur wenn es keine Aktualisierung einer bestehenden Bewertung war, inkrementiere den Zähler
+                if (!isUpdatingRating) {
+                    const newCount = count + 1;
+                    setCount(newCount);
+                    console.log(`Erhöhe Bewertungszähler auf ${newCount}/4 in Iteration ${currentIteration}`);
+                }
+
                 setHasRated(true);
-
-                // Zum nächsten Bild gehen und den Vorschau
-                const nextIndex = (currentImageIndex + 1) % currentImages.length;
-                setCurrentImageIndex(nextIndex);
-                setNewRating(0);
-                setHasRated(false);
-
-                // Verzögerung dann die 3 sek image starten
-                setTimeout(() => {
-                    startImage3sec();
-                }, 500);
 
                 // Nach 4 Bewertungen zur nächsten Iteration
                 if (count === 3) {
-                    additeration();
-                    setCount(0);
-
-                    // Neue Iteration beginnen, neu generierte Bilder
+                    // Verarbeite neue Bilder für die neue Iteration BEVOR wir die Iteration erhöhen
                     if (data.newImagesAvailable && data.images) {
                         const serverImages = data.images.map(
                             img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                         );
+
+                        // WICHTIG: Erst die Bilder setzen
                         setCurrentImages(serverImages);
-                        console.log("Neue Bilder:", serverImages);
+                        console.log("Neue Bilder geladen:", serverImages);
+
+                        // Dann mit setTimeout die Iteration erhöhen und zum ersten Bild gehen
+                        setTimeout(() => {
+                            additeration();
+                            setCount(0);
+                            setCurrentImageIndex(0);
+                            setNewRating(0);
+                            setHasRated(false);
+
+                            // Starte den 3-Sekunden-Zyklus für das erste Bild der neuen Iteration
+                            setTimeout(() => {
+                                startImage3sec();
+                            }, 300);
+                        }, 100);
+                    } else {
+                        // Keine neuen Bilder verfügbar, trotzdem Iteration erhöhen
+                        additeration();
+                        setCount(0);
+
+                        // Zum nächsten Bild gehen und den Vorschau-Zyklus starten
+                        const nextIndex = (currentImageIndex + 1) % currentImages.length;
+                        setCurrentImageIndex(nextIndex);
+                        setNewRating(0);
+                        setHasRated(false);
+
+                        // Nach kurzer Verzögerung den 3-sec-Zyklus starten
+                        setTimeout(() => {
+                            startImage3sec();
+                        }, 500);
                     }
+                } else {
+                    // Normaler Fall (nicht die letzte Bewertung)
+                    // Zum nächsten Bild gehen und den Vorschau-Zyklus starten
+                    const nextIndex = (currentImageIndex + 1) % currentImages.length;
+                    setCurrentImageIndex(nextIndex);
+                    setNewRating(0);
+                    setHasRated(false);
+
+                    // Nach kurzer Verzögerung den 3-sec-Zyklus starten
+                    setTimeout(() => {
+                        startImage3sec();
+                    }, 500);
                 }
             })
             .catch(error => console.error("Error sending data:", error));
@@ -432,7 +510,10 @@ export default function ImageRatingComponent() {
         // Verhindern zusätzlicher Bewertungen
         setRatedImages(prev => ({ ...prev, [imageKey]: true }));
 
-        console.log(`Sending "No Opinion" for image ${currentImageIndex} in iteration ${currentIteration}`);
+        // Prüfen, ob das Bild bereits bewertet wurde
+        const isUpdatingRating = ratedImages[imageKey];
+
+        console.log(`${isUpdatingRating ? 'Überschreibe mit' : 'Sende neue'} "Keine Meinung" für Bild ${currentImageIndex} in Iteration ${currentIteration}`);
 
         fetch("https://genfashioneeg.medien.ifi.lmu.de/api/ratings", {
             method: "POST",
@@ -443,7 +524,9 @@ export default function ImageRatingComponent() {
                 rating: "NaN",
                 imageIndex: currentImageIndex,
                 iteration: currentIteration,
-                userId: userId
+                taskId: taskId,
+                isUpdate: isUpdatingRating,
+                forceIteration: currentIteration // Parameter, der das Backend anweist, die angegebene Iteration zu verwenden
             }),
         })
             .then(response => response.json())
@@ -451,9 +534,24 @@ export default function ImageRatingComponent() {
                 console.log("No Opinion submitted successfully:", data);
                 // Bild als bewertet markieren, sichterstellen das richtig im state 
                 setRatedImages(prev => ({ ...prev, [imageKey]: true }));
-                // Zähler des bewerteten Bildes um 1 erhöhen
-                const newCount = count + 1;
-                setCount(newCount);
+
+                // Prüfe, ob wir zu einer höheren Iteration navigieren müssen
+                if (data.navigateToHighest && data.highestIteration !== undefined) {
+                    console.log(`Server verlangt Navigation zur höchsten Iteration ${data.highestIteration}`);
+                    // Nach kurzer Verzögerung zur höchsten Iteration navigieren
+                    setTimeout(() => {
+                        navigateToHighestIteration(data.highestIteration);
+                    }, 500);
+                    return; // Weitere Verarbeitung stoppen, da wir zur höchsten Iteration navigieren
+                }
+
+                // Nur wenn es keine Aktualisierung einer bestehenden Bewertung war, inkrementiere den Zähler
+                if (!isUpdatingRating) {
+                    const newCount = count + 1;
+                    setCount(newCount);
+                    console.log(`Erhöhe Bewertungszähler auf ${newCount}/4 in Iteration ${currentIteration}`);
+                }
+
                 // Benutzer hat Bild bewertet, state ist für navigation
                 setHasRated(true);
 
@@ -474,7 +572,7 @@ export default function ImageRatingComponent() {
                     // setzte count zurück
                     setCount(0);
 
-                    //Neue It, lade neuen Bilder
+                    //Neue It, lade neuen Bildern
                     if (data.newImagesAvailable && data.images) {
                         const newServerImages = data.images.map(
                             img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
@@ -486,28 +584,30 @@ export default function ImageRatingComponent() {
             .catch(error => console.error("Error sending data:", error));
     };
 
-    const resetUserID = () => {
+    const resettaskID = () => {
 
-        setAlertTitle("Reset user IDs");
-        setAlertMessage("All user data will be deleted! This action cannot be undone. Do you want to proceed?");
+        setAlertTitle("Reset task IDs");
+        setAlertMessage("All task data will be deleted! This action cannot be undone. Do you want to proceed?");
 
-        // Dialog öffnen und auf Bestätigung warten
         const executeReset = () => {
-            // Markiere Reset-Prozess aktiv 
+
             setIsResetting(true);
-
-
             setRatedImages({});
             setCurrentIteration(0);
             setCount(0);
             setCurrentImageIndex(0);
             setHasRated(false);
             setNewRating(0);
+            const currentUrl = new URL(window.location.href);
+            currentUrl.search = '';
+            currentUrl.searchParams.set("taskid", "1");
+            currentUrl.searchParams.set("iteration", "0");
+            window.history.replaceState({}, '', currentUrl.toString());
 
             //############################## NO IMAGE GENERATION ANYMORE ####################
 
             // API-Aufruf zum Löschen von allen Dateien
-            fetch("https://genfashioneeg.medien.ifi.lmu.de/api/delete_all_userIDs", {
+            fetch("https://genfashioneeg.medien.ifi.lmu.de/api/delete_all_taskIDs", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -521,67 +621,130 @@ export default function ImageRatingComponent() {
                     return response.json();
                 })
                 .then(data => {
-                    console.log("Alle Benutzerdaten gelöscht:", data);
+                    console.log("Alle Task-Daten gelöscht:", data);
 
-
+                    // Erstelle neuen Task
+                    return fetch("https://genfashioneeg.medien.ifi.lmu.de/api/create_task", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({})
+                    });
+                })
+                .then(response => response.json())
+                .then(taskData => {
+                    // Bestätigungsmeldung
                     setAlertTitle("Confirmation");
-                    setAlertMessage("All user data has been deleted. A first new user is created...");
+                    setAlertMessage(`New task with ID ${taskData.taskId} has been created. The page will reload now.`);
                     setOpenAlert(true);
 
-                    // Lokalen Speicher leeren, damit kein anderer Prozess zwischendurch einen Benutzer erstellt
-                    localStorage.removeItem('currentUserId');
+                    // task-ID in localStorage speichern
+                    localStorage.setItem('currenttaskId', taskData.taskId.toString());
 
-                    // Sicherstellen -> keine race condition 
+
                     setTimeout(() => {
-                        // Direk neuen Benutzer zu erstellen
-                        fetch("https://genfashioneeg.medien.ifi.lmu.de/api/create_user", {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                            },
-                            body: JSON.stringify({})
-                        })
-                            .then(response => response.json())
-                            .then(userData => {
-
-
-                                handleCloseAlert();
-                                setAlertTitle("Confirmation");
-                                setAlertMessage(`New user with ID ${userData.userId} has been created.`);
-                                setOpenAlert(true);
-
-                                // User-ID setzen
-                                const newId = userData.userId;
-                                localStorage.setItem('currentUserId', newId.toString());
-                                setUserId(newId);
-
-                                // Reset-Prozess ist deaktiviert
-                                setIsResetting(false);
-                                setUserDataInitialized(true);
-                            })
-                            .catch(err => {
-                                setAlertTitle("Error");
-                                setAlertMessage(`Error when creating a new user: ${err.message}`);
-                                setOpenAlert(true);
-
-                                // Auch bei Fehler Reset-Prozess beenden
-                                setIsResetting(false);
-                            });
-                    }, 1000);
+                        //Seiten reload
+                        window.location.href = `${window.location.origin}${window.location.pathname}?taskid=${taskData.taskId}&iteration=0`;
+                    }, 2000); // 2 Sekunden warten
                 })
                 .catch(error => {
-                    console.error("Error when deleting user data :", error);
+                    console.error("Fehler beim Zurücksetzen:", error);
                     setAlertTitle("Error");
-                    setAlertMessage(`Error when deleting user data: ${error.message}. Please try again.`);
+                    setAlertMessage(`Fehler beim Zurücksetzen: ${error.message}`);
                     setOpenAlert(true);
+                    setIsResetting(false);
                 });
         };
 
-        // Benutzer nach Bestätigung fragen
-        if (window.confirm("Do you really want to delete all user data? This process cannot be undone.")) {
-            // Sicherstellen, dass keine anderen Anfragen laufen
+        // Nach Bestätigung fragen
+        if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
+
             executeReset();
         }
+    };
+
+    // Korrigierte Funktion zum Laden von initialen Bildern
+    const getInitialImageFortaskId = (taskId) => {
+        // Statt useState verwenden wir einfach einen direkten Zugriff auf den Parameter
+        const taskIdToUse = taskId || parseInt(new URLSearchParams(window.location.search).get("taskid"), 10);
+
+        // Einfache Bildpfaderstellung
+        const taskSpecificPath = `/initial_images/${taskIdToUse}.png`;
+
+        // Direkt das Array mit dem Bildpfad zurückgeben
+        console.log(`Initialbild für Task ${taskIdToUse}: ${taskSpecificPath}`);
+        return [taskSpecificPath];
+    };
+
+    const loadSpecifictaskIteration = (taskId, iterationNum) => {
+        console.log(`Lade spezifische Iteration ${iterationNum} für Benutzer ${taskId}`);
+        fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${taskId}`)
+            .then(response => response.json())
+            .then(data => {
+                const iterationKey = `it${iterationNum}`;
+                if (data[iterationKey]) {
+                    console.log(`Daten für Iteration ${iterationNum} gefunden:`, data[iterationKey]);
+
+
+                    setCurrentIteration(iterationNum);
+                    setCurrentImageIndex(0);
+
+                    // Lade die Bilder für diese Iteration
+                    if (data[iterationKey].images && data[iterationKey].images.length > 0) {
+                        const serverImages = data[iterationKey].images.map(
+                            img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
+                        );
+                        console.log("Bilder für diese Iteration:", serverImages);
+                        setCurrentImages(serverImages);
+                        setImagesLoaded(true);
+
+                        // Aktualisiere die bereits bewerteten Bilder
+                        const ratedImagesMap = { ...ratedImages };
+                        if (data[iterationKey].index) {
+                            data[iterationKey].index.forEach((imageIndex, idx) => {
+                                const key = `${iterationNum}_${imageIndex}`;
+                                ratedImagesMap[key] = true;
+                            });
+                        }
+                        setRatedImages(ratedImagesMap);
+                    } else {
+                        console.error(`Keine Bilder für Iteration ${iterationNum} gefunden`);
+                        setAlertTitle("Fehler");
+                        setAlertMessage(`Keine Bilder für Iteration ${iterationNum} gefunden`);
+                        setOpenAlert(true);
+                    }
+                } else {
+                    console.error(`Keine Daten für Iteration ${iterationNum} gefunden`);
+                    setAlertTitle("Fehler");
+                    setAlertMessage(`Keine Daten für Iteration ${iterationNum} gefunden`);
+                    setOpenAlert(true);
+                }
+            })
+            .catch(error => {
+                console.error(`Fehler beim Laden der Iteration ${iterationNum}:`, error);
+                setAlertTitle("Fehler");
+                setAlertMessage(`Fehler beim Laden der Iteration ${iterationNum}: ${error.message}`);
+                setOpenAlert(true);
+            });
+    };
+
+    // Funktion zum manuellen Laden einer bestimmten Iteration
+    const handleIterationNavigation = (iterationNumber) => {
+        if (isNaN(iterationNumber) || iterationNumber < 0) {
+            setAlertTitle("Ungültige Iteration");
+            setAlertMessage("Bitte geben Sie eine gültige Iterationsnummer ein (0 oder höher).");
+            setOpenAlert(true);
+            return;
+        }
+
+        // URL aktualisieren
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set("iteration", iterationNumber.toString());
+        window.history.replaceState({}, '', currentUrl.toString());
+
+        // Iteration laden
+        loadSpecifictaskIteration(taskId, iterationNumber);
     };
 
     // ########## UI ####################
@@ -593,28 +756,95 @@ export default function ImageRatingComponent() {
             justifyContent: 'center',
             // height: '100vh',
             width: '100%',
-        }}>
+        }} >
+            <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                // height: '100vh',
+                width: '100%',
+            }}>
 
-            <div style={{ display: 'flex', position: 'absolute', top: '10px', left: '10px' }}>
-                <Button
-                    onClick={handleNewUser}
-                    variant="contained"
-                    color="primary"
-                    startIcon={<PersonAddIcon />}
-                    size="small"
-                >
-                    New User (ID: {userId})
-                </Button>
-                <Button
-                    onClick={resetUserID}
-                    variant="contained"
-                    color="error"
-                    startIcon={<DeleteIcon />}
-                    size="small"
-                    style={{ marginLeft: '10px' }}
-                >
-                    Delete all Users
-                </Button>
+                <div style={{
+                    position: 'absolute',
+                    top: '10px',
+                    left: '10px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start'
+                }}>
+                    <div style={{ display: 'flex', marginBottom: '10px' }}>
+                        <Button
+                            onClick={handleNewtask}
+                            variant="contained"
+                            color="primary"
+                            startIcon={<PersonAddIcon />}
+                            size="small"
+                        >
+                            New task (ID: {taskId})
+                        </Button>
+                        <Button
+                            onClick={resettaskID}
+                            variant="contained"
+                            color="error"
+                            startIcon={<DeleteIcon />}
+                            size="small"
+                            style={{ marginLeft: '10px' }}
+                        >
+                            Delete all tasks
+                        </Button>
+                    </div>
+                    <div style={{ width: '100%', marginTop: '5px', display: 'flex', justifyContent: 'flex-start' }}>
+                        <Button
+                            onClick={() => setShowInitialImage(prev => !prev)}
+                            variant="outlined"
+                            size="small"
+                            style={{ fontSize: '0.7rem' }}
+                        >
+                            {showInitialImage ? "Hide" : "Unhide"} Initial Image
+                        </Button>
+                    </div>
+
+                    {showInitialImage && (
+                        <div style={{ width: '200px', marginTop: '5px' }}>
+                            <img
+                                src={getInitialImageFortaskId(taskId)[0]}
+                                alt={`Initial-Bild für Task ${taskId}`}
+                                style={{
+                                    width: '100%',
+                                    border: '1px solid #ccc',
+                                    borderRadius: '4px',
+                                    padding: '2px'
+                                }}
+                                onError={(e) => {
+                                    console.error("Fehler beim Laden des Initialbildes:", e);
+                                    console.log("Bild-URL:", getInitialImageFortaskId(taskId)[0]);
+                                    // Lade das Bild erneut
+                                    e.target.src = getInitialImageFortaskId(taskId)[0] + "?reload=" + new Date().getTime();
+                                }}
+                            />
+                            <div style={{
+                                fontSize: '12px',
+                                textAlign: 'center',
+                                marginTop: '2px',
+                                color: '#666'
+                            }}>
+                                Task {taskId} Your Target
+                            </div>
+                        </div>
+                    )}
+                </div>
+                <div style={{
+                    position: 'relative',
+                    width: '100%',
+                    maxWidth: '600px',
+                    marginBottom: '20px',
+                    padding: '10px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                }}>
+                </div>
             </div>
 
             <div style={{

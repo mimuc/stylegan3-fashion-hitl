@@ -2,21 +2,24 @@ import { Fragment } from "react";
 import React, { useState, useEffect } from 'react';
 import { Button } from '@mui/material';
 
+
 export function Overlay({ isOpen, onClose, children }) {
-    // Initialisieren mit einem Default-Bild-Array statt 0
     const [initialImage, setInitialImage] = useState("");
     const [userId, setUserId] = useState(null);
+    const queryParams = new URLSearchParams(window.location.search);
+    const taskIdParam = queryParams.get("taskid");
+
 
     useEffect(() => {
-    
+
         const savedUserId = localStorage.getItem('currentUserId');
 
         if (savedUserId) {
- 
+
             const parsedId = parseInt(savedUserId, 10);
             setUserId(parsedId);
 
-            const specificImagePath = `/initial_images/${parsedId}.png`;
+            const specificImagePath = `/initial_images/${taskIdParam}.png`;
 
             const img = new Image();
             img.onload = () => {
@@ -25,7 +28,7 @@ export function Overlay({ isOpen, onClose, children }) {
             };
             img.onerror = () => {
                 console.log(`Bild ${specificImagePath} nicht gefunden, verwende Standard`);
-     
+
                 setInitialImage('/initial_images/default.png');
             };
             img.src = specificImagePath;

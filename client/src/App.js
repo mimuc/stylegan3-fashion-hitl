@@ -1,4 +1,4 @@
-import React, { useState, useEffect, use } from 'react';
+import React, { useState, useEffect } from 'react';
 import ImageRatingComponent from './components/image_ratings';
 import { Overlay } from './components/overlay';
 
@@ -25,7 +25,7 @@ function App() {
 
       <div style={{
         display: 'flex',
-        flexDirection: 'column', //!!!!
+        flexDirection: 'column',
         alignItems: 'center',
         height: '100vh',
         fontWeight: 'bold',

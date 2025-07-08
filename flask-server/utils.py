@@ -4,26 +4,26 @@ import numpy as np
 import re
 
 
-'''Utility functions for managing user data and ratings in a Flask server application.
-This module provides functions to handle user ratings, load and save user data, and manage user directories.
+'''Utility functions for managing task data and ratings in a Flask server application.
+This module provides functions to handle task ratings, load and save task data, and manage task directories.
 '''
 
 
 # Verzeichnis für Bilder 
 def ensure_directories():
-    from utils import get_user_data_dir
-    user_data_dir = get_user_data_dir()
-    images_dir = os.path.join(user_data_dir, "images")
+    from utils import get_task_data_dir
+    task_data_dir = get_task_data_dir()
+    images_dir = os.path.join(task_data_dir, "images")
     os.makedirs(images_dir, exist_ok=True)
     return images_dir
 
 #  vorhandene Vektoren 
-def load_user_vectors(user_id):
-    user_data_dir = get_user_data_dir()
-    vectors_dir = os.path.join(user_data_dir, "vectors")
+def load_task_vectors(task_id):
+    task_data_dir = get_task_data_dir()
+    vectors_dir = os.path.join(task_data_dir, "vectors")
     os.makedirs(vectors_dir, exist_ok=True)
     
-    vectors_filename = f"user{user_id}_vectors.npy"
+    vectors_filename = f"task{task_id}_vectors.npy"
     vectors_filepath = os.path.join(vectors_dir, vectors_filename)
     
   
@@ -36,13 +36,13 @@ def load_user_vectors(user_id):
        
         return {}
 
-def save_user_vectors(user_id, vectors_data):
-    # Verwende user-data/vectors statt flask-server/vectors
-    user_data_dir = get_user_data_dir()
-    vectors_dir = os.path.join(user_data_dir, "vectors")
+def save_task_vectors(task_id, vectors_data):
+    # Verwende task-data/vectors statt flask-server/vectors
+    task_data_dir = get_task_data_dir()
+    vectors_dir = os.path.join(task_data_dir, "vectors")
     os.makedirs(vectors_dir, exist_ok=True)
     
-    vectors_filename = f"user{user_id}_vectors.npy"
+    vectors_filename = f"task{task_id}_vectors.npy"
     vectors_filepath = os.path.join(vectors_dir, vectors_filename)
     
     np.save(vectors_filepath, vectors_data)
@@ -50,36 +50,36 @@ def save_user_vectors(user_id, vectors_data):
 
 
 ## both app.py and bayes.py
-def get_user_data_dir():
-    '''Returns the directory where user data is stored.
+def get_task_data_dir():
+    '''Returns the directory where task data is stored.
     If the directory does not exist, it will be created.
 
     Returns:
-        str: The path to the user data directory.
+        str: The path to the task data directory.
     '''
     server_dir = os.path.dirname(os.path.abspath(__file__))
-    user_data_dir = os.path.join(server_dir, "user-data")
+    task_data_dir = os.path.join(server_dir, "task-data")
     
-    # Create user-data directory if it doesn't exist
-    if not os.path.exists(user_data_dir):
-        os.makedirs(user_data_dir)
+    # Create task-data directory if it doesn't exist
+    if not os.path.exists(task_data_dir):
+        os.makedirs(task_data_dir)
     
-    return user_data_dir
+    return task_data_dir
 
 # app.py
-# gibt directory zurück in Form userX.json
-def get_user_ratings_file(user_id):
+# gibt directory zurück in Form taskX.json
+def get_task_ratings_file(task_id):
   
-    USER_RATINGS_PREFIX = 'user'
-    USER_RATINGS_SUFFIX = '.json'
+    task_RATINGS_PREFIX = 'task'
+    task_RATINGS_SUFFIX = '.json'
     
-    server_dir = get_user_data_dir()
-    return os.path.join(server_dir, f"{USER_RATINGS_PREFIX}{user_id}{USER_RATINGS_SUFFIX}")
+    server_dir = get_task_data_dir()
+    return os.path.join(server_dir, f"{task_RATINGS_PREFIX}{task_id}{task_RATINGS_SUFFIX}")
 
 #app.py
-#  Laden der Bewertungen, für userX
-def load_user_ratings(user_id):
-    ratings_file = get_user_ratings_file(user_id)
+#  Laden der Bewertungen, für taskX
+def load_task_ratings(task_id):
+    ratings_file = get_task_ratings_file(task_id)
     if os.path.exists(ratings_file):
         with open(ratings_file, 'r') as f:
             try:
@@ -92,7 +92,7 @@ def load_user_ratings(user_id):
                 # gebe Daten zurück
                 return data
             except json.JSONDecodeError:
-                print(f"Fehler beim Laden der JSON-Datei für User {user_id}, erstelle neue Struktur")
+                print(f"Fehler beim Laden der JSON-Datei für task {task_id}, erstelle neue Struktur")
                 return {}
     else:
         print(f"Datei {ratings_file} existiert nicht, erstelle neue")
@@ -103,61 +103,61 @@ def load_user_ratings(user_id):
             json.dump(data, f, indent=2)
         return data
 #app.py
-# Speicher Bewertungen für UserX
-def save_user_ratings(user_id, ratings):
-    ratings_file = get_user_ratings_file(user_id)
+# Speicher Bewertungen für taskX
+def save_task_ratings(task_id, ratings):
+    ratings_file = get_task_ratings_file(task_id)
     with open(ratings_file, 'w') as f:
         json.dump(ratings, f, indent=2)
         
 #bayes.py
-def get_current_user_id():
-    server_dir = get_user_data_dir()
+def get_current_task_id():
+    server_dir = get_task_data_dir()
 
     # Alle JSON-Dateien im Verzeichnis finden
     json_files = [f for f in os.listdir(server_dir) if f.endswith('.json')]
 
-    # Regulärer Ausdruck, um Dateien im Format "userX.json" zu finden und X zu extrahieren
-    user_ids = []
-    pattern = re.compile(r'user(\d+)\.json')
+    # Regulärer Ausdruck, um Dateien im Format "taskX.json" zu finden und X zu extrahieren
+    task_ids = []
+    pattern = re.compile(r'task(\d+)\.json')
 
     for filename in json_files:
         match = pattern.match(filename)
         if match:
-            user_id = int(match.group(1))
-            user_ids.append(user_id)
+            task_id = int(match.group(1))
+            task_ids.append(task_id)
             
-    return max(user_ids) if user_ids else 0
+    return max(task_ids) if task_ids else 0
 
-def get_vectors_and_ratings(userID):
-    # acces user data dir
-    server_dir = get_user_data_dir()
-    #suche user data 
-    json_path = os.path.join(server_dir, f"user{userID}.json")
+def get_vectors_and_ratings(taskID):
+    # acces task data dir
+    server_dir = get_task_data_dir()
+    #suche task data 
+    json_path = os.path.join(server_dir, f"task{taskID}.json")
     print(f"Suche JSON-Datei: {json_path}")
     if not os.path.exists(json_path):
         raise FileNotFoundError(f"Benutzerdatei nicht gefunden: {json_path}")
     
     with open(json_path,'r') as f:
-        #user data = json inhalt
-        user_data = json.load(f)
+        #task data = json inhalt
+        task_data = json.load(f)
         
-    iterations = [int(key.replace("it", "")) for key in user_data.keys() 
+    iterations = [int(key.replace("it", "")) for key in task_data.keys() 
                   if key.startswith("it")]
     max_iteration = max(iterations) if iterations else 0
     rating_key = f"it{max_iteration}"
-    if rating_key not in user_data:
+    if rating_key not in task_data:
         raise ValueError(f"No data for {max_iteration} found.")
     
-    ratings = user_data[rating_key].get("rating", [])
+    ratings = task_data[rating_key].get("rating", [])
     print(f"Geladene Bewertungen aus {rating_key}: {ratings}")
 
     # Für die Vektoren verwenden wir die maximale Iteration 
     # (damit Bewertungen und Vektoren der gleichen Iteration entsprechen)
     iteration_key = f"it{max_iteration}"
-    vectors_filename = user_data.get("vectors_file", f"user{userID}_vectors.npy")
+    vectors_filename = task_data.get("vectors_file", f"task{taskID}_vectors.npy")
     
-    # Suche nur im user-data/vectors Verzeichnis
-    vectors_dir = os.path.join(get_user_data_dir(), "vectors")
+    # Suche nur im task-data/vectors Verzeichnis
+    vectors_dir = os.path.join(get_task_data_dir(), "vectors")
     vectors_path = os.path.join(vectors_dir, vectors_filename)
     print(f"Suche nach Vektordatei: {vectors_path}")
     
@@ -223,8 +223,8 @@ def get_vectors_and_ratings(userID):
         # Load ratings from the previous iteration if available
         prev_iteration = max_iteration - 1
         prev_iteration_key = f"it{prev_iteration}"
-        if prev_iteration_key in user_data:
-            ratings = user_data[prev_iteration_key].get("rating", [])
+        if prev_iteration_key in task_data:
+            ratings = task_data[prev_iteration_key].get("rating", [])
             print(f"Keine Bewertungen in {iteration_key} gefunden, verwende stattdessen {prev_iteration_key}: {ratings}")
     
     result = {

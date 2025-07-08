@@ -5,11 +5,11 @@ import random
 import requests
 import base64
 from io import BytesIO
-from utils import ensure_directories, load_user_vectors, save_user_vectors
+from utils import ensure_directories, load_task_vectors, save_task_vectors
 
 
 
-def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_images=4):
+def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_images=4):
 
     images_dir = ensure_directories()
     print(f"Bildverzeichnis: {images_dir}")
@@ -38,10 +38,43 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
         z_send = None
         
         if iteration > 0:
-        
-            import bayes
-            z_optimized_list = bayes.optimize(user_id)
-            
+            try:
+                # Debug-Ausgabe: task-ID und Iteration
+                print(f"Debug: Starte Bayesian Optimization für task {task_id} (Typ: {type(task_id)}), Iteration {iteration}")
+                
+                # Stelle sicher, dass task_id ein Integer ist
+                if isinstance(task_id, str):
+                    task_id = int(task_id)
+                    print(f"Debug: task-ID in Integer konvertiert: {task_id}")
+                
+                # Importiere das Bayesian-Optimization-Modul
+                import bo
+                print(f"Starte Bayesian Optimization für task {task_id}, Iteration {iteration}...")
+                
+                # Rufe die Optimierungsfunktion mit der richtigen task-ID auf
+                z_optimized_list = bo.optimize(task_id)
+                print(f"Optimierte Vektoren erfolgreich generiert für task {task_id}")
+                
+                # Überprüfe die generierten Vektoren und ihre Form
+                if z_optimized_list:
+                    print(f"Debug: Typ der optimierten Vektoren: {type(z_optimized_list)}")
+                    print(f"Debug: Anzahl der optimierten Vektoren: {len(z_optimized_list)}")
+                    if len(z_optimized_list) > 0:
+                        print(f"Debug: Form des ersten optimierten Vektors: {z_optimized_list[0].shape if hasattr(z_optimized_list[0], 'shape') else 'keine Form'}")
+                
+                # Überprüfe, ob genügend Vektoren generiert wurden
+                if not z_optimized_list or len(z_optimized_list) < num_images:
+                    print(f"Warnung: Nicht genügend optimierte Vektoren erhalten (Erwartet: {num_images}, Erhalten: {len(z_optimized_list) if z_optimized_list else 0})")
+                    # Ergänze fehlende Vektoren
+                    additional_vectors = [np.random.randn(1, 512) for _ in range(num_images - (len(z_optimized_list) if z_optimized_list else 0))]
+                    z_optimized_list = (z_optimized_list or []) + additional_vectors
+                    print(f"Ergänzt mit {len(additional_vectors)} zufälligen Vektoren")
+                    
+            except Exception as e:
+                print(f"Fehler bei der Bayesschen Optimierung: {str(e)}")
+                print("Verwende zufällige Vektoren als Fallback")
+                # Fallback: Generiere 4 zufällige Vektoren
+                z_optimized_list = [np.random.randn(1, 512) for _ in range(num_images)]
         
         for i in range(num_images):
             try:
@@ -81,12 +114,13 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
                 # Größe des Bildes überprüfen
                 print(f"Bild erfolgreich dekodiert! Größe: {image.width}x{image.height}")
                 
-                filename = f"user{user_id}_it{iteration}_img{i}.png"
+                filename = f"task{task_id}_it{iteration}_img{i}.png"
                 filepath = os.path.join(images_dir, filename)
                 print(f"Speichere Bild unter {filepath}...")
                 image.save(filepath)
                 
-                # Prüfen, ob die Datei tatsächlich existiert und wie groß sie ist
+                # Prüfen, ob die Datei tatsächl
+                #ich existiert und wie groß sie ist
                 if os.path.exists(filepath):
                     file_size = os.path.getsize(filepath)
                     print(f"Bild erfolgreich gespeichert: {filepath} (Größe: {file_size} Bytes)")
@@ -108,7 +142,7 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
                 # Fallback-Bild erstellen
                 color = (255, 0, 0)  # Rot für Fehler
                 img = Image.new("RGB", (512, 512), color)
-                filename = f"user{user_id}_it{iteration}_img{i}.png"
+                filename = f"task{task_id}_it{iteration}_img{i}.png"
                 filepath = os.path.join(images_dir, filename)
                 img.save(filepath)
                 print(f"Fallback-Bild erstellt: {filepath}")
@@ -121,13 +155,13 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
                 z_receive = np.array(z_send[0])  
             new_vectors.append(z_receive)
                 
-        cf1a50f6880e3a8e6fbdccc06731013c3c320015
+   
         # Vektoren für später speichern
         if filenames:  
-            all_vectors = load_user_vectors(user_id)
+            all_vectors = load_task_vectors(task_id)
             iteration_key = f"it{iteration}"
             all_vectors[iteration_key] = np.array(new_vectors)
-            vectors_filename = save_user_vectors(user_id, all_vectors)
+            vectors_filename = save_task_vectors(task_id, all_vectors)
 
             return {
                 "filenames": filenames,
@@ -137,7 +171,7 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
                 
                 
 
-                "user_id": user_id,
+                "task_id": task_id,
                 "error": ""
             }
         else:
@@ -146,10 +180,10 @@ def generate_new_images_for_iteration_from_gen_server(user_id, iteration, num_im
                 "vectors": None,
                 "vectors_file": None,
                 "iteration": iteration,
-                "user_id": user_id,
+                "task_id": task_id,
                 "error": "Cound not generate any images."
             }
-            
-  
 
-generate_new_images_for_iteration_from_gen_server(1, 1, 4)
+# Wenn diese Datei direkt ausgeführt wird (für Tests)
+if __name__ == "__main__":
+    generate_new_images_for_iteration_from_gen_server(1, 1, 4)
