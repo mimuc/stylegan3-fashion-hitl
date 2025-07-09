@@ -82,6 +82,15 @@ export default function ImageRatingComponent() {
             createNewtaskFile();
         }
     }, [isResetting]);
+    
+    const navigateToHighestIteration = (highestIteration) => {
+        console.log(`Navigiere zur höchsten Iteration ${highestIteration}`);
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set("iteration", highestIteration.toString());
+        window.history.replaceState({}, '', currentUrl.toString());
+        loadSpecifictaskIteration(taskId, highestIteration);
+    };
+
     // define loadtaskData-function
     const loadtaskData = (id) => {
         console.log(`Lade Bewertungsdaten für task ${id}...`);
@@ -679,46 +688,57 @@ export default function ImageRatingComponent() {
 
     const loadSpecifictaskIteration = (taskId, iterationNum) => {
         console.log(`Lade spezifische Iteration ${iterationNum} für Benutzer ${taskId}`);
-        fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${taskId}`)
+
+        // Verwende den task_images Endpunkt direkt, der automatisch Bilder generiert wenn sie fehlen
+        fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/task_images/${taskId}/${iterationNum}`)
             .then(response => response.json())
-            .then(data => {
-                const iterationKey = `it${iterationNum}`;
-                if (data[iterationKey]) {
-                    console.log(`Daten für Iteration ${iterationNum} gefunden:`, data[iterationKey]);
+            .then(imageData => {
+                if (imageData.error) {
+                    throw new Error(imageData.error);
+                }
 
+                console.log(`Bilder für Iteration ${iterationNum} erhalten:`, imageData);
 
-                    setCurrentIteration(iterationNum);
-                    setCurrentImageIndex(0);
+                setCurrentIteration(iterationNum);
+                setCurrentImageIndex(0);
 
-                    // Lade die Bilder für diese Iteration
-                    if (data[iterationKey].images && data[iterationKey].images.length > 0) {
-                        const serverImages = data[iterationKey].images.map(
-                            img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
-                        );
-                        console.log("Bilder für diese Iteration:", serverImages);
-                        setCurrentImages(serverImages);
-                        setImagesLoaded(true);
+                if (imageData.images && imageData.images.length > 0) {
+                    const serverImages = imageData.images.map(
+                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
+                    );
+                    console.log("Bilder für Iteration geladen:", serverImages);
+                    setCurrentImages(serverImages);
+                    setImagesLoaded(true);
 
-                        // Aktualisiere die bereits bewerteten Bilder
-                        const ratedImagesMap = { ...ratedImages };
-                        if (data[iterationKey].index) {
-                            data[iterationKey].index.forEach((imageIndex, idx) => {
-                                const key = `${iterationNum}_${imageIndex}`;
-                                ratedImagesMap[key] = true;
-                            });
-                        }
-                        setRatedImages(ratedImagesMap);
-                    } else {
-                        console.error(`Keine Bilder für Iteration ${iterationNum} gefunden`);
-                        setAlertTitle("Fehler");
-                        setAlertMessage(`Keine Bilder für Iteration ${iterationNum} gefunden`);
+                    // Wenn Bilder neu generiert wurden, eine Meldung anzeigen
+                    if (imageData.regenerated) {
+                        console.log("Bilder wurden für diese Iteration neu generiert.");
+                        setAlertTitle("Hinweis");
+                        setAlertMessage(`Bilder für Iteration ${iterationNum} wurden automatisch generiert.`);
                         setOpenAlert(true);
                     }
+
+                    // Jetzt laden wir die Bewertungsdaten für diese Iteration
+                    return fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${taskId}`)
+                        .then(response => response.json());
                 } else {
-                    console.error(`Keine Daten für Iteration ${iterationNum} gefunden`);
-                    setAlertTitle("Fehler");
-                    setAlertMessage(`Keine Daten für Iteration ${iterationNum} gefunden`);
-                    setOpenAlert(true);
+                    throw new Error(`Keine Bilder für Iteration ${iterationNum} gefunden`);
+                }
+            })
+            .then(data => {
+                if (!data) return;  // Falls kein zweiter API-Aufruf stattfand
+
+                const iterationKey = `it${iterationNum}`;
+                if (data[iterationKey]) {
+                    // Aktualisiere die bereits bewerteten Bilder
+                    const ratedImagesMap = { ...ratedImages };
+                    if (data[iterationKey].index) {
+                        data[iterationKey].index.forEach((imageIndex, idx) => {
+                            const key = `${iterationNum}_${imageIndex}`;
+                            ratedImagesMap[key] = true;
+                        });
+                    }
+                    setRatedImages(ratedImagesMap);
                 }
             })
             .catch(error => {

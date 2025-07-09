@@ -97,62 +97,87 @@ def create_task():
         "taskId": task_id, 
         "images": [] #Leer, weil die ersten Bilder aus dem Frontend kommen aktuell
     })
+    
 @app.route("/api/ratings", methods=["POST"])
 def ratings():
     new_rating = request.json
-    
     task_id = new_rating.get("taskId", 1)
-  
-    force_iteration = new_rating.get("forceIteration")
-    
-    if force_iteration is not None:
-        try:
-            iteration = int(force_iteration)
-            print(f"Bewertung wird für die angegebene Iteration {iteration} gespeichert (forceIteration)")
-        except (ValueError, TypeError):
-            iteration = new_rating.get("iteration", 0)
-            print(f"Ungültiger forceIteration-Parameter, verwende Standard-Iteration: {iteration}")
-    else:
-        iteration = new_rating.get("iteration", 0)
-    
+    iteration = new_rating.get("iteration", 0)
     image_index = new_rating.get("imageIndex", 0)
     rating_value = convert_rating(new_rating.get("rating", 0))
-    iteration_key = f"it{iteration}"
+    force_iteration = new_rating.get("forceIteration", None)
+    
+    # Wenn forceIteration gesetzt ist, verwenden wir diesen Wert statt des mitgesendeten iteration-Werts
+    if force_iteration is not None:
+        iteration = force_iteration
+   
     task_ratings = load_task_ratings(task_id)
-
+    iteration_key = f"it{iteration}"
 
     if iteration_key not in task_ratings:
-        task_ratings[iteration_key] = {"index": [], "rating": []}
+        task_ratings[iteration_key] = {"index": [], "rating": [], "images": [], "vectors_file": None}
 
     indices = task_ratings[iteration_key]["index"]
     ratings = task_ratings[iteration_key]["rating"]
+    images = task_ratings[iteration_key].get("images", [])
+    vectors_file = task_ratings[iteration_key].get("vectors_file", None)
 
-    #  überschreiben oder hinzufügen
+    # Überprüfen, ob die Bilder für diese Iteration existieren
+    images_missing = False
+    if images:
+        server_dir = get_task_data_dir()
+        images_dir = os.path.join(server_dir, "images")
+        for img_filename in images:
+            img_path = os.path.join(images_dir, img_filename)
+            if not os.path.exists(img_path):
+                print(f"Bild fehlt: {img_path}")
+                images_missing = True
+                break
+    else:
+        # Keine Bilder in den Daten gefunden
+        images_missing = True
+    
+    # Falls Bilder fehlen, neu generieren
+    if images_missing:
+        print(f"Fehlende Bilder für task {task_id}, Iteration {iteration} erkannt. Generiere neu...")
+        try:
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, iteration)
+            if images_info and "filenames" in images_info and images_info["filenames"]:
+                task_ratings[iteration_key]["images"] = images_info["filenames"]
+                task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                images = images_info["filenames"]
+                print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
+            else:
+                print(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
+        except Exception as e:
+            print(f"Fehler bei Neugeneration der Bilder: {str(e)}")
+
+    # Speichern der vorherigen Anzahl von Bewertungen
+    previous_ratings_count = len(indices)
+    
     try:
         existing_index = indices.index(image_index)
-        if existing_index < len(ratings):
-            ratings[existing_index] = rating_value
-        else:
-    
-            indices.append(image_index)
-            ratings.append(rating_value)
-    except ValueError:
-       
+        ratings[existing_index] = rating_value  # Bestehende Bewertung aktualisieren
+        print(f"Bewertung aktualisiert für task {task_id}, {iteration_key}, Bild {image_index}, Wert {rating_value}")
+    except (ValueError, IndexError):
         indices.append(image_index)
         ratings.append(rating_value)
         print(f"Neue Bewertung hinzugefügt für task {task_id}, {iteration_key}, Bild {image_index}, Wert {rating_value}")
-
+    
     response_data = {
         "message": "Bewertung gespeichert",
         "taskId": task_id,
         "iteration": iteration
     }
 
-    # Ermitle höchste vorhandene Iteration
+    # Ermittle höchste vorhandene Iteration
     existing_iterations = [
         int(key[2:]) for key in task_ratings.keys() if key.startswith("it") and key[2:].isdigit()
     ]
     max_iteration = max(existing_iterations) if existing_iterations else 0
+    
+    # Flag für Navigation zur höchsten Iteration
+    go_highest_iteration = False
 
     # Nur neue Iteration starten, wenn man sich gerade in der höchsten Iteration befindet
     if iteration == max_iteration and len(indices) >= 4:
@@ -175,13 +200,15 @@ def ratings():
                 "newImagesAvailable": True,
                 "images": new_images_info["filenames"]
             })
-
-    # Speichern
-    save_task_ratings(task_id, task_ratings)
-
-    force_iteration = new_rating.get("forceIteration")
-    if force_iteration is not None and iteration < max_iteration:
-        if len(indices) >= 4: 
+    
+    # Prüfen, ob zur höchsten Iteration navigiert werden soll
+    # (wenn aktuelle Iteration nicht die höchste ist und gerade 4 Bewertungen erreicht wurden)
+    if iteration < max_iteration and len(indices) >= 4 and previous_ratings_count < 4:
+        go_highest_iteration = True
+    
+    # Navigations-Antwort hinzufügen, wenn nötig
+    if iteration < max_iteration:
+        if go_highest_iteration:
             response_data.update({
                 "navigateToHighest": True,
                 "highestIteration": max_iteration
@@ -190,9 +217,11 @@ def ratings():
         else:
             print(f"Bleibe in Iteration {iteration}, bisher {len(indices)} von 4 Bewertungen")
 
+    # Speichern
+    save_task_ratings(task_id, task_ratings)
+   
     print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert.")
     return jsonify(response_data)
-
 
 def convert_rating(value):
     """Hilfsfunktion für sichere Umwandlung"""
@@ -337,16 +366,91 @@ def get_task_iteration_images(task_id, iteration):
     task_ratings = load_task_ratings(task_id)
     iteration_key = f"it{iteration}"
     
-    if iteration_key in task_ratings and "images" in task_ratings[iteration_key]:
-        return jsonify({
-            "images": task_ratings[iteration_key]["images"],
-            "taskId": task_id,
-            "iteration": iteration
-        })
-    else:
-        return jsonify({
-            "error": f"Keine Bilder für Benutzer {task_id}, Iteration {iteration} gefunden"
-        }), 404
+    # Fall 1: Die Iteration existiert nicht oder hat keine Bilder
+    if iteration_key not in task_ratings or "images" not in task_ratings[iteration_key] or not task_ratings[iteration_key]["images"]:
+        print(f"Keine Bilder für task {task_id}, Iteration {iteration} vorhanden. Generiere neue...")
+        try:
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, iteration)
+            if images_info and "filenames" in images_info and images_info["filenames"]:
+                # Stelle sicher, dass die Iteration existiert
+                if iteration_key not in task_ratings:
+                    task_ratings[iteration_key] = {
+                        "index": [],
+                        "rating": [],
+                        "images": [],
+                        "vectors_file": None
+                    }
+                    
+                # Aktualisiere mit neuen Bildern
+                task_ratings[iteration_key]["images"] = images_info["filenames"]
+                task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                save_task_ratings(task_id, task_ratings)
+                
+                print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
+                return jsonify({
+                    "images": images_info["filenames"],
+                    "taskId": task_id,
+                    "iteration": iteration,
+                    "regenerated": True,
+                    "message": "Bilder wurden für diese Iteration neu generiert"
+                })
+            else:
+                print(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
+                return jsonify({
+                    "error": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}"
+                }), 500
+        except Exception as e:
+            print(f"Fehler bei Generierung der Bilder: {str(e)}")
+            return jsonify({
+                "error": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
+            }), 500
+    
+    # Fall 2: Die Iteration existiert und hat Bilder, aber wir müssen prüfen, ob sie fehlen
+    images = task_ratings[iteration_key]["images"]
+    
+    # Überprüfen, ob die Bilder tatsächlich existieren
+    images_missing = False
+    server_dir = get_task_data_dir()
+    images_dir = os.path.join(server_dir, "images")
+    
+    for img_filename in images:
+        img_path = os.path.join(images_dir, img_filename)
+        if not os.path.exists(img_path):
+            print(f"Bild fehlt: {img_path}")
+            images_missing = True
+            break
+            
+    # Falls Bilder fehlen, neu generieren
+    if images_missing:
+        print(f"Fehlende Bilder für task {task_id}, Iteration {iteration} erkannt. Generiere neu...")
+        try:
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, iteration)
+            if images_info and "filenames" in images_info and images_info["filenames"]:
+                task_ratings[iteration_key]["images"] = images_info["filenames"]
+                task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                save_task_ratings(task_id, task_ratings)
+                print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
+                
+                return jsonify({
+                    "images": images_info["filenames"],
+                    "taskId": task_id,
+                    "iteration": iteration,
+                    "regenerated": True
+                })
+            else:
+                print(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
+        except Exception as e:
+            print(f"Fehler bei Neugeneration der Bilder: {str(e)}")
+            return jsonify({
+                "error": f"Fehler bei Neugeneration der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
+            }), 500
+    
+    # Wenn keine Bilder fehlen oder neu generiert werden mussten
+    return jsonify({
+        "images": images,
+        "taskId": task_id,
+        "iteration": iteration
+    })
 
 # Endpunkt für initiale Bilder beim Start
 @app.route("/api/get_initial_images/<int:task_id>", methods=["GET"])
