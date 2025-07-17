@@ -31,8 +31,9 @@ function App() {
         fontWeight: 'bold',
 
       }}>
-        <div style={{ paddingBottom: '0rem', fontFamily: 'Avenir', paddingTop: '4rem', fontSize: '1rem' }}>
-          <h1>Generative Fashion</h1>
+        <div style={{ paddingBottom: '0rem', fontFamily: '', paddingTop: '4rem', fontSize: '1rem' }}>
+          <h1>Couture Rêvée</h1>
+          {/* <h2>Geträumte Schneiderei</h2>*/}
         </div>
         <div style={{
           paddingRight: '2rem', paddingLeft: '2rem',

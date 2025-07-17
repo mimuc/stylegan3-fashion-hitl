@@ -13,6 +13,7 @@ export default function DiscreteSlider({ onChange }) {
     <Slider
       value={sliderValue}
       onChange={handleChange}
+      color='light-gray'
       defaultValue={50}
       step={1}
       marks={[

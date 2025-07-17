@@ -76,7 +76,7 @@ export function Overlay({ isOpen, onClose, children }) {
                             <Button
                                 onClick={onClose}
                                 variant="contained"
-                                color="primary"
+                                color="white"
                             >
                                 Start
                             </Button>

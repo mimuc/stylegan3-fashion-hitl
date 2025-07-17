@@ -3,7 +3,7 @@ import DiscreteSlider from './discreteslider';
 import { Button, IconButton, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import DeleteIcon from '@mui/icons-material/Delete';
-
+import CheckroomIcon from '@mui/icons-material/Checkroom'
 
 export default function ImageRatingComponent() {
 
@@ -26,7 +26,8 @@ export default function ImageRatingComponent() {
     const [showPreview, setShowPreview] = useState(false);
     const [previewTimer, setPreviewTimer] = useState(null);
     const [showInitialImage, setShowInitialImage] = useState(true);
-
+    const [isExperimentComplete, setIsExperimentComplete] = useState(false);
+    const intervalRef = useRef(null);
 
     useEffect(() => {
         // Currently resetting, do nothing
@@ -82,7 +83,49 @@ export default function ImageRatingComponent() {
             createNewtaskFile();
         }
     }, [isResetting]);
-    
+
+    const Timer = (() => {
+        let duration = 0;
+        let timerActive = false;
+        let intervalId = null;
+
+        const start = () => {
+            if (timerActive) return;
+            timerActive = true;
+            intervalId = setInterval(() => {
+                duration++;
+                console.log("Duration:", duration, "Sekunden");
+            }, 1000);
+            console.log("Timer gestartet");
+        };
+
+        const stop = () => {
+            if (!timerActive) return;
+            clearInterval(intervalId);
+            timerActive = false;
+            console.log("Timer gestoppt bei", duration, "Sekunden");
+        };
+
+        const reset = () => {
+            duration = 0;
+            console.log("Timer zurückgesetzt");
+        };
+
+        const getDuration = () => duration;
+
+        return { start, stop, reset, getDuration };
+    })();
+
+    // Beispiel:
+
+    Timer.start();
+
+    setTimeout(() => {
+        Timer.stop();
+        console.log("Gemessene Dauer:", Timer.getDuration(), "Sekunden");
+    }, 5000);
+
+
     const navigateToHighestIteration = (highestIteration) => {
         console.log(`Navigiere zur höchsten Iteration ${highestIteration}`);
         const currentUrl = new URL(window.location.href);
@@ -91,6 +134,19 @@ export default function ImageRatingComponent() {
         loadSpecifictaskIteration(taskId, highestIteration);
     };
 
+    // --- Marker Sending Function (Identical logic to before) ---
+    const sendLSLMarker = async (marker) => {
+        try {
+            await fetch('https://genfashioneeg.medien.ifi.lmu.de/api/ratings/marker', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ marker: marker }),
+            });
+            console.log(`Marker sent: ${marker}`);
+        } catch (error) {
+            console.error('Error connecting to marker server:', error);
+        }
+    };
     // define loadtaskData-function
     const loadtaskData = (id) => {
         console.log(`Lade Bewertungsdaten für task ${id}...`);
@@ -326,6 +382,7 @@ export default function ImageRatingComponent() {
                 setHasRated(false);
                 setNewRating(0);
 
+
                 // URL-Parameter aktualisieren, um die neue Task-ID und Iteration 0 zu reflektieren
                 const currentUrl = new URL(window.location.href);
                 currentUrl.searchParams.set("taskid", newtaskId.toString());
@@ -385,6 +442,7 @@ export default function ImageRatingComponent() {
     // Manuelle Erstellung durch Benutzerinteraktion
     const handleNewtask = () => {
         createtaskCommon(true);
+
 
 
 
@@ -798,19 +856,20 @@ export default function ImageRatingComponent() {
                         <Button
                             onClick={handleNewtask}
                             variant="contained"
-                            color="primary"
-                            startIcon={<PersonAddIcon />}
+                            color="white"
+                            startIcon={<CheckroomIcon />}
                             size="small"
                         >
-                            New task (ID: {taskId})
+                            I am Satisfied with {taskId}
                         </Button>
                         <Button
                             onClick={resettaskID}
                             variant="contained"
-                            color="error"
+                            color="white"
                             startIcon={<DeleteIcon />}
                             size="small"
                             style={{ marginLeft: '10px' }}
+
                         >
                             Delete all tasks
                         </Button>
@@ -819,10 +878,11 @@ export default function ImageRatingComponent() {
                         <Button
                             onClick={() => setShowInitialImage(prev => !prev)}
                             variant="outlined"
+                            color='black'
                             size="small"
                             style={{ fontSize: '0.7rem' }}
                         >
-                            {showInitialImage ? "Hide" : "Unhide"} Initial Image
+                            {showInitialImage ? "Hide" : "Unhide"} Traget Image
                         </Button>
                     </div>
 
@@ -850,7 +910,7 @@ export default function ImageRatingComponent() {
                                 marginTop: '2px',
                                 color: '#666'
                             }}>
-                                Task {taskId} Your Target
+                                Your Target
                             </div>
                         </div>
                     )}
@@ -915,18 +975,18 @@ export default function ImageRatingComponent() {
                         <Button
                             onClick={handleAddRating}
                             variant="contained"
-                            color="primary"
+                            color='gray'
                         >
                             Confirm Rating
                         </Button>
 
-                        <Button
+                        {/* <Button
                             onClick={handleNoOpinion}
                             variant="outlined"
-                            color="primary"
+                            color="black"
                         >
                             No Opinion
-                        </Button>
+                        </Button> */}
                     </div>
                 </>
             )}

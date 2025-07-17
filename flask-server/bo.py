@@ -4,14 +4,18 @@ from botorch.models import SingleTaskGP
 from botorch.fit import fit_gpytorch_mll
 from gpytorch.mlls import ExactMarginalLogLikelihood
 from botorch.optim import optimize_acqf
-from botorch.acquisition.monte_carlo import qExpectedImprovemen
-from botorch.acquisition.monte_carlo import qNoisyExpectedImprovementt
+from botorch.acquisition.monte_carlo import qExpectedImprovement
+from botorch.acquisition.monte_carlo import qNoisyExpectedImprovement
 from botorch.acquisition import qUpperConfidenceBound
 from botorch.sampling import SobolQMCNormalSampler
+import json
+import os
 
 from utils import get_vectors_and_ratings, get_current_task_id
 
+
 def optimize(taskID):
+
     print(f"Aktuelle Benutzer-ID: {taskID}")
 
     task_data = get_vectors_and_ratings(taskID)
@@ -63,7 +67,8 @@ def optimize(taskID):
     num_initial_points = 4
     num_new_vectors_to_find = 4 # The 'k' - currently 4, because we need 4 next images
 
-
+    rating_current_index = len(ratings)-1
+    rating_current = ratings[rating_current_index]
     train_x = torch.stack(latent_vectors)  # Form [4, 512]
     # Sicherstellen, dass train_y die richtige Form hat
     train_y = torch.tensor(ratings, dtype=torch.float).unsqueeze(-1)  # Form [4, 1]
@@ -82,37 +87,79 @@ def optimize(taskID):
 
     # generates random stichporben also samples - algorithm that covers room better than total random samples 
     #128 samples per run
-    sampler = SobolQMCNormalSampler(torch.Size([1])) 
+    sampler = SobolQMCNormalSampler(torch.Size([32])) 
 
-    # find best
-    current_best_rating = train_y.max().item() # item() -> in python zahl
-
+   
+    # Finde die höchste Bewertung und den entsprechenden Index
+    best_idx = torch.argmax(train_y).item()
+    current_best_rating = train_y[best_idx].item()
+    best_vector = train_x[best_idx]
+    
+    print(f"Beste Bewertung: {current_best_rating:.4f} für Vektor-Index {best_idx}")
+    
+    # Dynamische Anpassung des Suchradius basierend auf der Bewertungshöhe
+    # Je höher das Rating, desto kleiner der Suchradius
+    # if current_best_rating >= 9.0:
+    #     search_radius = 0.6  # Sehr eng für sehr hohe Bewertungen
+    #     print(f"Sehr hohe Bewertung gefunden! Verwende engen Suchradius: {search_radius:.2f}")
+    # elif current_best_rating >= 7.5:
+    #     search_radius = 1.3  # Eng für gute Bewertungen
+    #     print(f"Hohe Bewertung gefunden! Verwende engeren Suchradius: {search_radius:.2f}")
+    # else:
+    #     search_radius = 1.7  # Standardwert für niedrigere Bewertungen
+    #     print(f"Verwende Standardsuchradius: {search_radius:.2f}")
+    
+    print(f"Aktueller Suchradius für Task {taskID}: {search_radius:.2f}")
+    # Berechne effizient die neuen Bounds um den besten Vektor
+    # lower_bounds = torch.max(torch.tensor([-3.0] * latent_dim), best_vector - search_radius)
+    # upper_bounds = torch.min(torch.tensor([3.0] * latent_dim), best_vector + search_radius)
+    # # Aktualisiere die Bounds
+    # bounds = torch.stack([lower_bounds, upper_bounds])
+    
     # Aquisition function - how promising is the new point? Rating of new point by exploitation and exploration 
     # either probaliy better points will be choosen or uncertain ones which could be therefore surprisingly good
-    acq_function = qNoisyExpectedImprovementt (
+    # Ersetze die aktuelle Akquisitionsfunktion mit dieser:
+   # Ändern Sie von qNoisyExpectedImprovement zu qExpectedImprovement
+#    if len(ratings) % 3 == 0:
+#     acq_function = qUpperConfidenceBound(
+#         model=model,
+#         beta=2.0,  # Höherer Wert = mehr Exploration
+#         sampler=sampler
+#     )
+#     print("Verwende UCB für mehr Diversität in dieser Iteration")
+#     else:
+    acq_function = qExpectedImprovement(
         model=model,
-        X_baseline=train_x,
+        best_f=current_best_rating,
         sampler=sampler
     )
-
     # Optimize Acquisition Function to find the next batch
     #heart of code
     # acq_value-> expected improvement of vectors 
     new_latent_tensor, acq_value = optimize_acqf(
-        acq_function=acq_function, # how promising nw value
-        bounds=bounds, # make sure values stay in sense making part of the room
-        q=num_new_vectors_to_find, #4
-        num_restarts=15,# how often we restart, more might be more likely to find best
-        raw_samples=20, # samples on initialisation 
-        options={"batch_limit": 5, "maxiter": 200, "trace_samples": 128}, 
-        return_best_only=True # We want the single best batch of 4
-    )
-
+    acq_function=acq_function,
+    bounds=bounds,
+    q=num_new_vectors_to_find,
+    num_restarts=15,    # Erhöhen für bessere lokale Optimierung
+    raw_samples=20,     # Erhöhen für bessere Startpunkte
+    options={
+        "batch_limit": 5, 
+        "maxiter": 300,  
+        "trace_samples": 64,  # Reduzieren für weniger Exploration
+        "ftol": 1e-5,       # Strengeres Konvergenzkriterium
+        "init_batch_limit": 20,  # Höhere Batchgröße am Anfang
+    },
+    return_best_only=True
+)
+    #
     print(f"\n We have now {new_latent_tensor.shape[0]} that we can generate new images from:")
+    print(f"Acquisition-Wert: {acq_value}")
     print(new_latent_tensor)
     print(f"Shape vec: {new_latent_tensor.shape}")
     print(f"Ratings: {ratings}")
-    
+    print(f"Vektor-Statistiken: min={torch.min(train_x).item()}, max={torch.max(train_x).item()}, mean={torch.mean(train_x).item()}")
+    print(f"Bewertungs-Statistiken: min={torch.min(train_y).item()}, max={torch.max(train_y).item()}, mean={torch.mean(train_y).item()}")
+    print(f"Beste Bewertung: {current_best_rating} für Vektor-Index {best_idx}")
    
         
     vektoren_liste_numpy = []
@@ -124,3 +171,4 @@ def optimize(taskID):
         
     return vektoren_liste_numpy
 
+optimized_vectors = optimize(get_current_task_id())
