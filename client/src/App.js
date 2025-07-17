@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import ImageRatingComponent from './components/image_ratings';
+// Ändere den Import-Pfad von './components/image_ratings' zu './components/ImageRating'
+import ImageRatingComponent from './components/ImageRating';
 import { Overlay } from './components/overlay';
 
 function App() {
