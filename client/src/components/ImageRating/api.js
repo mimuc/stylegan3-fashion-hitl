@@ -59,4 +59,29 @@ export const sendLSLMarker = async (marker) => {
         console.error('Error connecting to marker server:', error);
         return false;
     }
-  };
+};
+  
+
+export const saveTaskDuration = async (taskId, duration) => {
+    try {
+        const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/save_duration/${taskId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ duration }),
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+            throw new Error(data.error);
+        }
+
+        return data;
+    } catch (error) {
+        console.error("Fehler beim Speichern der Timer-Dauer:", error);
+        throw error;
+    }
+};
+  

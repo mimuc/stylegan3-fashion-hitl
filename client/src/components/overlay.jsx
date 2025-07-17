@@ -2,20 +2,16 @@ import { Fragment } from "react";
 import React, { useState, useEffect } from 'react';
 import { Button } from '@mui/material';
 
-
-export function Overlay({ isOpen, onClose, children }) {
+export function Overlay({ isOpen, onClose, children, timer }) {
     const [initialImage, setInitialImage] = useState("");
     const [userId, setUserId] = useState(null);
     const queryParams = new URLSearchParams(window.location.search);
     const taskIdParam = queryParams.get("taskid");
 
-
     useEffect(() => {
-
         const savedUserId = localStorage.getItem('currentUserId');
 
         if (savedUserId) {
-
             const parsedId = parseInt(savedUserId, 10);
             setUserId(parsedId);
 
@@ -28,7 +24,6 @@ export function Overlay({ isOpen, onClose, children }) {
             };
             img.onerror = () => {
                 console.log(`Bild ${specificImagePath} nicht gefunden, verwende Standard`);
-
                 setInitialImage('/initial_images/default.png');
             };
             img.src = specificImagePath;
@@ -37,6 +32,20 @@ export function Overlay({ isOpen, onClose, children }) {
             setInitialImage('/initial_images/default.png');
         }
     }, []);
+
+    // Diese Funktion startet den Timer und schließt das Overlay
+    const handleStartAndClose = () => {
+        // Timer starten, wenn vorhanden
+        if (timer && typeof timer.start === 'function') {
+            console.log("Timer wird gestartet...");
+            timer.start();
+        } else {
+            console.log("Timer nicht verfügbar oder hat keine start-Methode");
+        }
+
+        // Overlay schließen
+        onClose();
+    };
 
     return (
         <div>
@@ -74,7 +83,7 @@ export function Overlay({ isOpen, onClose, children }) {
 
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
                             <Button
-                                onClick={onClose}
+                                onClick={handleStartAndClose}  // Neue Funktion statt onClose
                                 variant="contained"
                                 color="white"
                             >

@@ -9,13 +9,12 @@ import {
     createTask,
     submitRating,
     sendLSLMarker,
-    deleteAllTasks
+    deleteAllTasks,
+    saveTaskDuration
 } from './api';
 import { updateUrlWithTaskAndIteration } from './utils';
 
-export default function ImageRatingComponent() {
-    const Timer = useRef(createTimer()).current;
-
+export default function ImageRatingComponent({ timer }) {
     const {
         taskId,
         setTaskId,
@@ -31,6 +30,7 @@ export default function ImageRatingComponent() {
         taskDataInitialized,
         setTaskDataInitialized
     } = useTaskData();
+
 
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [newRating, setNewRating] = useState(0);
@@ -214,6 +214,18 @@ export default function ImageRatingComponent() {
     // Neuen Task erstellen
     const handleNewTask = async () => {
         setIsResetting(true);
+        let duration = 0;
+        if (timer && typeof timer.stop === 'function') {
+            duration = timer.stop();
+            console.log(`Timer gestoppt nach ${duration} Sekunden für Task ${taskId}`);
+
+            try {
+                await saveTaskDuration(taskId, duration);
+                console.log(`Timer-Dauer (${duration}s) für Task ${taskId} erfolgreich gespeichert`);
+            } catch (error) {
+                console.error("Fehler beim Speichern der Timer-Dauer:", error);
+            }
+        }
 
         try {
             const data = await createTask();
@@ -236,6 +248,13 @@ export default function ImageRatingComponent() {
             setIsResetting(false);
             setAlertTitle("New task Created");
             setAlertMessage(`Task ${newTaskId} was successfully created. The iteration starts again at 0.`);
+
+            // Start timer 
+            if (timer && typeof timer.start === 'function') {
+                timer.start();
+                console.log(`Timer gestartet für neuen Task ${newTaskId}`);
+            }
+
 
             setTimeout(() => {
                 window.location.href = `${window.location.origin}${window.location.pathname}?taskid=${newTaskId}&iteration=0`;
@@ -270,6 +289,12 @@ export default function ImageRatingComponent() {
                 setOpenAlert(true);
 
                 localStorage.setItem('currentTaskId', taskData.taskId.toString());
+
+
+                if (timer && typeof timer.start === 'function') {
+                    timer.start();
+                    console.log(`Timer gestartet für neuen Task ${taskData.taskId}`);
+                }
 
                 setTimeout(() => {
                     window.location.href = `${window.location.origin}${window.location.pathname}?taskid=${taskData.taskId}&iteration=0`;

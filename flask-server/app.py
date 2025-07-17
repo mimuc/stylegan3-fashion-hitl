@@ -586,6 +586,34 @@ def generate():
             return jsonify({"error": "Failed to unload model on generation server", "message": response.json()}), response.status_code
     except requests.RequestException as e:
         return jsonify({"error": str(e)}), 500
+    
+@app.route('/api/save_duration/<int:task_id>', methods=['POST'])
+def save_task_duration(task_id):
+    try:
+        data = request.json
+        duration = data.get('duration', 0)
+
+
+        json_path = os.path.join(os.path.dirname(__file__), 'task-data', f'task{task_id}.json')
+
+
+        if os.path.exists(json_path):
+            with open(json_path, 'r') as f:
+                task_data = json.load(f)
+        else:
+            return jsonify({"error": f"Task {task_id} nicht gefunden"}), 404
+        
+        # Add duration to json 
+        task_data["duration"] = duration
+        
+        with open(json_path, 'w') as f:
+            json.dump(task_data, f, indent=2)
+            
+        return jsonify({"success": True, "message": f"Dauer {duration}s für Task {task_id} gespeichert"})
+    
+    except Exception as e:
+        print(f"Fehler beim Speichern der Timer-Dauer: {e}")
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
     app.run(port=5000, debug=True)
