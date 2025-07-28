@@ -8,7 +8,6 @@ from io import BytesIO
 from utils import ensure_directories, load_task_vectors, save_task_vectors
 
 
-
 def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_images=4):
 
     images_dir = ensure_directories()
@@ -46,14 +45,16 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 if isinstance(task_id, str):
                     task_id = int(task_id)
                     print(f"Debug: task-ID in Integer konvertiert: {task_id}")
-                
-                # Importiere das Bayesian-Optimization-Modul
+
+                # Importiere das Bayesian-Optimierung-Modul
+                #import boƒ
                 import bo
+                #import test_metrisch 
                 print(f"Starte Bayesian Optimization für task {task_id}, Iteration {iteration}...")
-                
-                # Rufe die Optimierungsfunktion mit der richtigen task-ID auf
-                z_optimized_list = bo.optimize(task_id)
-                print(f"Optimierte Vektoren erfolgreich generiert für task {task_id}")
+
+                #z_optimized_list = test_metrisch.optimize_metric(task_id, num_new_vectors=num_images, noise_std=0.03)
+                z_optimized_list = bo.optimize(task_id) 
+                print(f"Optimierte Vektoren erfolgreich generiert für task {task_id}, Iteration {iteration}")
                 
                 # Überprüfe die generierten Vektoren und ihre Form
                 if z_optimized_list:
@@ -168,9 +169,6 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 "vectors": new_vectors,
                 "vectors_file": vectors_filename,
                 "iteration": iteration,
-                
-                
-
                 "task_id": task_id,
                 "error": ""
             }
@@ -183,6 +181,26 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 "task_id": task_id,
                 "error": "Cound not generate any images."
             }
+            
+def generate_umap():
+    gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
+    resp_check = requests.get(gen_server_url, timeout=5)
+    print(f"Server-Status: {resp_check.status_code}")
+    
+    resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
+    resp_load.raise_for_status()
+    result_load = resp_load.json()
+    if result_load.get("status") != "success":
+        raise Exception(f"Gen-Server-Fehler: {result_load.get('message', 'Unbekannter Fehler')}")
+    print("Modell erfolgreich geladen.")
+
+    # UMAP-Visualisierung anfordern
+    resp_umap = requests.get(f'{gen_server_url}/umap', timeout=15)
+    resp_umap.raise_for_status()
+    result_umap = resp_umap.json()
+    if result_umap.get("status") != "success":
+        raise Exception(f"Gen-Server-Fehler: {result_umap.get('message', 'Unbekannter Fehler')}")
+    print("UMAP-Visualisierung erfolgreich generiert.") 
 
 # Wenn diese Datei direkt ausgeführt wird (für Tests)
 if __name__ == "__main__":

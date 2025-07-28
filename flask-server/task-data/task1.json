@@ -1,12 +1,79 @@
 {
   "it0": {
-    "index": [],
-    "rating": [],
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      15,
+      0,
+      100,
+      10
+    ],
     "images": [
       "task1_it0_img0.png",
       "task1_it0_img1.png",
       "task1_it0_img2.png",
       "task1_it0_img3.png"
+    ],
+    "vectors_file": "task1_vectors.npy"
+  },
+  "it1": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      16,
+      11,
+      0,
+      94
+    ],
+    "images": [
+      "task1_it1_img0.png",
+      "task1_it1_img1.png",
+      "task1_it1_img2.png",
+      "task1_it1_img3.png"
+    ],
+    "vectors_file": "task1_vectors.npy"
+  },
+  "it2": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      90,
+      91,
+      5,
+      4
+    ],
+    "images": [
+      "task1_it2_img0.png",
+      "task1_it2_img1.png",
+      "task1_it2_img2.png",
+      "task1_it2_img3.png"
+    ],
+    "vectors_file": "task1_vectors.npy"
+  },
+  "it3": {
+    "index": [
+      0
+    ],
+    "rating": [
+      7
+    ],
+    "images": [
+      "task1_it3_img0.png",
+      "task1_it3_img1.png",
+      "task1_it3_img2.png",
+      "task1_it3_img3.png"
     ],
     "vectors_file": "task1_vectors.npy"
   }

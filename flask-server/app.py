@@ -228,7 +228,9 @@ def convert_rating(value):
     if value in ("NaN", None):
         return None
     try:
-        return int(value)
+        # Konvertiere zuerst zu float und dann zu int, um Dezimalwerte korrekt zu handhaben
+        float_val = float(value)
+        return int(float_val)
     except (ValueError, TypeError):
         return None
 

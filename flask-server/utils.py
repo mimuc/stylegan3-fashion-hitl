@@ -102,6 +102,92 @@ def load_task_ratings(task_id):
             # Leere Struktur als json geschrieben mit zwei Einrückungen für bessere Lesbarkeit
             json.dump(data, f, indent=2)
         return data
+
+# def get_all_vectors_and_ratings(task_id):
+#     """Sammelt alle Vektoren und Ratings aus allen Iterationen einer Task."""
+#     task_file = os.path.join(get_task_data_dir(), f"task{task_id}.json")
+    
+#     print(f"[DEBUG] Suche nach Task-Datei: {task_file}")
+    
+#     if not os.path.exists(task_file):
+#         print(f"[DEBUG] Datei existiert nicht: {task_file}")
+#         return {}
+    
+#     with open(task_file, 'r') as f:
+#         task_data = json.load(f)
+    
+#     print(f"[DEBUG] Task-Datei geladen, enthält: {list(task_data.keys())}")
+    
+#     # Bestimme aktuelle Iteration
+#     current_iteration = 0
+#     for key in task_data:
+#         if key.startswith('it'):
+#             try:
+#                 iteration_num = int(key[2:])
+#                 current_iteration = max(current_iteration, iteration_num)
+#             except ValueError:
+#                 pass
+    
+#     print(f"[DEBUG] Aktuelle Iteration: {current_iteration}")
+    
+#     # Sammle alle Vektoren und Ratings
+#     all_vectors = []
+#     all_ratings = []
+    
+#     # Lade Vektoren-Datei (für alle Iterationen gleich)
+#     vectors_path = None
+#     for i in range(current_iteration + 1):
+#         it_key = f'it{i}'
+#         if it_key in task_data and 'vectors_file' in task_data[it_key]:
+#             vectors_path = os.path.join(get_task_data_dir(), task_data[it_key]['vectors_file'])
+#             print(f"[DEBUG] Vektordatei gefunden in {it_key}: {vectors_path}")
+#             break
+    
+#     if vectors_path:
+#         print(f"[DEBUG] Versuche Vektordatei zu laden: {vectors_path}")
+#         print(f"[DEBUG] Datei existiert: {os.path.exists(vectors_path)}")
+    
+#     if vectors_path and os.path.exists(vectors_path):
+#         try:
+#             all_vectors_array = np.load(vectors_path)
+#             print(f"[DEBUG] Vektordatei geladen, Shape: {all_vectors_array.shape}")
+        
+#             # Sammle Ratings aus allen Iterationen
+#             for i in range(current_iteration + 1):
+#                 it_key = f'it{i}'
+#                 if it_key in task_data and 'rating' in task_data[it_key] and 'index' in task_data[it_key]:
+#                     ratings = task_data[it_key]['rating']
+#                     indices = task_data[it_key]['index']
+#                     print(f"[DEBUG] Iteration {it_key}: {len(ratings)} Ratings, {len(indices)} Indices")
+                
+#                     # Füge Rating und Vektor hinzu
+#                     for j, (idx, rating) in enumerate(zip(indices, ratings)):
+#                         if rating is not None and rating != "NaN":
+#                             try:
+#                                 all_ratings.append(rating)
+#                                 all_vectors.append(all_vectors_array[idx])
+#                                 print(f"[DEBUG] {it_key}: Rating {rating} für Index {idx} hinzugefügt")
+#                             except Exception as e:
+#                                 print(f"[DEBUG] Fehler bei Vektor {j}, Index {idx}: {str(e)}")
+#         except Exception as e:
+#             print(f"[DEBUG] Fehler beim Laden der Vektordatei: {str(e)}")
+    
+#     print(f"[DEBUG] Gesammelt: {len(all_ratings)} Ratings, {len(all_vectors)} Vektoren")
+    
+#     # Ergebnisse zurückgeben
+#     if all_vectors:
+#         result = {
+#             'current_iteration': current_iteration,
+#             'vectors': np.array(all_vectors),
+#             'rating': all_ratings
+#         }
+#     else:
+#         result = {
+#             'current_iteration': current_iteration,
+#         }
+    
+#     return result
+
 #app.py
 # Speicher Bewertungen für taskX
 def save_task_ratings(task_id, ratings):

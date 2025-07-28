@@ -57,3 +57,5 @@ client/*.local
 stylegan3
 
 /model
+
+eeg-server
