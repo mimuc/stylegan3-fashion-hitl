@@ -100,11 +100,14 @@ export default function useTaskData() {
             setCurrentIteration(iterationNum);
 
             if (imageData.images && imageData.images.length > 0) {
-                const serverImages = imageData.images.map(
-                    img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
-                );
-                setCurrentImages(serverImages);
-                setImagesLoaded(true);
+                // Bilder mit einer kleinen Verzögerung laden für sanfteren Übergang
+                setTimeout(() => {
+                    const serverImages = imageData.images.map(
+                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
+                    );
+                    setCurrentImages(serverImages);
+                    setImagesLoaded(true);
+                }, 200); // Kurze Verzögerung für besseren visuellen Übergang
 
                 // Jetzt laden wir die Bewertungsdaten für diese Iteration
                 const data = await getTaskData(taskId);

@@ -54,7 +54,7 @@ function App() {
               flexDirection: 'column',
               alignItems: 'center',
               height: '100vh',
-              fontWeight: 'bold',
+              fontWeight: 'bold'
             }}>
               <div style={{ paddingBottom: '0rem', fontFamily: '', paddingTop: '4rem', fontSize: '1rem' }}>
                 <h1>Couture Rêvée</h1>

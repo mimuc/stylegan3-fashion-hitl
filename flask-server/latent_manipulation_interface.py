@@ -48,12 +48,12 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
 
                 # Importiere das Bayesian-Optimierung-Modul
                 #import boƒ
-                import bo
+                import bo2
                 #import test_metrisch 
                 print(f"Starte Bayesian Optimization für task {task_id}, Iteration {iteration}...")
 
                 #z_optimized_list = test_metrisch.optimize_metric(task_id, num_new_vectors=num_images, noise_std=0.03)
-                z_optimized_list = bo.optimize(task_id) 
+                z_optimized_list = bo2.optimize(task_id) 
                 print(f"Optimierte Vektoren erfolgreich generiert für task {task_id}, Iteration {iteration}")
                 
                 # Überprüfe die generierten Vektoren und ihre Form
