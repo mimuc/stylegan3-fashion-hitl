@@ -1,0 +1,14 @@
+{
+  "it0": {
+    "index": [],
+    "rating": [],
+    "images": [
+      "task2_it0_img0.png",
+      "task2_it0_img1.png",
+      "task2_it0_img2.png",
+      "task2_it0_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  },
+  "duration": 1
+}

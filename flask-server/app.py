@@ -617,5 +617,33 @@ def save_task_duration(task_id):
         print(f"Fehler beim Speichern der Timer-Dauer: {e}")
         return jsonify({"error": str(e)}), 500
 
+# Download Task-Data as Zip when delete button was hit
+@app.route('/api/download_task_data', methods=['GET'])
+def download_task_data():
+    try:
+        # Task-Data-Verzeichnis in eine ZIP-Datei packen
+        import shutil
+        import tempfile
+        from datetime import datetime
+        
+        # Temporäre ZIP-Datei erstellen mit Zeitstempel
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        zip_filename = f"task_data_backup_{timestamp}.zip"
+        zip_filepath = os.path.join(tempfile.gettempdir(), zip_filename)
+        
+        # Task-Data-Verzeichnis komprimieren
+        task_data_dir = os.path.join(os.getcwd(), 'task-data')
+        shutil.make_archive(zip_filepath[:-4], 'zip', task_data_dir)
+        
+        # ZIP-Datei zum Download anbieten
+        return send_file(
+            zip_filepath, 
+            mimetype='application/zip',
+            as_attachment=True, 
+            download_name=zip_filename
+        )
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
 if __name__ == "__main__":
     app.run(port=5000, debug=True)

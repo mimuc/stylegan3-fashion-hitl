@@ -201,7 +201,110 @@ def generate_umap():
     if result_umap.get("status") != "success":
         raise Exception(f"Gen-Server-Fehler: {result_umap.get('message', 'Unbekannter Fehler')}")
     print("UMAP-Visualisierung erfolgreich generiert.") 
+    
+def gen_rand_img_save_vectors_npy(num_images=200):
+    """
+    Generiert eine Anzahl von zufälligen Bildern und speichert sowohl die Bilder
+    als auch die dazugehörigen Vektoren in festgelegten Verzeichnissen.
+    
+    Args:
+        num_images: Anzahl zu generierender Bilder (Standard: 200)
+    
+    Returns:
+        dict: Dictionary mit Dateinamen und Vektorpfad
+    """
+    # Verzeichnisse erstellen, falls sie nicht existieren
+    save_here_images = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'random_images')
+    save_here_vectors = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'random_vectors')
+    
+    if not os.path.exists(save_here_images):
+        os.makedirs(save_here_images)
+        print(f"Verzeichnis erstellt: {save_here_images}")
+        
+    if not os.path.exists(save_here_vectors):
+        os.makedirs(save_here_vectors)
+        print(f"Verzeichnis erstellt: {save_here_vectors}")
+    
+    filenames = []
+    all_vectors = []
+    
+    print(f"Starte Generierung von {num_images} zufälligen Bildern...")
+    
+    # Server erreichbar?
+    gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
+    try:
+        resp_check = requests.get(gen_server_url, timeout=5)
+        print(f"Server-Status: {resp_check.status_code}")
+        
+        # Lade Model
+        resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
+        resp_load.raise_for_status()
+        result_load = resp_load.json()
+        
+        if result_load.get("status") != "success":
+            print(f"Warnung: Modell konnte nicht geladen werden: {result_load.get('message', 'Unbekannter Fehler')}")
+        else:
+            print("Modell erfolgreich geladen")
+    except Exception as e:
+        print(f"Fehler beim Verbinden mit Gen-Server: {str(e)}")
+        return {"error": str(e)}
+
+    for i in range(num_images):
+        try:
+            print(f"Generiere zufälliges Bild {i+1} von {num_images}")
+            # Zufälliger 512 dimensionaler Vektor 
+            z_vector = np.random.randn(1, 512)
+            z_send = z_vector.tolist()
+            
+            # Gen-Server -> sende Vektor
+            resp_gen = requests.post(
+                f'{gen_server_url}/generate',
+                json={'latent_vector': z_send},
+                timeout=30  # Timeout für Bildgenerierung
+            )
+            resp_gen.raise_for_status()
+            result_gen = resp_gen.json()
+            
+            if result_gen.get("status") != "success":
+                raise Exception(f"Gen-Server-Fehler: {result_gen.get('message', 'Unbekannter Fehler')}")
+            
+            if "image" not in result_gen:
+                raise Exception("Keine Bilddaten in der Antwort")
+            
+            # decodierung des zurückgegebenen Bildes in png
+            encoded = result_gen["image"].split(",", 1)[1]
+            image_data = base64.b64decode(encoded)
+            image = Image.open(BytesIO(image_data))
+            
+            # Bild speichern
+            filename = f"random_generated_img_{i}.png"
+            filepath = os.path.join(save_here_images, filename)
+            image.save(filepath)
+            print(f"Bild gespeichert: {filepath}")
+            
+            # Vektor speichern
+            all_vectors.append(z_vector)
+            filenames.append(filename)
+        except Exception as e:
+            print(f"Fehler bei Bild {i+1}: {str(e)}")
+    
+    # Alle Vektoren als eine NPY-Datei speichern
+    if all_vectors:
+        vectors_array = np.vstack(all_vectors)  # Von Liste zu np.array
+        vectors_file = os.path.join(save_here_vectors, f"random_vectors_{num_images}.npy")
+        np.save(vectors_file, vectors_array)
+        print(f"Vektoren gespeichert in: {vectors_file}")
+    
+    return {
+        "filenames": filenames,
+        "vector_file": vectors_file if all_vectors else None,
+        "num_images_generated": len(filenames),
+        "path_images": save_here_images,
+        "path_vectors": save_here_vectors
+    }
 
 # Wenn diese Datei direkt ausgeführt wird (für Tests)
 if __name__ == "__main__":
     generate_new_images_for_iteration_from_gen_server(1, 1, 4)
+    gen_rand_img_save_vectors_npy(200)
+    
