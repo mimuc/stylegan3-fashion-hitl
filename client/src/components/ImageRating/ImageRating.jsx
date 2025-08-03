@@ -45,29 +45,29 @@ export default function ImageRatingComponent({ timer }) {
     const [showInitialImage, setShowInitialImage] = useState(true);
 
     // 3 Sekunden Bildvorschau starten
-    const startImage3sec = () => {
-        setShowPreview(true);
-        clearTimeout(previewTimer);
-        const timer = setTimeout(() => {
-            setShowPreview(false);
-        }, 3000);
-        setPreviewTimer(timer);
-    };
+    // const startImage3sec = () => {
+    //     setShowPreview(true);
+    //     clearTimeout(previewTimer);
+    //     const timer = setTimeout(() => {
+    //         setShowPreview(false);
+    //     }, 3000);
+    //     setPreviewTimer(timer);
+    // };
 
-    useEffect(() => {
-        if (imagesLoaded && currentImages.length > 0 && !showPreview) {
-            console.log("Starte ersten 3-sec-eeg-Zyklus...");
-            setTimeout(() => {
-                startImage3sec();
-            }, 1000);
-        }
-    }, [imagesLoaded, currentImages.length]);
+    // useEffect(() => {
+    //     if (imagesLoaded && currentImages.length > 0 && !showPreview) {
+    //         console.log("Starte ersten 3-sec-eeg-Zyklus...");
+    //         setTimeout(() => {
+    //             startImage3sec();
+    //         }, 1000);
+    //     }
+    // }, [imagesLoaded, currentImages.length]);
 
-    useEffect(() => {
-        if (imagesLoaded && currentImages.length > 0) {
-            startImage3sec();
-        }
-    }, [imagesLoaded, currentImages, currentImageIndex]);
+    // useEffect(() => {
+    //     if (imagesLoaded && currentImages.length > 0) {
+    //         startImage3sec();
+    //     }
+    // }, [imagesLoaded, currentImages, currentImageIndex]);
 
     // Iteration erhöhen
     const addIteration = () => {
@@ -114,7 +114,6 @@ export default function ImageRatingComponent({ timer }) {
                     const serverImages = data.images.map(
                         img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                     );
-                    setCurrentImages(serverImages);
 
                     setTimeout(() => {
                         addIteration();
@@ -122,10 +121,12 @@ export default function ImageRatingComponent({ timer }) {
                         setCurrentImageIndex(0);
                         setNewRating(0);
                         setHasRated(false);
-                        setTimeout(() => {
-                            startImage3sec();
-                        }, 300);
-                    }, 100);
+                        // setTimeout(() => {
+                        //     startImage3sec();
+                        // }, 300);
+                    }, 500);
+                    setCurrentImages(serverImages);
+
                 } else {
                     addIteration();
                     setCount(0);
@@ -133,18 +134,18 @@ export default function ImageRatingComponent({ timer }) {
                     setCurrentImageIndex(nextIndex);
                     setNewRating(0);
                     setHasRated(false);
-                    setTimeout(() => {
-                        startImage3sec();
-                    }, 500);
+                    //setTimeout(() => {
+                    //startImage3sec();
+                    //}, 500);
                 }
             } else {
                 const nextIndex = (currentImageIndex + 1) % currentImages.length;
                 setCurrentImageIndex(nextIndex);
                 setNewRating(0);
                 setHasRated(false);
-                setTimeout(() => {
-                    startImage3sec();
-                }, 500);
+                // setTimeout(() => {
+                //     startImage3sec();
+                // }, 500);
             }
         } catch (error) {
             console.error("Error sending rating:", error);
@@ -191,9 +192,9 @@ export default function ImageRatingComponent({ timer }) {
             setNewRating(0);
             setHasRated(false);
 
-            setTimeout(() => {
-                startImage3sec();
-            }, 500);
+            // setTimeout(() => {
+            //     startImage3sec();
+            // }, 500);
 
             if (count === 3) {
                 addIteration();
@@ -231,6 +232,10 @@ export default function ImageRatingComponent({ timer }) {
             const data = await createTask();
             const newTaskId = data.taskId;
 
+            // First load the new images BEFORE updating UI states
+            const imageData = await loadTaskData(newTaskId);
+
+            // Only after images are loaded, update the states
             localStorage.setItem('currentTaskId', newTaskId.toString());
             setTaskId(newTaskId);
             setRatedImages({});
@@ -243,8 +248,6 @@ export default function ImageRatingComponent({ timer }) {
 
             updateUrlWithTaskAndIteration(newTaskId, 0);
 
-            const imageData = await loadTaskData(newTaskId);
-
             setIsResetting(false);
             setAlertTitle("New task Created");
             setAlertMessage(`Task ${newTaskId} was successfully created. The iteration starts again at 0.`);
@@ -255,10 +258,7 @@ export default function ImageRatingComponent({ timer }) {
                 console.log(`Timer gestartet für neuen Task ${newTaskId}`);
             }
 
-
-            setTimeout(() => {
-                window.location.href = `${window.location.origin}${window.location.pathname}?taskid=${newTaskId}&iteration=0`;
-            }, 200);
+            // Removed page reload - this was causing image jumping
         } catch (error) {
             setAlertTitle("Error");
             setAlertMessage("There was an error creating a new task. Please try again.");
@@ -350,19 +350,18 @@ export default function ImageRatingComponent({ timer }) {
                     currentImages={currentImages}
                     currentImageIndex={currentImageIndex}
                     showPreview={showPreview}
-                    showInitialImage={showInitialImage}
                     taskId={taskId}
                 />
             </div>
 
-            {!showPreview && (
-                <RatingInput
-                    newRating={newRating}
-                    setNewRating={setNewRating}
-                    onSubmitRating={handleAddRating}
-                    onNoOpinion={handleNoOpinion}
-                />
-            )}
+            {/* {!showPreview && ( */}
+            <RatingInput
+                newRating={newRating}
+                setNewRating={setNewRating}
+                onSubmitRating={handleAddRating}
+                onNoOpinion={handleNoOpinion}
+            />
+            {/* )} */}
 
             <Dialog
                 open={openAlert}

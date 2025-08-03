@@ -63,7 +63,19 @@ const TaskControls = ({
                             width: '100%',
                             border: '1px solid #ccc',
                             borderRadius: '4px',
-                            padding: '2px'
+                            padding: '2px',
+                            cursor: 'pointer',
+                            transition: 'transform 0.3s ease, z-index 0.3s ease',
+                            position: 'relative',
+                            zIndex: 1
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.transform = 'scale(2) translate(30%, 25%)';
+                            e.target.style.zIndex = '1000';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.transform = 'scale(1) translate(0%, 0%)';
+                            e.target.style.zIndex = '1';
                         }}
                         onError={(e) => {
                             console.error("Fehler beim Laden des Initialbildes:", e);
@@ -71,12 +83,12 @@ const TaskControls = ({
                         }}
                     />
                     <div style={{
-                        fontSize: '12px',
+                        fontSize: '14px',
                         textAlign: 'center',
                         marginTop: '2px',
                         color: '#666'
                     }}>
-                        Your Target
+                        Your Target of Task {taskId}
                     </div>
                 </div>
             )}

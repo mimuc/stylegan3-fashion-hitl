@@ -23,11 +23,11 @@ function App() {
   return (
     <Router>
       <div>
-        <Overlay
+        {/* <Overlay
           isOpen={isOverlayOpen}
           onClose={() => setIsOverlayOpen(false)}
           timer={timerRef} // Timer an die Overlay-Komponente weitergeben
-        />
+        /> */}
 
         {/* <nav style={{
           backgroundColor: '#f8f8f8',
