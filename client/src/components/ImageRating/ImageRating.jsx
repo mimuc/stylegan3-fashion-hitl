@@ -115,17 +115,15 @@ export default function ImageRatingComponent({ timer }) {
                         img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                     );
 
+                    // Set everything together in the setTimeout to avoid timing issues
                     setTimeout(() => {
+                        setCurrentImages(serverImages); // Move this inside setTimeout
                         addIteration();
                         setCount(0);
                         setCurrentImageIndex(0);
                         setNewRating(0);
                         setHasRated(false);
-                        // setTimeout(() => {
-                        //     startImage3sec();
-                        // }, 300);
                     }, 500);
-                    setCurrentImages(serverImages);
 
                 } else {
                     addIteration();
@@ -134,9 +132,6 @@ export default function ImageRatingComponent({ timer }) {
                     setCurrentImageIndex(nextIndex);
                     setNewRating(0);
                     setHasRated(false);
-                    //setTimeout(() => {
-                    //startImage3sec();
-                    //}, 500);
                 }
             } else {
                 const nextIndex = (currentImageIndex + 1) % currentImages.length;
@@ -197,14 +192,17 @@ export default function ImageRatingComponent({ timer }) {
             // }, 500);
 
             if (count === 3) {
-                addIteration();
-                setCount(0);
-
                 if (data.newImagesAvailable && data.images) {
                     const newServerImages = data.images.map(
                         img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
                     );
+                    // Set images and iteration together to avoid timing issues
                     setCurrentImages(newServerImages);
+                    addIteration();
+                    setCount(0);
+                } else {
+                    addIteration();
+                    setCount(0);
                 }
             }
         } catch (error) {
