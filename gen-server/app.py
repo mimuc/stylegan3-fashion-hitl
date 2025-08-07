@@ -3,25 +3,41 @@ import model
 import base64
 from io import BytesIO
 import numpy as np
-import os
-import requests
-import umap
-import matplotlib
-matplotlib.use('Agg')  # Verwende Agg backend für headless server
-import matplotlib.pyplot as plt
 
 from datetime import datetime
 
 app = Flask(__name__)
 gen_model = None
 
-local_model='../model/network-snapshot-010000.pkl'
-non_local_model = 'http://sven-mayer.com/share/network-snapshot-010000.pkl'
+local_model_path = './models/network-snapshot-010000.pkl'
+#non_local_model_path = 'http://sven-mayer.com/share/network-snapshot-010000.pkl'
 
-# Gen-Server URL Configuration
-GEN_SERVER_URL = "http://localhost:50010"  # Definiere die URL
+@app.route('/')
+def index():
+    global gen_model
+    if gen_model is None:
+        return jsonify({
+            "status": "success",
+            "model_name": None,
+            "message": "Model not loaded."
+        })
 
-# ...existing code...
+    model_name = gen_model.get_model_name()
+    return jsonify({
+        "status": "success",
+        "model_name": model_name,
+        "message": "Model is loaded and ready."
+    })
+
+@app.route('/load_model', methods=['GET', 'POST'])
+def load_model():
+    global gen_model
+    try:
+        gen_model = model.Model()
+        gen_model.load_model(model_path=local_model_path)
+        return jsonify({"status": "success", "message": "Model loaded successfully."})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 @app.route('/generate', methods=['GET', 'POST'])
 def generate_image():
@@ -62,9 +78,138 @@ def generate_image():
         })
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
+    
+    
 
-# ...existing code for UMAP...
+@app.route('/unload_model', methods=['GET'])
+def unload_model():
+    global gen_model
+    try:
+        if gen_model is None:
+            return jsonify({"status": "error", "message": "No model is currently loaded."}), 400
+        gen_model.unload_model()
+        gen_model = None
+        return jsonify({"status": "success", "message": "Model unloaded successfully."})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
 
+
+# UMAP-Endpunkt - wird nur einmal ausgeführt und speichert das Ergebnis
+UMAP_RESULT_PATH = "umap_visualization"
+UMAP_IMAGE_PATH = os.path.join(UMAP_RESULT_PATH, "stylegan3_latent_space_umap.png")
+UMAP_DATA_PATH = os.path.join(UMAP_RESULT_PATH, "reduced_vectors.npy")
+
+@app.route('/api/umap', methods=['GET'])
+def get_umap_visualization():
+    """
+    Visualisiert den latenten Raum des StyleGAN3-Modells mit UMAP.
+    Die Visualisierung wird nur einmal berechnet und dann zwischengespeichert.
+    """
+    # Ausgabeverzeichnis erstellen, falls es nicht existiert
+    os.makedirs(UMAP_RESULT_PATH, exist_ok=True)
+    
+    # Prüfen, ob die Visualisierung bereits existiert
+    if os.path.exists(UMAP_IMAGE_PATH) and os.path.exists(UMAP_DATA_PATH):
+        print(f"UMAP-Visualisierung existiert bereits unter {UMAP_IMAGE_PATH}")
+        
+        # Lese das vorhandene Bild ein
+        with open(UMAP_IMAGE_PATH, "rb") as img_file:
+            encoded_image = base64.b64encode(img_file.read()).decode('utf-8')
+        
+        return jsonify({
+            "status": "success",
+            "message": "UMAP visualization loaded from cache.",
+            "image": f"data:image/png;base64,{encoded_image}",
+            "path": UMAP_IMAGE_PATH,
+            "cached": True
+        })
+    
+    # UMAP-Visualisierung erstellen, wenn sie noch nicht existiert
+    try:
+        import umap
+        import matplotlib.pyplot as plt
+        from io import BytesIO
+        from datetime import datetime
+        
+        print("UMAP-Visualisierung wird erstellt...")
+        
+        # Modell laden vom Gen-Server
+        try:
+            print("Lade Modell vom Gen-Server...")
+            response = requests.get(f"{GEN_SERVER_URL}/load_model")
+            if response.status_code != 200:
+                return jsonify({"status": "error", "message": "Fehler beim Laden des Modells"}), 500
+        except Exception as e:
+            return jsonify({"status": "error", "message": f"Fehler beim Laden des Modells: {str(e)}"}), 500
+        
+        # Generiere Latent Vectors vom Gen-Server
+        try:
+            print("Generiere Latent Vectors...")
+            num_vecs = 5000  # Reduzierte Anzahl für schnellere Verarbeitung
+            
+            # Generiere Vektoren in Batches
+            batch_size = 100
+            num_batches = num_vecs // batch_size
+            all_w_vectors = []
+            
+            for i in range(num_batches):
+                print(f"Verarbeite Batch {i+1}/{num_batches}...")
+                # Generiere zufällige Z-Vektoren
+                z_vectors = np.random.randn(batch_size, 512).tolist()
+                
+                # Generiere W-Vektoren über den Gen-Server
+                response = requests.post(
+                    f"{GEN_SERVER_URL}/mapping",
+                    json={'latent_vectors': z_vectors},
+                    timeout=30
+                )
+                
+                if response.status_code == 200:
+                    w_vectors = np.array(response.json().get('w_vectors', []))
+                    all_w_vectors.append(w_vectors)
+                else:
+                    return jsonify({
+                        "status": "error", 
+                        "message": f"Fehler beim Generieren der W-Vektoren: {response.text}"
+                    }), 500
+            
+            # Kombiniere alle W-Vektoren
+            w_np = np.vstack(all_w_vectors)
+            print(f"W-Vektoren generiert mit Shape: {w_np.shape}")
+            
+            # UMAP-Dimensionsreduktion
+            print("Führe UMAP-Dimensionsreduktion durch...")
+            reducer = umap.UMAP(n_neighbors=15, min_dist=0.1, n_components=2, random_state=42)
+            reduced_vectors = reducer.fit_transform(w_np)
+            
+            # Speichere reduzierte Vektoren
+            np.save(UMAP_DATA_PATH, reduced_vectors)
+            
+            # Erstelle Visualisierung
+            plt.figure(figsize=(12, 10))
+            plt.scatter(reduced_vectors[:, 0], reduced_vectors[:, 1], s=3, alpha=0.7)
+            plt.title("UMAP-Projektion des StyleGAN3-Latent Space")
+            plt.xlabel("UMAP 1")
+            plt.ylabel("UMAP 2")
+            
+            # Speichere Plot als Bild
+            plt.savefig(UMAP_IMAGE_PATH, dpi=300, bbox_inches="tight")
+            
+            # Speichere Plot als Base64 für Rückgabe
+            buffer = BytesIO()
+            plt.savefig(buffer, format='png', dpi=300, bbox_inches="tight")
+            plt.close()
+            buffer.seek(0)
+            
+            # Base64-Kodierung des Bildes
+            encoded_image = base64.b64encode(buffer.getvalue()).decode('utf-8')
+            
+            # Erstelle Metadaten-Datei
+            with open(os.path.join(UMAP_RESULT_PATH, "metadata.txt"), "w") as f:
+                f.write(f"Anzahl der Vektoren: {num_vecs}\n")
+                f.write(f"UMAP-Parameter: n_neighbors=15, min_dist=0.1\n")
+                f.write(f"Erstellungsdatum: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+            
             return jsonify({
                 "status": "success",
                 "message": "UMAP visualization generated successfully.",
@@ -81,6 +226,7 @@ def generate_image():
             "status": "error",
             "message": f"Benötigte Module nicht verfügbar: {str(e)}"
         }), 500
-
+        return jsonify({"status": "error", "message": str(e)}), 500
+    
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=50010, debug=True)

@@ -59,3 +59,6 @@ stylegan3
 /model
 
 eeg-server
+
+flask-server/random_vectors
+flask-server/random_images
