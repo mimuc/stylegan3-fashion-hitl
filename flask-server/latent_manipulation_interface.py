@@ -28,43 +28,48 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
     resp_load.raise_for_status()
     result_load = resp_load.json()
     
+    
     if result_load.get("status") != "success":
         print(f"Warnung: Modell konnte nicht geladen werden: {result_load.get('message', 'Unbekannter Fehler')}")
+        
     else:
-        print("Modell erfolgreich geladen")
+
+        model_name = result_load.get('model_name', 'Nicht verfügbar')
+        model_path = result_load.get('model_path', 'Nicht verfügbar')
+
+        try:
+            resp_info = requests.get(f'{gen_server_url}/model_info', timeout=10)
+            if resp_info.status_code == 200:
+                info_result = resp_info.json()
+                actual_path = info_result.get('model_path', 'UNKNOWN')
+                actual_name = info_result.get('model_name', 'UNKNOWN')
+            else:
+                print(f" Model Info Endpoint nicht verfügbar: {resp_info.status_code}")
+        except Exception as e:
+            print(f"Fehler beim Abrufen der Model-Info: {str(e)}")
+        
+        print(f"Verwendetes Model: {model_path if model_path != 'Nicht verfügbar' else model_name}")
         model_loaded = True
         
         z_send = None
         
         if iteration > 0:
             try:
-                # Debug-Ausgabe: task-ID und Iteration
                 print(f"Debug: Starte Bayesian Optimization für task {task_id} (Typ: {type(task_id)}), Iteration {iteration}")
-                
-                # Stelle sicher, dass task_id ein Integer ist
                 if isinstance(task_id, str):
                     task_id = int(task_id)
-                    print(f"Debug: task-ID in Integer konvertiert: {task_id}")
-
-                # Importiere das Bayesian-Optimierung-Modul
-                #import boƒ
-                import bo2
-                #import test_metrisch 
-                print(f"Starte Bayesian Optimization für task {task_id}, Iteration {iteration}...")
-
-                #z_optimized_list = test_metrisch.optimize_metric(task_id, num_new_vectors=num_images, noise_std=0.03)
-                z_optimized_list = bo2.optimize(task_id) 
+                   
+                import bo
+                z_optimized_list = bo.optimize(task_id) 
                 print(f"Optimierte Vektoren erfolgreich generiert für task {task_id}, Iteration {iteration}")
                 
-                # Überprüfe die generierten Vektoren und ihre Form
                 if z_optimized_list:
                     print(f"Debug: Typ der optimierten Vektoren: {type(z_optimized_list)}")
                     print(f"Debug: Anzahl der optimierten Vektoren: {len(z_optimized_list)}")
                     if len(z_optimized_list) > 0:
                         print(f"Debug: Form des ersten optimierten Vektors: {z_optimized_list[0].shape if hasattr(z_optimized_list[0], 'shape') else 'keine Form'}")
                 
-                # Überprüfe, ob genügend Vektoren generiert wurden
-                if not z_optimized_list or len(z_optimized_list) < num_images:
+                # Überprüfe, ob genügend Vektoren generiert wurden   if not z_optimized_list or len(z_optimized_list) < num_images:
                     print(f"Warnung: Nicht genügend optimierte Vektoren erhalten (Erwartet: {num_images}, Erhalten: {len(z_optimized_list) if z_optimized_list else 0})")
                     # Ergänze fehlende Vektoren
                     additional_vectors = [np.random.randn(1, 512) for _ in range(num_images - (len(z_optimized_list) if z_optimized_list else 0))]
@@ -149,7 +154,7 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 print(f"Fallback-Bild erstellt: {filepath}")
                 filenames.append(filename)
 
-            # Speicherung des zurückgegebenen latenten Vektors
+            # save vecs
             if "latent_vector" in result_gen:
                 z_receive = np.array(result_gen["latent_vector"])
             else:
@@ -213,7 +218,7 @@ def gen_rand_img_save_vectors_npy(num_images=200):
     Returns:
         dict: Dictionary mit Dateinamen und Vektorpfad
     """
-    # Verzeichnisse erstellen, falls sie nicht existieren
+    
     save_here_images = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'random_images')
     save_here_vectors = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'random_vectors')
     
@@ -230,13 +235,13 @@ def gen_rand_img_save_vectors_npy(num_images=200):
     
     print(f"Starte Generierung von {num_images} zufälligen Bildern...")
     
-    # Server erreichbar?
+ 
     gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
     try:
         resp_check = requests.get(gen_server_url, timeout=5)
         print(f"Server-Status: {resp_check.status_code}")
         
-        # Lade Model
+        # load model
         resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
         resp_load.raise_for_status()
         result_load = resp_load.json()
@@ -252,15 +257,15 @@ def gen_rand_img_save_vectors_npy(num_images=200):
     for i in range(num_images):
         try:
             print(f"Generiere zufälliges Bild {i+1} von {num_images}")
-            # Zufälliger 512 dimensionaler Vektor 
+           
             z_vector = np.random.randn(1, 512)
             z_send = z_vector.tolist()
             
-            # Gen-Server -> sende Vektor
+            #send vecs to server
             resp_gen = requests.post(
                 f'{gen_server_url}/generate',
                 json={'latent_vector': z_send},
-                timeout=30  # Timeout für Bildgenerierung
+                timeout=30 
             )
             resp_gen.raise_for_status()
             result_gen = resp_gen.json()
@@ -271,26 +276,26 @@ def gen_rand_img_save_vectors_npy(num_images=200):
             if "image" not in result_gen:
                 raise Exception("Keine Bilddaten in der Antwort")
             
-            # decodierung des zurückgegebenen Bildes in png
+            # decode img
             encoded = result_gen["image"].split(",", 1)[1]
             image_data = base64.b64decode(encoded)
             image = Image.open(BytesIO(image_data))
             
-            # Bild speichern
+            #save img
             filename = f"random_generated_img_{i}.png"
             filepath = os.path.join(save_here_images, filename)
             image.save(filepath)
             print(f"Bild gespeichert: {filepath}")
             
-            # Vektor speichern
+            # save vec
             all_vectors.append(z_vector)
             filenames.append(filename)
         except Exception as e:
             print(f"Fehler bei Bild {i+1}: {str(e)}")
     
-    # Alle Vektoren als eine NPY-Datei speichern
+    # save all vecs as np
     if all_vectors:
-        vectors_array = np.vstack(all_vectors)  # Von Liste zu np.array
+        vectors_array = np.vstack(all_vectors) 
         vectors_file = os.path.join(save_here_vectors, f"random_vectors_{num_images}.npy")
         np.save(vectors_file, vectors_array)
         print(f"Vektoren gespeichert in: {vectors_file}")
@@ -303,8 +308,7 @@ def gen_rand_img_save_vectors_npy(num_images=200):
         "path_vectors": save_here_vectors
     }
 
-# Wenn diese Datei direkt ausgeführt wird (für Tests)
 if __name__ == "__main__":
     generate_new_images_for_iteration_from_gen_server(1, 1, 4)
-    gen_rand_img_save_vectors_npy(200)
+    #gen_rand_img_save_vectors_npy(200) #initial image generation
     

@@ -1,0 +1,34 @@
+{
+  "it0": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      19,
+      0,
+      3,
+      0
+    ],
+    "images": [
+      "task2_it0_img0.png",
+      "task2_it0_img1.png",
+      "task2_it0_img2.png",
+      "task2_it0_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  },
+  "it1": {
+    "index": [],
+    "rating": [],
+    "images": [
+      "task2_it1_img0.png",
+      "task2_it1_img1.png",
+      "task2_it1_img2.png",
+      "task2_it1_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  }
+}
