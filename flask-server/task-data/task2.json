@@ -21,13 +21,160 @@
     "vectors_file": "task2_vectors.npy"
   },
   "it1": {
-    "index": [],
-    "rating": [],
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      22,
+      3,
+      46,
+      0
+    ],
     "images": [
       "task2_it1_img0.png",
       "task2_it1_img1.png",
       "task2_it1_img2.png",
       "task2_it1_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  },
+  "it2": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      33,
+      22,
+      0,
+      0
+    ],
+    "images": [
+      "task2_it2_img0.png",
+      "task2_it2_img1.png",
+      "task2_it2_img2.png",
+      "task2_it2_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  },
+  "it3": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      61,
+      6,
+      0,
+      0
+    ],
+    "images": [
+      "task2_it3_img0.png",
+      "task2_it3_img1.png",
+      "task2_it3_img2.png",
+      "task2_it3_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  },
+  "it4": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "images": [
+      "task2_it4_img0.png",
+      "task2_it4_img1.png",
+      "task2_it4_img2.png",
+      "task2_it4_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  },
+  "it5": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      65,
+      18,
+      48,
+      4
+    ],
+    "images": [
+      "task2_it5_img0.png",
+      "task2_it5_img1.png",
+      "task2_it5_img2.png",
+      "task2_it5_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  },
+  "it6": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      49,
+      0,
+      30,
+      0
+    ],
+    "images": [
+      "task2_it6_img0.png",
+      "task2_it6_img1.png",
+      "task2_it6_img2.png",
+      "task2_it6_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  },
+  "it7": {
+    "index": [
+      0
+    ],
+    "rating": [
+      32
+    ],
+    "images": [
+      "task2_it7_img0.png",
+      "task2_it7_img1.png",
+      "task2_it7_img2.png",
+      "task2_it7_img3.png"
+    ],
+    "vectors_file": "task2_vectors.npy"
+  },
+  "it8": {
+    "index": [
+      0,
+      1
+    ],
+    "rating": [
+      18,
+      5
+    ],
+    "images": [
+      "task2_it8_img0.png",
+      "task2_it8_img1.png",
+      "task2_it8_img2.png",
+      "task2_it8_img3.png"
     ],
     "vectors_file": "task2_vectors.npy"
   }
