@@ -38,8 +38,8 @@ def calculate_clip_score(text_prompt: str, image_path_or_url: str) -> float:
 # --- Beispielverwendung ---
 if __name__ == "__main__":
     # Pfade zu Ihrer Text- und Bilddatei
-    text_file_path = "meine_beschreibung.txt"
-    image_file_path = "mein_generiertes_bild.jpg"
+    text_file_path = "./texts_clip_score/beschreibung.txt"
+    image_file_path = "../../client/public/initial_images/3.png"
 
     # Schritt 1: Text aus der .txt-Datei einlesen
     try:

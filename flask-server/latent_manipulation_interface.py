@@ -5,8 +5,8 @@ import random
 import requests
 import base64
 from io import BytesIO
-from utils import ensure_directories, load_task_vectors, save_task_vectors
-
+from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id
+import re
 
 def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_images=4):
 
@@ -219,8 +219,8 @@ def gen_rand_img_save_vectors_npy(num_images=200):
         dict: Dictionary mit Dateinamen und Vektorpfad
     """
     
-    save_here_images = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'random_images')
-    save_here_vectors = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'random_vectors')
+    save_here_images = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'new_img_inits')
+    save_here_vectors = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'new_vec_inits')
     
     if not os.path.exists(save_here_images):
         os.makedirs(save_here_images)
@@ -281,8 +281,10 @@ def gen_rand_img_save_vectors_npy(num_images=200):
             image_data = base64.b64decode(encoded)
             image = Image.open(BytesIO(image_data))
             
+            task_id = get_current_task_id() 
             #save img
-            filename = f"random_generated_img_{i}.png"
+            
+            filename = f"{i}_img_vec_{i}.png"
             filepath = os.path.join(save_here_images, filename)
             image.save(filepath)
             print(f"Bild gespeichert: {filepath}")
@@ -308,7 +310,52 @@ def gen_rand_img_save_vectors_npy(num_images=200):
         "path_vectors": save_here_vectors
     }
 
+
+def copy_folder_change_filename(src_folder, dest_folder, overwrite=False):
+    import shutil
+    import re
+
+    if not os.path.isdir(src_folder):
+        print(f"Quellordner nicht gefunden: {src_folder}")
+        return []
+
+    os.makedirs(dest_folder, exist_ok=True)
+
+    results = []
+    for fname in sorted(os.listdir(src_folder)):
+        src_path = os.path.join(src_folder, fname)
+        if not os.path.isfile(src_path):
+            continue
+
+        match = re.search(r'(\d+)', fname)
+        if not match:
+            print(f"Übersprungen (keine Zahl gefunden): {fname}")
+            continue
+
+        new_filename = f"{match.group(1)}.png"
+        dest_path = os.path.join(dest_folder, new_filename)
+
+        if os.path.exists(dest_path) and not overwrite:
+            print(f"Übersprungen (bereits vorhanden): {new_filename}")
+            continue
+
+        try:
+            shutil.copy2(src_path, dest_path)
+            print(f"{fname} -> {new_filename}")
+            results.append((fname, new_filename))
+        except Exception as e:
+            print(f"Fehler bei {fname}: {e}")
+
+    return results
+
+
+
 if __name__ == "__main__":
-    generate_new_images_for_iteration_from_gen_server(1, 1, 4)
-    #gen_rand_img_save_vectors_npy(200) #initial image generation
+    #generate_new_images_for_iteration_from_gen_server(1, 1, 4)
+    #gen_rand_img_save_vectors_npy(12) #initial image generation
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(base_dir, "new_img_inits")
+    dst = os.path.join(base_dir, "new_img_inits_copied")
+    res = copy_folder_change_filename(src, dst, overwrite=True)
+    print(f"Kopiert: {len(res)} Dateien")
     

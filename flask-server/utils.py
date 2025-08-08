@@ -323,3 +323,54 @@ def get_vectors_and_ratings(taskID):
     print(f"Amount vectors: {len(vectors) if isinstance(vectors, list) or (hasattr(vectors, 'shape') and len(vectors.shape) > 0) else 'nicht zählbar (kein Array)'}")
     
     return result
+
+
+def collect_last_images_per_task(images_dir):
+    """
+    Liefert für jeden Task das zuletzt (höchste Iteration, dann höchster Index) erzeugte Bild.
+    Rückgabe: Liste von Dateinamen (nach Task-ID aufsteigend sortiert).
+    """
+    import re, os
+
+    if not os.path.isdir(images_dir):
+        raise FileNotFoundError(f"Verzeichnis nicht gefunden: {images_dir}")
+
+    files = [f for f in os.listdir(images_dir)
+             if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+
+    pattern_it = re.compile(r'it(\d+)')
+    number_pattern = re.compile(r'(\d+)')
+
+    per_task = {}  # task_id -> (iteration, index, filename)
+
+    for fname in files:
+        numbers = number_pattern.findall(fname)
+        if not numbers:
+            continue
+
+        task_id = int(numbers[0])
+
+        it_match = pattern_it.search(fname)
+        if it_match:
+            iteration = int(it_match.group(1))
+        else:
+            iteration = int(numbers[1]) if len(numbers) >= 3 else 0
+
+        img_index = int(numbers[-1]) if len(numbers) >= 2 else 0
+
+        current = per_task.get(task_id)
+        if current is None:
+            per_task[task_id] = (iteration, img_index, fname)
+        else:
+            cur_it, cur_idx, _ = current
+            if iteration > cur_it or (iteration == cur_it and img_index > cur_idx):
+                per_task[task_id] = (iteration, img_index, fname)
+            
+
+    # Liste der Dateinamen nach Task-ID sortiert
+    names = [data[2] for task_id, data in sorted(per_task.items())]
+    print(names)
+    return names
+
+images_dir = "./task-data/images"
+collect_last_images_per_task(images_dir)
