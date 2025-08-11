@@ -325,8 +325,6 @@ export default function ImageRatingComponent({ timer, uuid }) {
                 onToggleInitialImage={() => setShowInitialImage(prev => !prev)}
                 showInitialImage={showInitialImage}
             />
-
-            <p>UUID: {uuid}</p>
             <div style={{
                 position: 'relative',
                 width: '100%',

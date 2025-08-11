@@ -22,12 +22,22 @@ function App() {
   const [uuid, setUuid] = useState(null);
   useEffect(() => {
     const fetchUuid = async () => {
-      try {
-        const response = await fetch('https://genfashioneeg.medien.ifi.lmu.de/api/uuid');
-        const data = await response.json();
-        setUuid(data.uuid);
-      } catch (error) {
-        console.error('Error fetching UUID:', error);
+      // get UUID from location href 
+
+      const queryParams = new URLSearchParams(window.location.search);
+      const uuidParam = queryParams.get("uuid");
+      if (uuidParam) {
+        setUuid(uuidParam);
+        return;
+      } else {
+        try {
+          const response = await fetch('https://genfashioneeg.medien.ifi.lmu.de/api/uuid');
+          const data = await response.json();
+          setUuid(data.uuid);
+          window.location.href = `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=1&iteration=0`;
+        } catch (error) {
+          console.error('Error fetching UUID:', error);
+        }
       }
     };
 
