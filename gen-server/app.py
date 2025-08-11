@@ -10,12 +10,13 @@ import logging
 app = Flask(__name__)
 
 gen_model = None
-loaded_model = None
+model_path = None
 z_dim = None
 
 @app.route('/')
 def index():
     global gen_model
+    global model_path
     global z_dim
     if gen_model is None:
         return jsonify({
@@ -38,7 +39,7 @@ def index():
 @app.route('/load_model', methods=['GET', 'POST'])
 def load_model():
     global gen_model
-    global loaded_model
+    global model_path
     global z_dim
 
     if request.method == 'GET':
