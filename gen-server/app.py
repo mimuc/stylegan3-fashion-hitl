@@ -11,17 +11,18 @@ app = Flask(__name__)
 
 gen_model = None
 loaded_model = None
-zdim = None
+z_dim = None
 
 @app.route('/')
 def index():
     global gen_model
-    global zdim
+    global z_dim
     if gen_model is None:
         return jsonify({
             "status": "success",
             "model_name": None,
-            "zdim": None,
+            "model_path": None,
+            "z_dim": None,
             "message": "Model not loaded."
         })
 
@@ -29,7 +30,8 @@ def index():
     return jsonify({
         "status": "success",
         "model_name": model_name,
-        "zdim": zdim,
+        "model_path": model_path,
+        "z_dim": z_dim,
         "message": "Model is loaded and ready."
     })
 
@@ -37,7 +39,7 @@ def index():
 def load_model():
     global gen_model
     global loaded_model
-    global zdim
+    global z_dim
 
     if request.method == 'GET':
         if gen_model is not None:
@@ -48,18 +50,18 @@ def load_model():
         else:
             return jsonify({
                 "status": "missing",
-                "message": "No model loaded. Please use POST to load a model with 'model_path' and 'zdim'."
+                "message": "No model loaded. Please use POST to load a model with 'model_path' and 'z_dim'."
             })
     elif request.method == 'POST':
         data = request.get_json()
         if not data:
             return jsonify({
                 "status": "error",
-                "message": "Request body is required with 'model_path' and 'zdim'."
+                "message": "Request body is required with 'model_path' and 'z_dim'."
             })
-        elif 'model_path' in data and 'zdim' in data:
+        elif 'model_path' in data and 'z_dim' in data:
 
-            if loaded_model != data['model_path'] or zdim != data['zdim'] or gen_model is None:
+            if model_path != data['model_path'] or z_dim != data['z_dim'] or gen_model is None:
                 try:
                     gen_model_new = model.Model()
                     gen_model_new.load_model(model_path=data['model_path'])
@@ -67,13 +69,14 @@ def load_model():
                     # Only overwrite the old model when the new one is loaded. 
                     # This prevents models from being unloaded when the new model fails to load.
                     gen_model = gen_model_new
-                    loaded_model = data['model_path']
-                    zdim = data['zdim']
+                    model_path = data['model_path']
+                    z_dim = data['z_dim']
                     
                     return jsonify({"status": "success",
                                     "message": "Model loaded successfully.",
-                                    "model": loaded_model,
-                                    "zdim": zdim})
+                                    "model_path": model_path,
+                                    "model_name": gen_model.get_model_name(),
+                                    "z_dim": z_dim})
                 except Exception as e:
                     app.logger.info(f"Model was not correclty loaded with POST: {data}")
                     return jsonify({"status": "error", "message": str(e)})
@@ -81,24 +84,26 @@ def load_model():
                 return jsonify({
                     "status": "success",
                     "message": "Model already loaded with the same parameters.",
-                    "model": loaded_model,
-                    "zdim": zdim
+                    "model_path": model_path,
+                    "model_name": gen_model.get_model_name(),
+                    "z_dim": z_dim
                 })
         else:
             return jsonify({
                 "status": "error",
-                "message": "Invalid request. Please provide 'model_path' and 'zdim'."
+                "message": "Invalid request. Please provide 'model_path' and 'z_dim'."
             })
             
     return jsonify({
         "status": "error",
-        "message": "Invalid request. Use GET to check model status or POST to load a model with 'model_path' and 'zdim'."
+        "message": "Invalid request. Use GET to check model status or POST to load a model with 'model_path' and 'z_dim'."
     })
 
 @app.route('/generate', methods=['GET','POST'])
 def generate_image():
     global gen_model
-    global zdim
+    global z_dim
+    global model_path
     time_start = datetime.now().timestamp()
     
     try:
@@ -109,15 +114,15 @@ def generate_image():
             })
 
         if request.method == 'GET':
-            z = np.random.randn(1, zdim)
+            z = np.random.randn(1, z_dim)
             
         else:
             data = request.get_json()
-            z = np.array(data.get('latent_vector', np.random.randn(1, zdim)))
-            if z.shape != (1, zdim):
+            z = np.array(data.get('latent_vector', np.random.randn(1, z_dim)))
+            if z.shape != (1, z_dim):
                 return jsonify({
                     "status": "error",
-                    "message": f"latent_vector must be a (1, {zdim}) array"
+                    "message": f"latent_vector must be a (1, {z_dim}) array"
                 })
 
         image = gen_model.generate_image(z)
@@ -128,6 +133,9 @@ def generate_image():
         generation_time = datetime.now().timestamp() - time_start
         return jsonify({
             "status": "success",
+            "model_path": model_path,
+            "model_name": gen_model.get_model_name(),
+            "z_dim": z_dim,
             "message": "Image generated successfully.",
             "image": f"data:image/png;base64,{encoded_image}",
             "latent_vector": z.tolist(),
