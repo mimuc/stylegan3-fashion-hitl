@@ -29,14 +29,15 @@ def optimize(taskID, latent_dim: int = DEFAULT_LATENT_DIM, num_return: int = 4):
     vectors = task_data.get("vectors")
     task_ratings = task_data.get("rating")
 
+    #random for first iteration
     if not task_ratings or vectors is None:
         return [np.random.randn(1, latent_dim) for _ in range(num_return)]
 
-    # fit form (N,1,D)->(N,D)
+    # fit form (N,1,D)->(N,D), code is expecting it to not have one dummy dimension
     if hasattr(vectors, 'shape') and len(vectors.shape) == 3 and vectors.shape[1] == 1:
         vectors = vectors.reshape(vectors.shape[0], vectors.shape[2])
 
-    # new pairs to avoid duplicates
+    # new pairs to avoid duplicates and errors
     for idx, rating_value in enumerate(task_ratings):
         if rating_value is not None and rating_value != "NaN":
             try:
@@ -49,28 +50,30 @@ def optimize(taskID, latent_dim: int = DEFAULT_LATENT_DIM, num_return: int = 4):
                 ratings.append(r)
             except (ValueError, IndexError):
                 continue
-
+    
+    #Check for the amount of existing vectors
     if len(latent_vectors) < 2:
         return [np.random.randn(1, latent_dim) for _ in range(num_return)]
 
     train_x = torch.stack(latent_vectors)
     train_y = torch.tensor(ratings, dtype=torch.float).unsqueeze(-1)
 
-    # Dynamic bpunds based on spread
+    # Dynamic bounds 
+    # Find highest rating 
     best_rating = float(torch.max(train_y))
     if best_rating >= 7.5:
         std_factor = 0.5
     elif best_rating >= 5.0:
-        std_factor = 3.5
+        std_factor = 4
     elif best_rating >= 2.5:
-        std_factor = 6.0
+        std_factor = 7.0
     else:
-        std_factor = 7.5
+        std_factor = 9.0
 
     x_std = train_x.std(dim=0, unbiased=False)
-    x_std[x_std == 0] = 1.0
-    x_min = torch.clamp(train_x.min(dim=0)[0] - std_factor * x_std, min=-3.0)
-    x_max = torch.clamp(train_x.max(dim=0)[0] + std_factor * x_std, max=3.0)
+    x_std[x_std == 0] = 2.0
+    x_min = torch.clamp(train_x.min(dim=0)[0] - std_factor * x_std, min=-4.0)
+    x_max = torch.clamp(train_x.max(dim=0)[0] + std_factor * x_std, max=4.0)
     bounds = torch.stack([x_min, x_max])
 
     # GP Model
@@ -87,11 +90,19 @@ def optimize(taskID, latent_dim: int = DEFAULT_LATENT_DIM, num_return: int = 4):
         acq_function=acq_function,
         bounds=bounds,
         q=num_return,
-        num_restarts=8,
-        raw_samples=64,
+        num_restarts=10,
+        raw_samples=96,
         options={"maxiter": 300},
         sequential=True,
     )
+    
+    import random
+
+    # ca every 3rd iteration insert a random vector, for controlled increase ef exploration 
+    if random.random() < 0.30:
+        rnd = (torch.rand(latent_dim) * (x_max - x_min) + x_min).to(train_x.dtype)
+        candidates[-1] = rnd
+
 
     result = [c.detach().numpy()[np.newaxis, :] for c in candidates]
     return result

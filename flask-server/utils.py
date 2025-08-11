@@ -214,6 +214,7 @@ def get_current_task_id():
             
     return max(task_ids) if task_ids else 0
 
+
 def get_vectors_and_ratings(taskID):
     # acces task data dir
     server_dir = get_task_data_dir()

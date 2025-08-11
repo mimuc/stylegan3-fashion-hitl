@@ -37,7 +37,7 @@ def get_members():
         "message": "Member count retrieved successfully.",
         "memberCount": memberCount
     })
-
+    
 
 # Endpoint - neuer Task
 @app.route("/api/create_task", methods=["POST"])
