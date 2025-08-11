@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import ImageRatingComponent from './components/ImageRating';
-import { Overlay } from './components/overlay';
 import UmapVisualization from './components/Umap';
 // Timer importieren
 import createTimer from './components/ImageRating/Timer';
