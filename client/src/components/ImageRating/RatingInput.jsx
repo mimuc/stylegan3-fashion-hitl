@@ -3,7 +3,12 @@ import { Button } from '@mui/material';
 import DiscreteSlider from '../discreteslider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
 
+import { ConfirmDialog } from './ConfirmDialog';
+
+
 const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask }) => {
+
+  const [satisfy, setSatisfy] = React.useState(false)
   return (
     <>
       <div style={{ width: '100%', maxWidth: '400px', margin: '20px 0' }}>
@@ -20,13 +25,23 @@ const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask 
         </Button>
 
         <Button
-            onClick={onCreateNewTask}
+            // onClick={onCreateNewTask}
+            onClick={() => setSatisfy(true)}
             variant="contained"
             color="white"
             startIcon={<CheckroomIcon />}
             size="small"
         >I am Satisfied</Button>
       </div>
+
+      <ConfirmDialog
+        open={satisfy}
+        cancel={() => setSatisfy(false)}
+        confirm={() => {
+          setSatisfy(false)
+          onCreateNewTask()
+        }}
+      />
     </>
   );
 };

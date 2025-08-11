@@ -5,6 +5,8 @@ import RatingInput from './RatingInput';
 import TaskControls from './TaskControls';
 import createTimer from './Timer';
 import useTaskData from './useTaskData';
+
+import { ConfirmDialog } from './ConfirmDialog';
 import {
     createTask,
     submitRating,
