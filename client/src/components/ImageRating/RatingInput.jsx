@@ -1,8 +1,9 @@
 import React from 'react';
 import { Button } from '@mui/material';
 import DiscreteSlider from '../discreteslider';
+import CheckroomIcon from '@mui/icons-material/Checkroom';
 
-const RatingInput = ({ newRating, setNewRating, onSubmitRating, onNoOpinion }) => {
+const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask }) => {
   return (
     <>
       <div style={{ width: '100%', maxWidth: '400px', margin: '20px 0' }}>
@@ -18,13 +19,13 @@ const RatingInput = ({ newRating, setNewRating, onSubmitRating, onNoOpinion }) =
           Confirm Rating
         </Button>
 
-        {/* <Button
-          onClick={onNoOpinion}
-          variant="outlined"
-          color="black"
-        >
-          No Opinion
-        </Button> */}
+        <Button
+            onClick={onCreateNewTask}
+            variant="contained"
+            color="white"
+            startIcon={<CheckroomIcon />}
+            size="small"
+        >I am Satisfied</Button>
       </div>
     </>
   );

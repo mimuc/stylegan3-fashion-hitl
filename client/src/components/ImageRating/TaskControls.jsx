@@ -1,6 +1,5 @@
 import React from 'react';
 import { Button } from '@mui/material';
-import CheckroomIcon from '@mui/icons-material/Checkroom';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { getInitialImageForTaskId } from './utils';
 
@@ -21,15 +20,6 @@ const TaskControls = ({
             alignItems: 'flex-start'
         }}>
             <div style={{ display: 'flex', marginBottom: '10px' }}>
-                <Button
-                    onClick={onCreateNewTask}
-                    variant="contained"
-                    color="white"
-                    startIcon={<CheckroomIcon />}
-                    size="small"
-                >
-                    I am Satisfied with {taskId}
-                </Button>
                 <Button
                     onClick={onResetTasks}
                     variant="contained"

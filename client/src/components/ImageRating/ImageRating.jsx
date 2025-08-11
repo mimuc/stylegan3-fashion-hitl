@@ -14,7 +14,7 @@ import {
 } from './api';
 import { updateUrlWithTaskAndIteration } from './utils';
 
-export default function ImageRatingComponent({ timer }) {
+export default function ImageRatingComponent({ timer, uuid }) {
     const {
         taskId,
         setTaskId,
@@ -326,6 +326,7 @@ export default function ImageRatingComponent({ timer }) {
                 showInitialImage={showInitialImage}
             />
 
+            <p>UUID: {uuid}</p>
             <div style={{
                 position: 'relative',
                 width: '100%',
@@ -358,6 +359,7 @@ export default function ImageRatingComponent({ timer }) {
                 setNewRating={setNewRating}
                 onSubmitRating={handleAddRating}
                 onNoOpinion={handleNoOpinion}
+                onCreateNewTask={handleNewTask}
             />
             {/* )} */}
 

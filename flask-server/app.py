@@ -6,6 +6,7 @@ import numpy as np
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit
+import uuid
 
 import latent_manipulation_interface
 # import eeg_ratings
@@ -29,6 +30,28 @@ def index():
         "message": "Welcome to the API server.",
         "status": "running"
     })
+
+@app.route('/api/uuid', methods = ['GET', 'POST'])
+def get_uuid():
+    """
+    Endpoint to retrieve the UUID of the server.
+    """
+    try:
+        new_uuid = uuid.uuid4()
+        counter = 0
+        while (len(glob.glob(f'./task-data/{new_uuid}*')) > 0):
+            new_uuid = uuid.uuid4()
+            counter = counter +1
+            if counter > 1000:
+                break
+
+        if counter > 1000:
+            return jsonify({"error": "Could not generate a unique UUID after 1000 attempts"}), 500
+        else:
+            os.makedirs(f'./task-data/{new_uuid}', exist_ok=True)
+            return jsonify({ "uuid": new_uuid }), 200
+    except Exception as e:
+        return jsonify({"error": f"An error occurred: {str(e)}"}), 500
 
 @app.route('/api/members', methods=['GET'])
 def get_members():
