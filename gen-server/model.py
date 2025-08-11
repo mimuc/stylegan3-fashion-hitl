@@ -12,8 +12,6 @@ import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), './stylegan3')))
 import legacy
 
-local_model_path= './models/network-snapshot-010000.pkl'
-
 class Model:
     def __init__(self):
 
@@ -100,7 +98,7 @@ class Model:
 
 if __name__ == "__main__":
     m = Model()
-    m.load_model(model_path=local_model_path)
+    m.load_model(model_path='./models/network-snapshot-010000.pkl')
     img = m.generate_image(
         z=np.random.randn(1, 512),
         truncation_psi=0.7,
