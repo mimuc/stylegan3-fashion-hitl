@@ -26,30 +26,29 @@ class Model:
     def load_model(self, model_path=None):
     
         if model_path is None:
-            print('Error: Model path is not provided.')
             raise ValueError('Model path must be specified.')
 
         if not os.path.exists(self.model_directory):
-            print(f'Creating model directory at {self.model_directory}...')
+            # print(f'Creating model directory at {self.model_directory}...')
             os.makedirs(self.model_directory)
 
-        print(f'Loading model: "{model_path}"...')
+        # print(f'Loading model: "{model_path}"...')
 
         if model_path.startswith('http') or model_path.startswith('https'):
             # Check if model exists in the model directory
             model_path_local = os.path.join(self.model_directory, os.path.basename(model_path))
-            print(f'Checking if model exists locally at {model_path_local}...')
+            # print(f'Checking if model exists locally at {model_path_local}...')
             if not os.path.exists(model_path_local):
-                print(f'Model not found locally. Downloading from {model_path}...')
+                # print(f'Model not found locally. Downloading from {model_path}...')
                 import wget
                 self.model_path = wget.download(model_path, out=self.model_directory)
             else:
-                print(f'Using existing model at {os.path.join(self.model_directory, os.path.basename(model_path))}')
+                # print(f'Using existing model at {os.path.join(self.model_directory, os.path.basename(model_path))}')
                 self.model_path = os.path.join(self.model_directory, os.path.basename(model_path))
         else:
             self.model_path = model_path
             
-        print(f'Loading model from "{self.model_path}"...')
+        # print(f'Loading model from "{self.model_path}"...')
         self.model_name = os.path.basename(self.model_path)
         with open(self.model_path, 'rb') as f:
             self.G = legacy.load_network_pkl(f)['G_ema'].requires_grad_(False).to(self.device)
