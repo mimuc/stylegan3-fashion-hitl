@@ -10,9 +10,11 @@ import re
 
 gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010' 
 model_path = "models/00040-network-snapshot-010000.pkl" 
+z_dim = 20  # This depends on the model specified in model_path
 
 def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_images=4):
     global model_path
+    global z_dim
     
     images_dir = ensure_directories()
     print(f"Bildverzeichnis: {images_dir}")
@@ -23,7 +25,7 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
     
     print("Lade model")
 
-    resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path, "zdim": 20}, timeout=15)
+    resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path, "z_dim": z_dim}, timeout=15)
     resp_load.raise_for_status()
     result_load = resp_load.json()
     
@@ -201,6 +203,7 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
     
 def gen_rand_img_save_vectors_npy(num_images=200):
     global model_path
+    global z_dim
     """
     Generiert eine Anzahl von zufälligen Bildern und speichert sowohl die Bilder
     als auch die dazugehörigen Vektoren in festgelegten Verzeichnissen.
@@ -233,7 +236,7 @@ def gen_rand_img_save_vectors_npy(num_images=200):
         resp_check = requests.get(gen_server_url, timeout=5)
         print(f"Server-Status: {resp_check.status_code}")
         # load model
-        resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path, "zdim": 20}, timeout=15)
+        resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path, "z_dim": z_dim}, timeout=15)
         resp_load.raise_for_status()
         result_load = resp_load.json()
         
