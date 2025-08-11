@@ -8,6 +8,9 @@ from io import BytesIO
 from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id
 import re
 
+gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
+model_path = "00040-network-snapshot-010000.pkl"
+
 def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_images=4):
 
     images_dir = ensure_directories()
@@ -18,22 +21,16 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
     model_loaded = False
     
     print("Lade model")
-    # Server erreichbar?
-    gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
-    resp_check = requests.get(gen_server_url, timeout=5)
-    print(f"Server-Status: {resp_check.status_code}")
-    
-    # Lade Model
-    resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
+
+    resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path}, timeout=15)
     resp_load.raise_for_status()
     result_load = resp_load.json()
     
     
     if result_load.get("status") != "success":
         print(f"Warnung: Modell konnte nicht geladen werden: {result_load.get('message', 'Unbekannter Fehler')}")
-        
     else:
-
+        print("Model loading was unsuccessful.", result_load)
         model_name = result_load.get('model_name', 'Nicht verfügbar')
         model_path = result_load.get('model_path', 'Nicht verfügbar')
 
@@ -187,25 +184,25 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 "error": "Cound not generate any images."
             }
             
-def generate_umap():
-    gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
-    resp_check = requests.get(gen_server_url, timeout=5)
-    print(f"Server-Status: {resp_check.status_code}")
+# def generate_umap():
+#     gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
+#     resp_check = requests.get(gen_server_url, timeout=5)
+#     print(f"Server-Status: {resp_check.status_code}")
     
-    resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
-    resp_load.raise_for_status()
-    result_load = resp_load.json()
-    if result_load.get("status") != "success":
-        raise Exception(f"Gen-Server-Fehler: {result_load.get('message', 'Unbekannter Fehler')}")
-    print("Modell erfolgreich geladen.")
+#     resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
+#     resp_load.raise_for_status()
+#     result_load = resp_load.json()
+#     if result_load.get("status") != "success":
+#         raise Exception(f"Gen-Server-Fehler: {result_load.get('message', 'Unbekannter Fehler')}")
+#     print("Modell erfolgreich geladen.")
 
-    # UMAP-Visualisierung anfordern
-    resp_umap = requests.get(f'{gen_server_url}/umap', timeout=15)
-    resp_umap.raise_for_status()
-    result_umap = resp_umap.json()
-    if result_umap.get("status") != "success":
-        raise Exception(f"Gen-Server-Fehler: {result_umap.get('message', 'Unbekannter Fehler')}")
-    print("UMAP-Visualisierung erfolgreich generiert.") 
+#     # UMAP-Visualisierung anfordern
+#     resp_umap = requests.get(f'{gen_server_url}/umap', timeout=15)
+#     resp_umap.raise_for_status()
+#     result_umap = resp_umap.json()
+#     if result_umap.get("status") != "success":
+#         raise Exception(f"Gen-Server-Fehler: {result_umap.get('message', 'Unbekannter Fehler')}")
+#     print("UMAP-Visualisierung erfolgreich generiert.") 
     
 def gen_rand_img_save_vectors_npy(num_images=200):
     """
@@ -235,14 +232,13 @@ def gen_rand_img_save_vectors_npy(num_images=200):
     
     print(f"Starte Generierung von {num_images} zufälligen Bildern...")
     
- 
-    gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
+
     try:
         resp_check = requests.get(gen_server_url, timeout=5)
         print(f"Server-Status: {resp_check.status_code}")
         
         # load model
-        resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
+        resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path}, timeout=15)
         resp_load.raise_for_status()
         result_load = resp_load.json()
         
