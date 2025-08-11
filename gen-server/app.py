@@ -35,6 +35,7 @@ def index():
 @app.route('/load_model', methods=['GET', 'POST'])
 def load_model():
     global gen_model
+    global loaded_model
     global zdim
 
     if request.method == 'GET':
@@ -56,21 +57,30 @@ def load_model():
                 "message": "Request body is required with 'model_path' and 'zdim'."
             })
         elif 'model_path' in data and 'zdim' in data:
-            loaded_model = data['model_path']
-            zdim = data['zdim']
-            try:
-                gen_model = model.Model()
-                gen_model.load_model(model_path=loaded_model)
-                
-                return jsonify({"status": "success",
-                                "message": "Model loaded successfully.",
-                                "model": loaded_model,
-                                "zdim": zdim})
-            except Exception as e:
-                loaded_model = None
-                gen_model = None
-                zdim = None
-                return jsonify({"status": "error", "message": str(e)})
+
+            if loaded_model != data['model_path'] or zdim != data['zdim'] or gen_model is None:
+                loaded_model = data['model_path']
+                zdim = data['zdim']
+                try:
+                    gen_model = model.Model()
+                    gen_model.load_model(model_path=loaded_model)
+                    
+                    return jsonify({"status": "success",
+                                    "message": "Model loaded successfully.",
+                                    "model": loaded_model,
+                                    "zdim": zdim})
+                except Exception as e:
+                    loaded_model = None
+                    gen_model = None
+                    zdim = None
+                    return jsonify({"status": "error", "message": str(e)})
+            else:
+                return jsonify({
+                    "status": "success",
+                    "message": "Model already loaded with the same parameters.",
+                    "model": loaded_model,
+                    "zdim": zdim
+                })
         else:
             return jsonify({
                 "status": "error",
