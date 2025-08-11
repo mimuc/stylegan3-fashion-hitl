@@ -10,14 +10,17 @@ app = Flask(__name__)
 
 gen_model = None
 loaded_model = None
+zdim = None
 
 @app.route('/')
 def index():
     global gen_model
+    global zdim
     if gen_model is None:
         return jsonify({
             "status": "success",
             "model_name": None,
+            "zdim": None,
             "message": "Model not loaded."
         })
 
@@ -25,12 +28,14 @@ def index():
     return jsonify({
         "status": "success",
         "model_name": model_name,
+        "zdim": zdim,
         "message": "Model is loaded and ready."
     })
 
 @app.route('/load_model', methods=['GET', 'POST'])
 def load_model():
     global gen_model
+    global zdim
 
     if request.method == 'GET':
         if gen_model is not None:
@@ -41,33 +46,46 @@ def load_model():
         else:
             return jsonify({
                 "status": "missing",
-                "message": "No model loaded. Please use POST to load a model."
+                "message": "No model loaded. Please use POST to load a model with 'model_path' and 'zdim'."
             })
     elif request.method == 'POST':
         data = request.get_json()
         if not data:
             return jsonify({
                 "status": "error",
-                "message": "Request body is required.",
-                "model": loaded_model
-            }), 400
-        elif 'model_path' in data:
+                "message": "Request body is required with 'model_path' and 'zdim'."
+            })
+        elif 'model_path' in data and 'zdim' in data:
             loaded_model = data['model_path']
+            zdim = data['zdim']
             try:
                 gen_model = model.Model()
                 gen_model.load_model(model_path=loaded_model)
                 
                 return jsonify({"status": "success",
                                 "message": "Model loaded successfully.",
-                                "model": loaded_model})
+                                "model": loaded_model,
+                                "zdim": zdim})
             except Exception as e:
                 loaded_model = None
                 gen_model = None
+                zdim = None
                 return jsonify({"status": "error", "message": str(e)})
+        else:
+            return jsonify({
+                "status": "error",
+                "message": "Invalid request. Please provide 'model_path' and 'zdim'."
+            })
+            
+    return jsonify({
+        "status": "error",
+        "message": "Invalid request. Use GET to check model status or POST to load a model with 'model_path' and 'zdim'."
+    })
 
-@app.route('/generate', methods=['GET', 'POST'])
+@app.route('/generate', methods=['GET','POST'])
 def generate_image():
     global gen_model
+    global zdim
     time_start = datetime.now().timestamp()
     
     try:
@@ -75,19 +93,19 @@ def generate_image():
             return jsonify({
                 "status": "error",
                 "message": "Model not loaded. Please load the model first using /load_model."
-            }), 400
+            })
 
         if request.method == 'GET':
-            z = np.random.randn(1, 512)
+            z = np.random.randn(1, zdim)
             
         else:
             data = request.get_json()
-            z = np.array(data.get('latent_vector', np.random.randn(1, 512)))
-            if z.shape != (1, 512):
+            z = np.array(data.get('latent_vector', np.random.randn(1, zdim)))
+            if z.shape != (1, zdim):
                 return jsonify({
                     "status": "error",
-                    "message": "latent_vector must be a (1, 512) array"
-                }), 400
+                    "message": f"latent_vector must be a (1, {zdim}) array"
+                })
 
         image = gen_model.generate_image(z)
         buffer = BytesIO()
@@ -103,7 +121,7 @@ def generate_image():
             "generation_time": generation_time
         })
     except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
+        return jsonify({"status": "error", "message": str(e)})
     
     
 
@@ -112,12 +130,12 @@ def unload_model():
     global gen_model
     try:
         if gen_model is None:
-            return jsonify({"status": "error", "message": "No model is currently loaded."}), 400
+            return jsonify({"status": "error", "message": "No model is currently loaded."})
         gen_model.unload_model()
         gen_model = None
         return jsonify({"status": "success", "message": "Model unloaded successfully."})
     except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
+        return jsonify({"status": "error", "message": str(e)})
 
 
 # UMAP-Endpunkt - wird nur einmal ausgeführt und speichert das Ergebnis
