@@ -60,5 +60,6 @@ stylegan3
 
 eeg-server
 
-flask-server/random_vectors
-flask-server/random_images
+flask-server/new_img_inits
+flask-server/new_img_inits_copied
+flask-server/new_vec_inits

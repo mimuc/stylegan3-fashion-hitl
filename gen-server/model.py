@@ -46,7 +46,9 @@ class Model:
             else:
                 print(f'Using existing model at {os.path.join(self.model_directory, os.path.basename(model_path))}')
                 self.model_path = os.path.join(self.model_directory, os.path.basename(model_path))
-
+         else:
+            self.model_path = model_path
+            
         print(f'Loading model from "{self.model_path}"...')
         self.model_name = os.path.basename(self.model_path)
         with open(self.model_path, 'rb') as f:

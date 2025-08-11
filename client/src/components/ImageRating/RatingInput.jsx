@@ -18,13 +18,13 @@ const RatingInput = ({ newRating, setNewRating, onSubmitRating, onNoOpinion }) =
           Confirm Rating
         </Button>
 
-        <Button
+        {/* <Button
           onClick={onNoOpinion}
           variant="outlined"
           color="black"
         >
           No Opinion
-        </Button>
+        </Button> */}
       </div>
     </>
   );
