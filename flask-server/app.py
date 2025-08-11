@@ -77,7 +77,7 @@ def create_task():
    # Generiere Bilder 
 
     initial_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, 0)
-        
+    print(initial_images_info)
     
     # Initialisiere Dictionary (0) 
     with open(ratings_file, 'w') as f:
@@ -580,7 +580,7 @@ def generate():
     '''
     try:
         response = requests.post(f"{GEN_SERVER_URL}/generate",
-                    json={'latent_vector': np.random.randn(1, 512).tolist()},
+                    json={'latent_vector': np.random.randn(1, 20).tolist()},
                     timeout=30)
         if response.status_code == 200:
             return jsonify(response.json())
