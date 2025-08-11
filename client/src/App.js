@@ -1,3 +1,4 @@
+import './App.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import ImageRatingComponent from './components/ImageRating';
@@ -45,16 +46,22 @@ function App() {
   }, []);
 
   return (
-    <Router>
-      <Routes>
-        <Route path="/umap" element={
-          <UmapVisualization />
-        } />
-        <Route path="/" element={
-          <ImageRatingComponent timer={timerRef} uuid={uuid} />
-        } />
-      </Routes>
-    </Router>
+    <div className="App">
+      <div className="App-Header">
+        {/* <strong>Human-in-the-Loop Optimizations: Photo Color Enhancement (Listwise)</strong> */}
+        <strong>AI-Dress Designer</strong>
+      </div>
+      <Router>
+        <Routes>
+          <Route path="/umap" element={
+            <UmapVisualization />
+          } />
+          <Route path="/" element={
+            <ImageRatingComponent timer={timerRef} uuid={uuid} />
+          } />
+        </Routes>
+      </Router>
+    </div>
   );
 }
 

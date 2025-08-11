@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Button } from '@mui/material';
+import ImageDisplayTarget from './ImageDisplayTarget';
 import ImageDisplay from './ImageDisplay';
 import RatingInput from './RatingInput';
 import TaskControls from './TaskControls';
@@ -312,6 +313,7 @@ export default function ImageRatingComponent({ timer, uuid }) {
 
     return (
         <div style={{
+            marginTop: '4rem',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -319,30 +321,19 @@ export default function ImageRatingComponent({ timer, uuid }) {
             width: '100%',
         }}>
             <TaskControls
-                taskId={taskId}
-                onCreateNewTask={handleNewTask}
-                onResetTasks={resetTaskId}
-                onToggleInitialImage={() => setShowInitialImage(prev => !prev)}
-                showInitialImage={showInitialImage}
-            />
-            <div style={{
-                position: 'relative',
-                width: '100%',
-                maxWidth: '600px',
-                marginBottom: '20px',
-                padding: '10px',
-                display: 'flex',
-                flexDirection: 'column',
-            }} />
-
-            <div style={{
-                position: 'relative',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '100%',
-                maxWidth: '600px'
-            }}>
+                    taskId={taskId}
+                    onCreateNewTask={handleNewTask}
+                    onResetTasks={resetTaskId}
+                    onToggleInitialImage={() => setShowInitialImage(prev => !prev)}
+                    showInitialImage={showInitialImage}
+                />
+            <div className='rowFlex'>
+                
+                <ImageDisplayTarget
+                    currentImages={currentImages}
+                    currentImageIndex={currentImageIndex}
+                    taskId={taskId}
+                />
                 <ImageDisplay
                     currentImages={currentImages}
                     currentImageIndex={currentImageIndex}

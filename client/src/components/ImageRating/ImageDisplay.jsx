@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 const ImageDisplay = ({
     currentImages,
-    currentImageIndex,
-    showPreview
+    currentImageIndex
 }) => {
     const [fadeIn, setFadeIn] = useState(false);
 
@@ -17,17 +16,15 @@ const ImageDisplay = ({
     }, [currentImageIndex, currentImages]);
 
     return (
-        <div style={{ width: '100%', textAlign: 'center', position: 'relative' }}>
+        <div className='newImageContainer'>
+            <h2>New Designed Dress</h2>
             {currentImages && currentImages.length > 0 && currentImages[currentImageIndex] ? (
-                <img
+                <img className='newImage'
                     src={currentImages[currentImageIndex]}
                     alt={`Bild ${currentImageIndex + 1}`}
                     style={{
-                        maxWidth: '100%',
-                        maxHeight: '50vh',
-                        padding: '5px',
                         transition: 'opacity 0.5s ease-in-out',
-                        opacity: fadeIn ? 1 : 0.5 // Sanfter Übergang
+                        opacity: fadeIn ? 1 : 0.5 
                     }}
                     onError={(e) => {
                         console.error("Fehler beim Laden des Bildes:", e);
@@ -35,37 +32,14 @@ const ImageDisplay = ({
                     }}
                 />
             ) : (
-                <div style={{
-                    maxWidth: '100%',
-                    maxHeight: '50vh',
-                    padding: '5px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    minHeight: '200px',
-                    color: '#666',
-                    backgroundColor: '#f9f9f9',
-                    border: '1px dashed #ccc',
-                    borderRadius: '8px'
-                }}>
+                <div className='newImage'
+                     style={{
+                        transition: 'opacity 0.5s ease-in-out',
+                        opacity: fadeIn ? 1 : 0.5 
+                    }}>
                     Loading new task images...
                 </div>
             )}
-
-            {/* {showPreview && (
-                <div style={{
-                    position: 'absolute',
-                    top: '20',
-                    right: '10px',
-                    background: 'rgba(0,0,0,0.7)',
-                    color: 'white',
-                    padding: '5px 10px',
-                    borderRadius: '5px',
-                    fontSize: '14px'
-                }}>
-                    Recording brain activity
-                </div>
-            )} */}
         </div>
     );
 };

@@ -12,13 +12,14 @@ export default function DiscreteSlider({ onChange }) {
   return (
     <Slider
       value={sliderValue}
+      track={false}
       onChange={handleChange}
-      color='light-gray'
+      // color='light-gray'
       defaultValue={50}
       step={1}
       marks={[
-        { value: 0, label: '0' },
-        { value: 100, label: '100' }
+        { value: 0, label: 'Strongly Disagree' },
+        { value: 100, label: 'Strongly Agree' }
       ]}
       min={0}
       max={100}

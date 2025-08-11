@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from '@mui/material';
-import DiscreteSlider from '../discreteslider';
+import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
 
 import { ConfirmDialog } from './ConfirmDialog';
@@ -10,8 +10,9 @@ const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask 
 
   const [satisfy, setSatisfy] = React.useState(false)
   return (
-    <>
-      <div style={{ width: '100%', maxWidth: '400px', margin: '20px 0' }}>
+    <div className='ratingInputContainer'>
+      <p>The new designed dress is exactly the same as the target dress.</p>
+      <div style={{ width: '100%'}}>
         <DiscreteSlider onChange={(value) => setNewRating(value)} value={newRating} />
       </div>
 
@@ -19,19 +20,16 @@ const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask 
         <Button
           onClick={onSubmitRating}
           variant="contained"
-          color='gray'
         >
           Confirm Rating
         </Button>
-
         <Button
-            // onClick={onCreateNewTask}
-            onClick={() => setSatisfy(true)}
-            variant="contained"
-            color="white"
-            startIcon={<CheckroomIcon />}
-            size="small"
-        >I am Satisfied</Button>
+          onClick={() => setSatisfy(true)}
+          variant="contained"
+          startIcon={<CheckroomIcon />}
+        >
+          I am Satisfied
+        </Button>
       </div>
 
       <ConfirmDialog
@@ -42,7 +40,7 @@ const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask 
           onCreateNewTask()
         }}
       />
-    </>
+    </div>
   );
 };
 
