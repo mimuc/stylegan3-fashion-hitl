@@ -8,11 +8,12 @@ from io import BytesIO
 from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id
 import re
 
-gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
-model_path = "00040-network-snapshot-010000.pkl"
+gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010' 
+model_path = "models/00040-network-snapshot-010000.pkl" 
 
 def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_images=4):
-
+    global model_path
+    
     images_dir = ensure_directories()
     print(f"Bildverzeichnis: {images_dir}")
     
@@ -22,32 +23,27 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
     
     print("Lade model")
 
-    resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path}, timeout=15)
+    resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path, "zdim": 20}, timeout=15)
     resp_load.raise_for_status()
     result_load = resp_load.json()
     
     
     if result_load.get("status") != "success":
         print(f"Warnung: Modell konnte nicht geladen werden: {result_load.get('message', 'Unbekannter Fehler')}")
+        return {
+            "filenames": None,
+            "vectors": None,
+            "vectors_file": None,
+            "iteration": iteration,
+            "task_id": task_id,
+            "error": result_load.get("message", "Unbekannter Fehler beim Laden des Modells")
+        }
     else:
-        print("Model loading was unsuccessful.", result_load)
+        print("Model loading was successful.", result_load)
         model_name = result_load.get('model_name', 'Nicht verfügbar')
         model_path = result_load.get('model_path', 'Nicht verfügbar')
-
-        try:
-            resp_info = requests.get(f'{gen_server_url}/model_info', timeout=10)
-            if resp_info.status_code == 200:
-                info_result = resp_info.json()
-                actual_path = info_result.get('model_path', 'UNKNOWN')
-                actual_name = info_result.get('model_name', 'UNKNOWN')
-            else:
-                print(f" Model Info Endpoint nicht verfügbar: {resp_info.status_code}")
-        except Exception as e:
-            print(f"Fehler beim Abrufen der Model-Info: {str(e)}")
-        
-        print(f"Verwendetes Model: {model_path if model_path != 'Nicht verfügbar' else model_name}")
         model_loaded = True
-        
+    
         z_send = None
         
         if iteration > 0:
@@ -69,7 +65,7 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 # Überprüfe, ob genügend Vektoren generiert wurden   if not z_optimized_list or len(z_optimized_list) < num_images:
                     print(f"Warnung: Nicht genügend optimierte Vektoren erhalten (Erwartet: {num_images}, Erhalten: {len(z_optimized_list) if z_optimized_list else 0})")
                     # Ergänze fehlende Vektoren
-                    additional_vectors = [np.random.randn(1, 512) for _ in range(num_images - (len(z_optimized_list) if z_optimized_list else 0))]
+                    additional_vectors = [np.random.randn(1, 20) for _ in range(num_images - (len(z_optimized_list) if z_optimized_list else 0))]
                     z_optimized_list = (z_optimized_list or []) + additional_vectors
                     print(f"Ergänzt mit {len(additional_vectors)} zufälligen Vektoren")
                     
@@ -77,7 +73,7 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 print(f"Fehler bei der Bayesschen Optimierung: {str(e)}")
                 print("Verwende zufällige Vektoren als Fallback")
                 # Fallback: Generiere 4 zufällige Vektoren
-                z_optimized_list = [np.random.randn(1, 512) for _ in range(num_images)]
+                z_optimized_list = [np.random.randn(1, 20) for _ in range(num_images)]
         
         for i in range(num_images):
             try:
@@ -86,8 +82,8 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 if iteration > 0:
                     z_send = z_optimized_list[i].tolist()
                 else:
-                    # Zufälliger 512 dimensionaler Vektor 
-                    z_send = np.random.randn(1, 512).tolist()
+                    # Zufälliger 20 dimensionaler Vektor 
+                    z_send = np.random.randn(1, 20).tolist()
                   
 
                 # Gen-Server -> sende Vektor
@@ -99,39 +95,38 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 )
                 resp_gen.raise_for_status()
                 result_gen = resp_gen.json()
-                print(f"Antwort erhalten: {result_gen.get('status', 'unbekannt')}")
+                print(f"Generation response: {result_gen}")
 
                 # Überprüfe, ob die Antwort erfolgreich war
                 if result_gen.get("status") != "success":
                     raise Exception(f"Gen-Server-Fehler: {result_gen.get('message', 'Unbekannter Fehler')}")
-                
-                if "image" not in result_gen:
+                elif "image" not in result_gen:
                     raise Exception("Keine Bilddaten in der Antwort")
-                
-                # decodierung des zurückgegebenen Bildes in png
-                print("Dekodiere Bild aus Base64...")
-                encoded = result_gen["image"].split(",", 1)[1]
-                image_data = base64.b64decode(encoded)
-                image = Image.open(BytesIO(image_data))
-                
-                # Größe des Bildes überprüfen
-                print(f"Bild erfolgreich dekodiert! Größe: {image.width}x{image.height}")
-                
-                filename = f"task{task_id}_it{iteration}_img{i}.png"
-                filepath = os.path.join(images_dir, filename)
-                print(f"Speichere Bild unter {filepath}...")
-                image.save(filepath)
-                
-                # Prüfen, ob die Datei tatsächl
-                #ich existiert und wie groß sie ist
-                if os.path.exists(filepath):
-                    file_size = os.path.getsize(filepath)
-                    print(f"Bild erfolgreich gespeichert: {filepath} (Größe: {file_size} Bytes)")
-                    # Den Dateipfad vom Server-Root aus angeben für das Frontend
-                    filenames.append(filename)
                 else:
-                    print(f"FEHLER: Bild konnte nicht gespeichert werden: {filepath}")
-                    raise Exception(f"Fehler beim Speichern der Bilddatei: {filepath}")
+                    # decodierung des zurückgegebenen Bildes in png
+                    print("Dekodiere Bild aus Base64...")
+                    encoded = result_gen["image"].split(",", 1)[1]
+                    image_data = base64.b64decode(encoded)
+                    image = Image.open(BytesIO(image_data))
+                    
+                    # Größe des Bildes überprüfen
+                    print(f"Bild erfolgreich dekodiert! Größe: {image.width}x{image.height}")
+                    
+                    filename = f"task{task_id}_it{iteration}_img{i}.png"
+                    filepath = os.path.join(images_dir, filename)
+                    print(f"Speichere Bild unter {filepath}...")
+                    image.save(filepath)
+                    
+                    # Prüfen, ob die Datei tatsächl
+                    #ich existiert und wie groß sie ist
+                    if os.path.exists(filepath):
+                        file_size = os.path.getsize(filepath)
+                        print(f"Bild erfolgreich gespeichert: {filepath} (Größe: {file_size} Bytes)")
+                        # Den Dateipfad vom Server-Root aus angeben für das Frontend
+                        filenames.append(filename)
+                    else:
+                        print(f"FEHLER: Bild konnte nicht gespeichert werden: {filepath}")
+                        raise Exception(f"Fehler beim Speichern der Bilddatei: {filepath}")
             except requests.exceptions.Timeout:
                 return {'error': 'Generation server timed out'}
             except requests.exceptions.HTTPError as errh:
@@ -144,7 +139,7 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 print(f"Fehler bei Bild {i+1}: {str(e)}")
                 # Fallback-Bild erstellen
                 color = (255, 0, 0)  # Rot für Fehler
-                img = Image.new("RGB", (512, 512), color)
+                img = Image.new("RGB", (20, 20), color)
                 filename = f"task{task_id}_it{iteration}_img{i}.png"
                 filepath = os.path.join(images_dir, filename)
                 img.save(filepath)
@@ -205,6 +200,7 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
 #     print("UMAP-Visualisierung erfolgreich generiert.") 
     
 def gen_rand_img_save_vectors_npy(num_images=200):
+    global model_path
     """
     Generiert eine Anzahl von zufälligen Bildern und speichert sowohl die Bilder
     als auch die dazugehörigen Vektoren in festgelegten Verzeichnissen.
@@ -236,9 +232,8 @@ def gen_rand_img_save_vectors_npy(num_images=200):
     try:
         resp_check = requests.get(gen_server_url, timeout=5)
         print(f"Server-Status: {resp_check.status_code}")
-        
         # load model
-        resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path}, timeout=15)
+        resp_load = requests.post(f'{gen_server_url}/load_model', json={"model_path": model_path, "zdim": 20}, timeout=15)
         resp_load.raise_for_status()
         result_load = resp_load.json()
         
@@ -254,7 +249,7 @@ def gen_rand_img_save_vectors_npy(num_images=200):
         try:
             print(f"Generiere zufälliges Bild {i+1} von {num_images}")
            
-            z_vector = np.random.randn(1, 512)
+            z_vector = np.random.randn(1, 20)
             z_send = z_vector.tolist()
             
             #send vecs to server
