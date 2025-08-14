@@ -12,18 +12,20 @@ const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask 
   return (
     <div className='ratingInputContainer'>
       <p>The new designed dress is exactly the same as the target dress.</p>
-      <div style={{ width: '100%'}}>
+      <div style={{ width: '100%' }}>
         <DiscreteSlider onChange={(value) => setNewRating(value)} value={newRating} />
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
         <Button
+          style={{ backgroundColor: '#757578ff', color: 'white' }}
           onClick={onSubmitRating}
           variant="contained"
         >
           Confirm Rating
         </Button>
         <Button
+          style={{ backgroundColor: '#ffffff', color: 'black' }}
           onClick={() => setSatisfy(true)}
           variant="contained"
           startIcon={<CheckroomIcon />}

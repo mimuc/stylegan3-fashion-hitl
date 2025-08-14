@@ -2,7 +2,7 @@ import './App.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import ImageRatingComponent from './components/ImageRating';
-import UmapVisualization from './components/Umap';
+
 // Timer importieren
 import createTimer from './components/ImageRating/Timer';
 
@@ -48,14 +48,10 @@ function App() {
   return (
     <div className="App">
       <div className="App-Header">
-        {/* <strong>Human-in-the-Loop Optimizations: Photo Color Enhancement (Listwise)</strong> */}
-        <strong>AI-Dress Designer</strong>
+        <strong>AI-Dress Designer: Couture Revée</strong>
       </div>
       <Router>
         <Routes>
-          <Route path="/umap" element={
-            <UmapVisualization />
-          } />
           <Route path="/" element={
             <ImageRatingComponent timer={timerRef} uuid={uuid} />
           } />

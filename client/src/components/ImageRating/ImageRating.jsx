@@ -6,12 +6,15 @@ import RatingInput from './RatingInput';
 import TaskControls from './TaskControls';
 import useTaskData from './useTaskData';
 
+import IterateController, { useIterationControl } from './IterateController';
+
 import {
     createTask,
     submitRating,
     sendLSLMarker,
     deleteAllTasks,
-    saveTaskDuration
+    saveTaskDuration,
+    randomizeInitialImages,
 } from './api';
 import { updateUrlWithTaskAndIteration } from './utils';
 
@@ -44,8 +47,9 @@ export default function ImageRatingComponent({ timer, uuid }) {
     const [showPreview, setShowPreview] = useState(false);
     const [previewTimer, setPreviewTimer] = useState(null);
     const [showInitialImage, setShowInitialImage] = useState(true);
+    const [imageReloadKey, setImageReloadKey] = useState(Date.now());
 
-    // 3 Sekunden Bildvorschau starten
+    // Start 3 second image preview
     // const startImage3sec = () => {
     //     setShowPreview(true);
     //     clearTimeout(previewTimer);
@@ -57,7 +61,7 @@ export default function ImageRatingComponent({ timer, uuid }) {
 
     // useEffect(() => {
     //     if (imagesLoaded && currentImages.length > 0 && !showPreview) {
-    //         console.log("Starte ersten 3-sec-eeg-Zyklus...");
+    //         console.log("Start first 3-sec-eeg cycle...");
     //         setTimeout(() => {
     //             startImage3sec();
     //         }, 1000);
@@ -70,16 +74,17 @@ export default function ImageRatingComponent({ timer, uuid }) {
     //     }
     // }, [imagesLoaded, currentImages, currentImageIndex]);
 
-    // Iteration erhöhen
-    const addIteration = () => {
-        setCurrentIteration(prevIteration => {
-            const newIteration = prevIteration + 1;
-            updateUrlWithTaskAndIteration(taskId, newIteration);
-            return newIteration;
-        });
-    };
+    // Centralize iteration control via hook
+    const { addIteration } = useIterationControl(taskId, setCurrentIteration);
 
-    // Bewertung hinzufügen
+    // Track decision time: when an image becomes visible until it is rated
+    const shownAtRef = useRef(null);
+    useEffect(() => {
+        // Reset start time whenever the visible image changes
+        shownAtRef.current = performance.now();
+    }, [currentImages, currentImageIndex]);
+
+    // Add rating
     const handleAddRating = async () => {
         const imageKey = `${currentIteration}_${currentImageIndex}`;
         const ratingValue = newRating === 0 ? 0 : newRating;
@@ -87,13 +92,15 @@ export default function ImageRatingComponent({ timer, uuid }) {
         const isUpdatingRating = ratedImages[imageKey];
 
         try {
+            const decisionTimeMs = Math.round(performance.now() - (shownAtRef.current || performance.now()));
             const data = await submitRating({
                 rating: ratingValue,
                 imageIndex: currentImageIndex,
                 iteration: currentIteration,
                 taskId: taskId,
                 isUpdate: isUpdatingRating,
-                forceIteration: currentIteration
+                forceIteration: currentIteration,
+                decision_time_ms: decisionTimeMs,
             });
 
             if (data.navigateToHighest && data.highestIteration !== undefined) {
@@ -148,7 +155,7 @@ export default function ImageRatingComponent({ timer, uuid }) {
         }
     };
 
-    // "Keine Meinung" Button
+    // "No Opinion" Button
     const handleNoOpinion = async () => {
         const imageKey = `${currentIteration}_${currentImageIndex}`;
         if (ratedImages[imageKey]) {
@@ -161,13 +168,16 @@ export default function ImageRatingComponent({ timer, uuid }) {
         const isUpdatingRating = ratedImages[imageKey];
 
         try {
+            //decision time is ms so decision time 2422 would be 2.422 ms
+            const decisionTimeMs = Math.round(performance.now() - (shownAtRef.current || performance.now()));
             const data = await submitRating({
                 rating: "NaN",
                 imageIndex: currentImageIndex,
                 iteration: currentIteration,
                 taskId: taskId,
                 isUpdate: isUpdatingRating,
-                forceIteration: currentIteration
+                forceIteration: currentIteration,
+                decision_time_ms: decisionTimeMs,
             });
 
             if (data.navigateToHighest && data.highestIteration !== undefined) {
@@ -211,19 +221,19 @@ export default function ImageRatingComponent({ timer, uuid }) {
         }
     };
 
-    // Neuen Task erstellen
+    // Create new task
     const handleNewTask = async () => {
         setIsResetting(true);
         let duration = 0;
         if (timer && typeof timer.stop === 'function') {
             duration = timer.stop();
-            console.log(`Timer gestoppt nach ${duration} Sekunden für Task ${taskId}`);
+            console.log(`Timer stopped after ${duration} seconds for Task ${taskId}`);
 
             try {
                 await saveTaskDuration(taskId, duration);
-                console.log(`Timer-Dauer (${duration}s) für Task ${taskId} erfolgreich gespeichert`);
+                console.log(`Timer duration (${duration}s) for Task ${taskId} successfully saved`);
             } catch (error) {
-                console.error("Fehler beim Speichern der Timer-Dauer:", error);
+                console.error("Error saving timer duration:", error);
             }
         }
 
@@ -231,10 +241,10 @@ export default function ImageRatingComponent({ timer, uuid }) {
             const data = await createTask();
             const newTaskId = data.taskId;
 
-            // First load the new images BEFORE updating UI states
+            // First load the new images before updating UI states
             const imageData = await loadTaskData(newTaskId);
 
-            // Only after images are loaded, update the states
+            // After images are loaded, update the states
             localStorage.setItem('currentTaskId', newTaskId.toString());
             setTaskId(newTaskId);
             setRatedImages({});
@@ -254,7 +264,7 @@ export default function ImageRatingComponent({ timer, uuid }) {
             // Start timer 
             if (timer && typeof timer.start === 'function') {
                 timer.start();
-                console.log(`Timer gestartet für neuen Task ${newTaskId}`);
+                console.log(`Timer started for new Task ${newTaskId}`);
             }
 
             // Removed page reload - this was causing image jumping
@@ -266,7 +276,7 @@ export default function ImageRatingComponent({ timer, uuid }) {
         }
     };
 
-    // Tasks zurücksetzen
+    // Reset tasks
     const resetTaskId = async () => {
         if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
             setIsResetting(true);
@@ -281,34 +291,43 @@ export default function ImageRatingComponent({ timer, uuid }) {
 
             try {
                 await deleteAllTasks();
+                // Randomize initial images order on server to reshuffle tasks
+                try {
+                    await randomizeInitialImages();
+                    // target image reload by updating cache version & reload key
+                    try {
+                        localStorage.setItem('initialsVersion', Date.now().toString());
+                        setImageReloadKey(Date.now()); // re-render of ImageDisplayTarget
+                    } catch (e) { }
+                } catch (e) { /* ignore */ }
                 const taskData = await createTask();
 
                 setAlertTitle("Confirmation");
-                setAlertMessage(`New task with ID ${taskData.taskId} has been created. The page will reload now.`);
+                setAlertMessage(`New task with ID ${taskData.taskId} has been created.`);
                 setOpenAlert(true);
 
                 localStorage.setItem('currentTaskId', taskData.taskId.toString());
 
-
                 if (timer && typeof timer.start === 'function') {
                     timer.start();
-                    console.log(`Timer gestartet für neuen Task ${taskData.taskId}`);
+                    console.log(`Timer started for new Task ${taskData.taskId}`);
                 }
 
-                setTimeout(() => {
-                    window.location.href = `${window.location.origin}${window.location.pathname}?taskid=${taskData.taskId}&iteration=0`;
-                }, 2000);
+                // Load the new task data smoothly
+                await loadTaskData(taskData.taskId);
+                setTaskId(taskData.taskId);
+                setIsResetting(false);
             } catch (error) {
-                console.error("Fehler beim Zurücksetzen:", error);
+                console.error("Error during reset:", error);
                 setAlertTitle("Error");
-                setAlertMessage(`Fehler beim Zurücksetzen: ${error.message}`);
+                setAlertMessage(`Error during reset: ${error.message}`);
                 setOpenAlert(true);
                 setIsResetting(false);
             }
         }
     };
 
-    // Alert schließen
+    // Close alert
     const handleCloseAlert = () => setOpenAlert(false);
 
     return (
@@ -320,19 +339,22 @@ export default function ImageRatingComponent({ timer, uuid }) {
             justifyContent: 'center',
             width: '100%',
         }}>
+            <IterateController uuid={uuid}
+                taskId={taskId} />
             <TaskControls
-                    taskId={taskId}
-                    onCreateNewTask={handleNewTask}
-                    onResetTasks={resetTaskId}
-                    onToggleInitialImage={() => setShowInitialImage(prev => !prev)}
-                    showInitialImage={showInitialImage}
-                />
+                taskId={taskId}
+                onCreateNewTask={handleNewTask}
+                onResetTasks={resetTaskId}
+                onToggleInitialImage={() => setShowInitialImage(prev => !prev)}
+                showInitialImage={showInitialImage}
+            />
             <div className='rowFlex'>
-                
+
                 <ImageDisplayTarget
                     currentImages={currentImages}
                     currentImageIndex={currentImageIndex}
                     taskId={taskId}
+                    key={imageReloadKey}
                 />
                 <ImageDisplay
                     currentImages={currentImages}
@@ -359,11 +381,11 @@ export default function ImageRatingComponent({ timer, uuid }) {
                 aria-describedby="alert-dialog-description"
             >
                 <DialogTitle id="alert-dialog-title">
-                    {alertTitle || "Hinweis"}
+                    {alertTitle || "Notice"}
                 </DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-dialog-description">
-                        {alertMessage || "Es ist ein Fehler aufgetreten."}
+                        {alertMessage || "An error occurred."}
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>

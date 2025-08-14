@@ -46,6 +46,16 @@ export const deleteAllTasks = async () => {
     return response.json();
 };
 
+// Shuffle and rename initial images to 1.png..N.png on the server
+export const randomizeInitialImages = async () => {
+    const response = await fetch("https://genfashioneeg.medien.ifi.lmu.de/api/initials/randomize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({})
+    });
+    return response.json();
+};
+
 export const sendLSLMarker = async (marker) => {
     try {
         await fetch('https://genfashioneeg.medien.ifi.lmu.de/api/ratings/marker', {
@@ -60,7 +70,7 @@ export const sendLSLMarker = async (marker) => {
         return false;
     }
 };
-  
+
 
 export const saveTaskDuration = async (taskId, duration) => {
     try {
@@ -80,8 +90,7 @@ export const saveTaskDuration = async (taskId, duration) => {
 
         return data;
     } catch (error) {
-        console.error("Fehler beim Speichern der Timer-Dauer:", error);
+        console.error("Error saving timer duration:", error);
         throw error;
     }
 };
-  

@@ -6,12 +6,12 @@ const ImageDisplay = ({
 }) => {
     const [fadeIn, setFadeIn] = useState(false);
 
-    // Effekt für sanften Übergang beim Bildwechsel
+    // Effect for smooth transition when changing images
     useEffect(() => {
         setFadeIn(false);
         const timer = setTimeout(() => {
             setFadeIn(true);
-        }, 50); // Kurze Verzögerung für den Fade-Effekt
+        }, 50); // Short delay for fade effect
         return () => clearTimeout(timer);
     }, [currentImageIndex, currentImages]);
 

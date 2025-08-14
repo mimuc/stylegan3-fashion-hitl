@@ -14,7 +14,7 @@ export default function DiscreteSlider({ onChange }) {
       value={sliderValue}
       track={false}
       onChange={handleChange}
-      // color='light-gray'
+      color='light-gray'
       defaultValue={50}
       step={1}
       marks={[
