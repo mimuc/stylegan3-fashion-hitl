@@ -180,40 +180,12 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 "task_id": task_id,
                 "error": "Cound not generate any images."
             }
-            
-# def generate_umap():
-#     gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
-#     resp_check = requests.get(gen_server_url, timeout=5)
-#     print(f"Server-Status: {resp_check.status_code}")
-    
-#     resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
-#     resp_load.raise_for_status()
-#     result_load = resp_load.json()
-#     if result_load.get("status") != "success":
-#         raise Exception(f"Gen-Server-Fehler: {result_load.get('message', 'Unbekannter Fehler')}")
-#     print("Modell erfolgreich geladen.")
 
-#     # UMAP-Visualisierung anfordern
-#     resp_umap = requests.get(f'{gen_server_url}/umap', timeout=15)
-#     resp_umap.raise_for_status()
-#     result_umap = resp_umap.json()
-#     if result_umap.get("status") != "success":
-#         raise Exception(f"Gen-Server-Fehler: {result_umap.get('message', 'Unbekannter Fehler')}")
-#     print("UMAP-Visualisierung erfolgreich generiert.") 
     
 def gen_rand_img_save_vectors_npy(num_images=200):
     global model_path
     global z_dim
-    """
-    Generiert eine Anzahl von zufälligen Bildern und speichert sowohl die Bilder
-    als auch die dazugehörigen Vektoren in festgelegten Verzeichnissen.
-    
-    Args:
-        num_images: Anzahl zu generierender Bilder (Standard: 200)
-    
-    Returns:
-        dict: Dictionary mit Dateinamen und Vektorpfad
-    """
+  
     
     save_here_images = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'new_img_inits')
     save_here_vectors = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'new_vec_inits')

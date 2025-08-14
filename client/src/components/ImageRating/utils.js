@@ -1,5 +1,5 @@
 export const getInitialImageForTaskId = (taskId) => {
-    // Instead of useState we use direct access to the parameter
+    
     let taskIdToUse = taskId;
     if (!taskIdToUse) {
         try {
@@ -11,21 +11,21 @@ export const getInitialImageForTaskId = (taskId) => {
         }
     }
 
-    // Simple image path creation
+    // Create image path
     const taskSpecificPath = `/initial_images/${taskIdToUse}.png`;
 
-    // Get current cache busting version (updated after randomization)
-    let currentVersion;
+    // Get current cache-busting version 
+    let cacheVersion;
     try {
-        currentVersion = localStorage.getItem('initialsVersion') || Date.now().toString();
+        cacheVersion = localStorage.getItem('initialsVersion') || Date.now().toString();
     } catch (e) {
-        currentVersion = Date.now().toString();
+        cacheVersion = Date.now().toString();
     }
 
-    // Bust browser cache so shuffled images take effect immediately
-    const cacheBustedPath = `${taskSpecificPath}?v=${currentVersion}`;
+    // Bust browser cache 
+    const cacheBustedPath = `${taskSpecificPath}?v=${cacheVersion}`;
 
-    // Directly return the array with the image path
+    // return the array with the image path
     console.log(`Initial image for Task ${taskIdToUse}: ${cacheBustedPath}`);
     return [cacheBustedPath];
 };
@@ -50,7 +50,7 @@ export const updateUrlWithTaskAndIteration = (taskId, iteration) => {
                 window.location.search = `?${params.toString()}`;
             }
         } catch {
-            // As last resort, do nothing
+            // As last resort - do nothing
         }
     }
 };

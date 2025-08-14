@@ -102,13 +102,14 @@ def create_task():
     initial_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, 0)
     print(initial_images_info)
     
-    # Initialisiere Dictionary (0) 
+    # Initialize Dictionary (iteration 0) 
     with open(ratings_file, 'w') as f:
         initial_data = {
             "it0": {
                 "index": [],
                 "rating": [],
-                #Initial Images und Datei mit Vektoren
+                "decision_time": [],
+                # Initial images and vector file
                 "images": initial_images_info["filenames"],
                 "vectors_file": initial_images_info["vectors_file"]
             }
@@ -129,6 +130,8 @@ def ratings():
     image_index = new_rating.get("imageIndex", 0)
     rating_value = convert_rating(new_rating.get("rating", 0))
     force_iteration = new_rating.get("forceIteration", None)
+    # Optional decision time in milliseconds sent by client
+    decision_time_ms = new_rating.get("decision_time_ms", None)
     
     # Wenn forceIteration gesetzt ist, verwenden wir diesen Wert statt des mitgesendeten iteration-Werts
     if force_iteration is not None:
@@ -138,12 +141,13 @@ def ratings():
     iteration_key = f"it{iteration}"
 
     if iteration_key not in task_ratings:
-        task_ratings[iteration_key] = {"index": [], "rating": [], "images": [], "vectors_file": None}
+        task_ratings[iteration_key] = {"index": [], "rating": [], "images": [], "vectors_file": None, "decision_time": []}
 
     indices = task_ratings[iteration_key]["index"]
     ratings = task_ratings[iteration_key]["rating"]
     images = task_ratings[iteration_key].get("images", [])
     vectors_file = task_ratings[iteration_key].get("vectors_file", None)
+    decision_times = task_ratings[iteration_key].get("decision_time", [])
 
     # Überprüfen, ob die Bilder für diese Iteration existieren
     images_missing = False
@@ -181,10 +185,22 @@ def ratings():
     try:
         existing_index = indices.index(image_index)
         ratings[existing_index] = rating_value  # Bestehende Bewertung aktualisieren
+        # Keep decision time array aligned by index
+        if decision_time_ms is not None:
+            # Expand decision_times if needed
+            if len(decision_times) <= existing_index:
+                # pad with None until index exists
+                decision_times += [None] * (existing_index - len(decision_times) + 1)
+            decision_times[existing_index] = decision_time_ms
         print(f"Bewertung aktualisiert für task {task_id}, {iteration_key}, Bild {image_index}, Wert {rating_value}")
     except (ValueError, IndexError):
         indices.append(image_index)
         ratings.append(rating_value)
+        # Align decision_time with new entry
+        if decision_time_ms is not None:
+            if len(decision_times) < len(indices):
+                decision_times += [None] * (len(indices) - len(decision_times) - 1)
+            decision_times.append(decision_time_ms)
         print(f"Neue Bewertung hinzugefügt für task {task_id}, {iteration_key}, Bild {image_index}, Wert {rating_value}")
     
     response_data = {
@@ -214,6 +230,7 @@ def ratings():
             task_ratings[next_iteration_key] = {
                 "index": [],
                 "rating": [],
+                "decision_time": [],
                 "images": new_images_info["filenames"],
                 "vectors_file": new_images_info["vectors_file"]
             }
@@ -241,17 +258,64 @@ def ratings():
             print(f"Bleibe in Iteration {iteration}, bisher {len(indices)} von 4 Bewertungen")
 
     # Speichern
+    # Persist possibly updated decision_time
+    task_ratings[iteration_key]["decision_time"] = decision_times
     save_task_ratings(task_id, task_ratings)
    
     print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert.")
     return jsonify(response_data)
 
+
+@app.route('/api/initials/randomize', methods=['POST'])
+def randomize_initial_images():
+    """Shuffle and rename initial images in client/public/initial_images to 1.png..12.png.
+    Uses a two-phase rename to avoid name collisions.
+    """
+    try:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        #public directory for initial images randomization
+        public_dir = os.path.abspath(os.path.join(base_dir, '..', 'client', 'public', 'initial_images'))
+        if not os.path.isdir(public_dir):
+            return jsonify({"error": f"initial_images directory not found: {public_dir}"}), 404
+
+        # Get all  files, sort them to ensure consistent order before shuffle
+        files = [f for f in os.listdir(public_dir) if f.lower().endswith('.png') and not f.startswith('.tmp')]
+        files.sort()
+        
+        # Limit to exactly 12 images (1.png through 12.png)
+        if len(files) > 12:
+            files = files[:12]  # Take first 12 files
+        elif len(files) < 12:
+            print(f"Warning: Only {len(files)} images found, expected 12")
+        
+        import random, uuid as _uuid
+        random.shuffle(files)
+
+        # temp rename all files to avoid conflicts
+        temp_names = []
+        for f in files:
+            src = os.path.join(public_dir, f)
+            tmp = os.path.join(public_dir, f".tmp.{_uuid.uuid4().hex}.png")
+            os.rename(src, tmp)
+            temp_names.append(tmp)
+
+        # rename to final sequential names 1.png..12.png
+        for i, tmp in enumerate(temp_names, start=1):
+            dst = os.path.join(public_dir, f"{i}.png")
+            os.rename(tmp, dst)
+
+        print(f"Successfully randomized {len(temp_names)} initial images in {public_dir}")
+        return jsonify({"status": "ok", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(1, len(temp_names) + 1)]})
+    except Exception as e:
+        print(f"Error randomizing initial images: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
 def convert_rating(value):
-    """Hilfsfunktion für sichere Umwandlung"""
+    """Helper function for safe conversion"""
     if value in ("NaN", None):
         return None
     try:
-        # Konvertiere zuerst zu float und dann zu int, um Dezimalwerte korrekt zu handhaben
+        # Convert first to float then to int to handle decimal values correctly
         float_val = float(value)
         return int(float_val)
     except (ValueError, TypeError):

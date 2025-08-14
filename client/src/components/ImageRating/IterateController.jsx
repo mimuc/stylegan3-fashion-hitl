@@ -15,8 +15,10 @@ export function useIterationControl(taskId, setCurrentIteration) {
 }
 
 export default function IterateController({ uuid, taskId }) {
-  return (
-      <>
-      </>
-  );
+    // This component acts as the central iteration controller
+    // It provides the iteration control logic but doesn't render UI
+    return (
+        <>
+        </>
+    );
 }

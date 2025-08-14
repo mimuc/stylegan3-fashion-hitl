@@ -61,7 +61,7 @@ export default function ImageRatingComponent({ timer, uuid }) {
 
     // useEffect(() => {
     //     if (imagesLoaded && currentImages.length > 0 && !showPreview) {
-    //         console.log("Start first 3-sec-eeg cycle...");
+    //         console.log("Starte ersten 3-sec-eeg-Zyklus...");
     //         setTimeout(() => {
     //             startImage3sec();
     //         }, 1000);
@@ -224,6 +224,9 @@ export default function ImageRatingComponent({ timer, uuid }) {
     // Create new task
     const handleNewTask = async () => {
         setIsResetting(true);
+        setCurrentImages([]);
+        setCurrentImageIndex(0);
+
         let duration = 0;
         if (timer && typeof timer.stop === 'function') {
             duration = timer.stop();
@@ -241,12 +244,9 @@ export default function ImageRatingComponent({ timer, uuid }) {
             const data = await createTask();
             const newTaskId = data.taskId;
 
-            // First load the new images before updating UI states
-            const imageData = await loadTaskData(newTaskId);
 
-            // After images are loaded, update the states
-            localStorage.setItem('currentTaskId', newTaskId.toString());
             setTaskId(newTaskId);
+            localStorage.setItem('currentTaskId', newTaskId.toString());
             setRatedImages({});
             setTaskDataInitialized(true);
             setCurrentIteration(0);
@@ -256,6 +256,9 @@ export default function ImageRatingComponent({ timer, uuid }) {
             setNewRating(0);
 
             updateUrlWithTaskAndIteration(newTaskId, 0);
+
+            // Load the new images after setting states
+            await loadTaskData(newTaskId);
 
             setIsResetting(false);
             setAlertTitle("New task Created");
@@ -280,18 +283,22 @@ export default function ImageRatingComponent({ timer, uuid }) {
     const resetTaskId = async () => {
         if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
             setIsResetting(true);
+
+            // Immediately hide/clear current content to prevent flashing old images
+            setCurrentImages([]);
+            setCurrentImageIndex(0);
+            setTaskId(null);
+
+            // Reset all other states
             setRatedImages({});
             setCurrentIteration(0);
             setCount(0);
-            setCurrentImageIndex(0);
             setHasRated(false);
             setNewRating(0);
 
-            updateUrlWithTaskAndIteration(1, 0);
-
             try {
                 await deleteAllTasks();
-                // Randomize initial images order on server to reshuffle tasks
+                // Randomize initial images order to reshuffle tasks
                 try {
                     await randomizeInitialImages();
                     // target image reload by updating cache version & reload key
@@ -300,22 +307,26 @@ export default function ImageRatingComponent({ timer, uuid }) {
                         setImageReloadKey(Date.now()); // re-render of ImageDisplayTarget
                     } catch (e) { }
                 } catch (e) { /* ignore */ }
+
                 const taskData = await createTask();
+
+                // Set new task ID first, before loading data
+                setTaskId(taskData.taskId);
+                localStorage.setItem('currentTaskId', taskData.taskId.toString());
+                updateUrlWithTaskAndIteration(taskData.taskId, 0);
+
+                // Load the new task data
+                await loadTaskData(taskData.taskId);
 
                 setAlertTitle("Confirmation");
                 setAlertMessage(`New task with ID ${taskData.taskId} has been created.`);
                 setOpenAlert(true);
-
-                localStorage.setItem('currentTaskId', taskData.taskId.toString());
 
                 if (timer && typeof timer.start === 'function') {
                     timer.start();
                     console.log(`Timer started for new Task ${taskData.taskId}`);
                 }
 
-                // Load the new task data smoothly
-                await loadTaskData(taskData.taskId);
-                setTaskId(taskData.taskId);
                 setIsResetting(false);
             } catch (error) {
                 console.error("Error during reset:", error);
@@ -349,13 +360,16 @@ export default function ImageRatingComponent({ timer, uuid }) {
                 showInitialImage={showInitialImage}
             />
             <div className='rowFlex'>
+                {currentIteration < 13 && (
+                    <ImageDisplayTarget
+                        currentImages={currentImages}
+                        currentImageIndex={currentImageIndex}
+                        taskId={taskId}
+                        currentIteration={currentIteration}
+                        key={imageReloadKey}
+                    />
+                )}
 
-                <ImageDisplayTarget
-                    currentImages={currentImages}
-                    currentImageIndex={currentImageIndex}
-                    taskId={taskId}
-                    key={imageReloadKey}
-                />
                 <ImageDisplay
                     currentImages={currentImages}
                     currentImageIndex={currentImageIndex}
@@ -364,7 +378,6 @@ export default function ImageRatingComponent({ timer, uuid }) {
                 />
             </div>
 
-            {/* {!showPreview && ( */}
             <RatingInput
                 newRating={newRating}
                 setNewRating={setNewRating}
@@ -372,7 +385,7 @@ export default function ImageRatingComponent({ timer, uuid }) {
                 onNoOpinion={handleNoOpinion}
                 onCreateNewTask={handleNewTask}
             />
-            {/* )} */}
+
 
             <Dialog
                 open={openAlert}
