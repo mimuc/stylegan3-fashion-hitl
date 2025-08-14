@@ -24,7 +24,7 @@ const ImageDisplay = ({
                     alt={`Bild ${currentImageIndex + 1}`}
                     style={{
                         transition: 'opacity 0.5s ease-in-out',
-                        opacity: fadeIn ? 1 : 0.5 
+                        opacity: fadeIn ? 1 : 0.5
                     }}
                     onError={(e) => {
                         console.error("Fehler beim Laden des Bildes:", e);
@@ -33,11 +33,11 @@ const ImageDisplay = ({
                 />
             ) : (
                 <div className='newImage'
-                     style={{
+                    style={{
                         transition: 'opacity 0.5s ease-in-out',
-                        opacity: fadeIn ? 1 : 0.5 
+                        opacity: fadeIn ? 1 : 0.5
                     }}>
-                    Loading new task images...
+                    Loading...
                 </div>
             )}
         </div>

@@ -318,7 +318,7 @@ def copy_folder_change_filename(src_folder, dest_folder, overwrite=False):
 
 if __name__ == "__main__":
     #generate_new_images_for_iteration_from_gen_server(1, 1, 4)
-    #gen_rand_img_save_vectors_npy(12) #initial image generation
+    gen_rand_img_save_vectors_npy(12) #initial image generation
     base_dir = os.path.dirname(os.path.abspath(__file__))
     src = os.path.join(base_dir, "new_img_inits")
     dst = os.path.join(base_dir, "new_img_inits_copied")

@@ -6,12 +6,16 @@ import CheckroomIcon from '@mui/icons-material/Checkroom';
 import { ConfirmDialog } from './ConfirmDialog';
 
 
-const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask }) => {
+const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask, taskId }) => {
 
   const [satisfy, setSatisfy] = React.useState(false)
   return (
     <div className='ratingInputContainer'>
-      <p>The new designed dress is exactly the same as the target dress.</p>
+      {taskId === "13" || taskId === 13 ? (
+        <p>The dress is exactly the same than the imagined dress described in text form.</p>
+      ) : (
+        <p>The new designed dress is exactly the same as the target dress.</p>
+      )}
       <div style={{ width: '100%' }}>
         <DiscreteSlider onChange={(value) => setNewRating(value)} value={newRating} />
       </div>

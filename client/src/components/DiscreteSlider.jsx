@@ -6,7 +6,7 @@ export default function DiscreteSlider({ onChange }) {
 
   const handleChange = (event, newValue) => {
     setSliderValue(newValue);
-    if (onChange) onChange(newValue); // Wert an Parent-Komponente weitergeben
+    if (onChange) onChange(newValue); 
   };
 
   return (

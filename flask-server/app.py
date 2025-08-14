@@ -268,30 +268,31 @@ def ratings():
 
 @app.route('/api/initials/randomize', methods=['POST'])
 def randomize_initial_images():
-    """Shuffle and rename initial images in client/public/initial_images to 1.png..12.png.
-    Uses a two-phase rename to avoid name collisions.
-    """
     try:
         base_dir = os.path.dirname(os.path.abspath(__file__))
-        #public directory for initial images randomization
+   
         public_dir = os.path.abspath(os.path.join(base_dir, '..', 'client', 'public', 'initial_images'))
         if not os.path.isdir(public_dir):
             return jsonify({"error": f"initial_images directory not found: {public_dir}"}), 404
 
-        # Get all  files, sort them to ensure consistent order before shuffle
-        files = [f for f in os.listdir(public_dir) if f.lower().endswith('.png') and not f.startswith('.tmp')]
+        # Get files 0.png through 11.png (exclude 12.png and higher)
+        files = []
+        for i in range(0, 12):
+            filename = f"{i}.png"
+            filepath = os.path.join(public_dir, filename)
+            if os.path.exists(filepath):
+                files.append(filename)
+
+        # Sort
         files.sort()
         
-        # Limit to exactly 12 images (1.png through 12.png)
-        if len(files) > 12:
-            files = files[:12]  # Take first 12 files
-        elif len(files) < 12:
-            print(f"Warning: Only {len(files)} images found, expected 12")
+        if len(files) == 0:
+            return jsonify({"error": "No valid image files found (0.png through 11.png)"}), 404
         
         import random, uuid as _uuid
         random.shuffle(files)
 
-        # temp rename all files to avoid conflicts
+        # rename all files 
         temp_names = []
         for f in files:
             src = os.path.join(public_dir, f)
@@ -299,13 +300,13 @@ def randomize_initial_images():
             os.rename(src, tmp)
             temp_names.append(tmp)
 
-        # rename to final sequential names 1.png..12.png
-        for i, tmp in enumerate(temp_names, start=1):
+        # rename to final sequential names 
+        for i, tmp in enumerate(temp_names, start=0):
             dst = os.path.join(public_dir, f"{i}.png")
             os.rename(tmp, dst)
 
         print(f"Successfully randomized {len(temp_names)} initial images in {public_dir}")
-        return jsonify({"status": "ok", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(1, len(temp_names) + 1)]})
+        return jsonify({"status": "ok", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(0, len(temp_names))]})
     except Exception as e:
         print(f"Error randomizing initial images: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -315,7 +316,6 @@ def convert_rating(value):
     if value in ("NaN", None):
         return None
     try:
-        # Convert first to float then to int to handle decimal values correctly
         float_val = float(value)
         return int(float_val)
     except (ValueError, TypeError):
