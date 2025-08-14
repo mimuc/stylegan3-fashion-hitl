@@ -27,6 +27,7 @@ client/build/
 # testing
 client/coverage/
 
+
 # environment variables
 client/.env
 client/.env.*.local

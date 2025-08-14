@@ -49,30 +49,6 @@ export default function ImageRatingComponent({ timer, uuid }) {
     const [showInitialImage, setShowInitialImage] = useState(true);
     const [imageReloadKey, setImageReloadKey] = useState(Date.now());
 
-    // Start 3 second image preview
-    // const startImage3sec = () => {
-    //     setShowPreview(true);
-    //     clearTimeout(previewTimer);
-    //     const timer = setTimeout(() => {
-    //         setShowPreview(false);
-    //     }, 3000);
-    //     setPreviewTimer(timer);
-    // };
-
-    // useEffect(() => {
-    //     if (imagesLoaded && currentImages.length > 0 && !showPreview) {
-    //         console.log("Starte ersten 3-sec-eeg-Zyklus...");
-    //         setTimeout(() => {
-    //             startImage3sec();
-    //         }, 1000);
-    //     }
-    // }, [imagesLoaded, currentImages.length]);
-
-    // useEffect(() => {
-    //     if (imagesLoaded && currentImages.length > 0) {
-    //         startImage3sec();
-    //     }
-    // }, [imagesLoaded, currentImages, currentImageIndex]);
 
     // Centralize iteration control via hook
     const { addIteration } = useIterationControl(taskId, setCurrentIteration);
@@ -360,15 +336,14 @@ export default function ImageRatingComponent({ timer, uuid }) {
                 showInitialImage={showInitialImage}
             />
             <div className='rowFlex'>
-                {currentIteration < 13 && (
-                    <ImageDisplayTarget
-                        currentImages={currentImages}
-                        currentImageIndex={currentImageIndex}
-                        taskId={taskId}
-                        currentIteration={currentIteration}
-                        key={imageReloadKey}
-                    />
-                )}
+
+                <ImageDisplayTarget
+                    currentImages={currentImages}
+                    currentImageIndex={currentImageIndex}
+                    taskId={taskId}
+                    currentIteration={currentIteration}
+                    key={imageReloadKey}
+                />
 
                 <ImageDisplay
                     currentImages={currentImages}
