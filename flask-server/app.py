@@ -1,0 +1,872 @@
+import os
+import requests
+import json
+import glob
+import numpy as np
+from flask import Flask, request, jsonify, send_from_directory
+from flask_cors import CORS
+from flask_socketio import SocketIO, emit
+import uuid
+
+import latent_manipulation_interface
+# import eeg_ratings
+
+from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir
+
+app = Flask(__name__)
+
+CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS"], "allow_headers": ["Content-Type"]}})
+
+# Dateien
+task_RATINGS_PREFIX = 'task'
+task_RATINGS_SUFFIX = '.json'
+
+GEN_SERVER_URL = "http://jupyter.medien.ifi.lmu.de:50010"
+
+@app.route('/api/')
+def index():
+    """
+    Index route for the API. Available endpoints are listed to that the server is online.
+    """
+
+    return jsonify({
+        "status": "success",
+        "message": "Welcome to the API server."
+    })
+
+@app.route('/api/uuid', methods = ['GET', 'POST'])
+def get_uuid():
+    """
+    Endpoint to retrieve the UUID of the server.
+
+    Returns
+    -------
+    str
+        The UUID of the server. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+    # try:
+    new_uuid = uuid.uuid4()
+    counter = 0
+    while (len(glob.glob(f'./task-data/{new_uuid}*')) > 0):
+        new_uuid = uuid.uuid4()
+        counter = counter +1
+        if counter > 1000:
+            break
+
+    new_uuid = str(new_uuid)
+    if counter > 1000:
+        return jsonify({"status": "error", "message": "Could not generate a unique UUID after 1000 attempts"}), 200
+    else:
+        ensure_directories(new_uuid)
+        return jsonify({"status": "success",  "uuid": new_uuid }), 200
+
+@app.route('/api/members', methods=['GET'])
+def get_members():
+    """
+    Fetch the list of members.
+
+    Returns
+    -------
+    dict
+        The list of members. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+
+    memberCount = len(glob.glob(f'{get_task_data_dir()}/*'))
+    return jsonify({
+        "status": "success",
+        "message": "Member count retrieved successfully.",
+        "memberCount": memberCount
+    })
+    
+@app.route("/api/create_task", methods=["POST"])
+def create_task():
+    """
+    Create a new task for a user.
+
+    Returns
+    -------
+    dict
+        The created task data. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+    uuid = request.json.get("uuid")
+
+    app.logger.info(f"Received request to create task for user: {uuid}")
+    if not uuid:
+        return jsonify({"status": "error", "message": "UUID is required"}), 200
+
+    user_data_dir = get_user_data_dir(uuid)
+    app.logger.info(f"Task file directory: {user_data_dir}")
+    all_task_files = [f for f in os.listdir(user_data_dir) if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
+    app.logger.info(f"Available task files: {all_task_files}")
+    existing_task_ids = []
+    
+    # Speichere task IDs in Liste aus Dateinamen
+    for file in all_task_files:
+        try:
+            task_id = int(file.replace(task_RATINGS_PREFIX, '').replace(task_RATINGS_SUFFIX, ''))
+            existing_task_ids.append(task_id)
+        except ValueError:
+            pass
+        
+    #Debug für gefundene task Dateien
+    print(f"Vorhandene task-IDs: {existing_task_ids}")
+    
+  
+    if existing_task_ids:
+        task_id = max(existing_task_ids) + 1
+    else:
+        # Wenn kein Nutzer, starte mit 1
+        task_id = 1
+    
+    #Debug neue Nutzer ID
+    print(f"Erstelle neue task-ID: {task_id}")
+    
+    # Neue leere Datei
+    ratings_file = get_task_ratings_file(uuid, task_id)
+    print(f"Ratings-Datei-Pfad: {ratings_file}")
+    
+    # Generiere Bilder 
+    initial_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, 0)
+    
+    # Initialize Dictionary (iteration 0) 
+    with open(ratings_file, 'w') as f:
+        initial_data = {
+            "it0": {
+                "index": [],
+                "rating": [],
+                "decision_time": [],
+                # Initial images and vector file
+                "images": initial_images_info["filenames"],
+                "vectors_file": initial_images_info["vectors_file"]
+            }
+        }
+        json.dump(initial_data, f, indent=2)
+    print(f"Neue Datei erstellt: {ratings_file} mit Iteration 0 für Benutzer {task_id}")
+    
+    return jsonify({
+        "status": "success",
+        "taskId": task_id, 
+        "images": [] #Leer, weil die ersten Bilder aus dem Frontend kommen aktuell
+    })
+    
+@app.route("/api/ratings/set", methods=["POST"])
+def ratings():
+    """
+    Set the rating for a specific image in a task.
+
+    Returns
+    -------
+    dict
+        The updated task data. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+
+    new_rating = request.json
+    app.logger.info(f"Received new rating: {new_rating}")
+    uuid = new_rating.get("uuid")
+    task_id = new_rating.get("taskId")
+    iteration = new_rating.get("iteration", 0)
+    image_index = new_rating.get("imageIndex", 0)
+    rating_value = convert_rating(new_rating.get("rating", 0))
+    force_iteration = new_rating.get("forceIteration", None)
+    
+    # Optional decision time in milliseconds sent by client
+    decision_time_ms = new_rating.get("decision_time_ms", None)
+
+    if uuid is None or task_id is None or image_index is None or rating_value is None:
+        app.logger.warning(f"Missing fields in rating: {new_rating}")
+        return jsonify({"status": "error", "message": "Missing fields in rating"}), 200
+
+    # Wenn forceIteration gesetzt ist, verwenden wir diesen Wert statt des mitgesendeten iteration-Werts
+    if force_iteration is not None:
+        iteration = force_iteration
+   
+    task_ratings = load_task_ratings(uuid, task_id)
+    iteration_key = f"it{iteration}"
+
+    if iteration_key not in task_ratings:
+        task_ratings[iteration_key] = {"index": [], "rating": [], "images": [], "vectors_file": None, "decision_time": []}
+
+    indices = task_ratings[iteration_key]["index"]
+    ratings = task_ratings[iteration_key]["rating"]
+    images = task_ratings[iteration_key].get("images", [])
+    vectors_file = task_ratings[iteration_key].get("vectors_file", None)
+    decision_times = task_ratings[iteration_key].get("decision_time", [])
+
+    # Überprüfen, ob die Bilder für diese Iteration existieren
+    images_missing = False
+    if images:
+        user_data_dir = get_user_data_dir(uuid)
+        images_dir = os.path.join(user_data_dir, "images")
+        for img_filename in images:
+            img_path = os.path.join(images_dir, img_filename)
+            if not os.path.exists(img_path):
+                print(f"Bild fehlt: {img_path}")
+                images_missing = True
+                break
+    else:
+        # Keine Bilder in den Daten gefunden
+        images_missing = True
+    
+    # Falls Bilder fehlen, neu generieren
+    if images_missing:
+        print(f"Fehlende Bilder für task {task_id}, Iteration {iteration} erkannt. Generiere neu...")
+        try:
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration)
+            if images_info and "filenames" in images_info and images_info["filenames"]:
+                task_ratings[iteration_key]["images"] = images_info["filenames"]
+                task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                images = images_info["filenames"]
+                print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
+            else:
+                print(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
+        except Exception as e:
+            print(f"Fehler bei Neugeneration der Bilder: {str(e)}")
+
+    # Speichern der vorherigen Anzahl von Bewertungen
+    previous_ratings_count = len(indices)
+    
+    try:
+        existing_index = indices.index(image_index)
+        ratings[existing_index] = rating_value  # Bestehende Bewertung aktualisieren
+        # Keep decision time array aligned by index
+        if decision_time_ms is not None:
+            # Expand decision_times if needed
+            if len(decision_times) <= existing_index:
+                # pad with None until index exists
+                decision_times += [None] * (existing_index - len(decision_times) + 1)
+            decision_times[existing_index] = decision_time_ms
+        print(f"Bewertung aktualisiert für task {task_id}, {iteration_key}, Bild {image_index}, Wert {rating_value}")
+    except (ValueError, IndexError):
+        indices.append(image_index)
+        ratings.append(rating_value)
+        # Align decision_time with new entry
+        if decision_time_ms is not None:
+            if len(decision_times) < len(indices):
+                decision_times += [None] * (len(indices) - len(decision_times) - 1)
+            decision_times.append(decision_time_ms)
+        print(f"Neue Bewertung hinzugefügt für task {task_id}, {iteration_key}, Bild {image_index}, Wert {rating_value}")
+    
+    response_data = {
+        "message": "Bewertung gespeichert",
+        "taskId": task_id,
+        "iteration": iteration
+    }
+
+    # Ermittle höchste vorhandene Iteration
+    existing_iterations = [
+        int(key[2:]) for key in task_ratings.keys() if key.startswith("it") and key[2:].isdigit()
+    ]
+    max_iteration = max(existing_iterations) if existing_iterations else 0
+    
+    # Flag für Navigation zur höchsten Iteration
+    go_highest_iteration = False
+
+    # Nur neue Iteration starten, wenn man sich gerade in der höchsten Iteration befindet
+    if iteration == max_iteration and len(indices) >= 4:
+        next_iteration = iteration + 1
+        next_iteration_key = f"it{next_iteration}"
+
+        if next_iteration_key not in task_ratings:
+            print(f"4 Bewertungen erreicht in Iteration {iteration} – starte Iteration {next_iteration}")
+            new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, next_iteration)
+
+            task_ratings[next_iteration_key] = {
+                "index": [],
+                "rating": [],
+                "decision_time": [],
+                "images": new_images_info["filenames"],
+                "vectors_file": new_images_info["vectors_file"]
+            }
+
+            response_data.update({
+                "newIteration": next_iteration,
+                "newImagesAvailable": True,
+                "images": new_images_info["filenames"]
+            })
+    
+    # Prüfen, ob zur höchsten Iteration navigiert werden soll
+    # (wenn aktuelle Iteration nicht die höchste ist und gerade 4 Bewertungen erreicht wurden)
+    if iteration < max_iteration and len(indices) >= 4 and previous_ratings_count < 4:
+        go_highest_iteration = True
+    
+    # Navigations-Antwort hinzufügen, wenn nötig
+    if iteration < max_iteration:
+        if go_highest_iteration:
+            response_data.update({
+                "navigateToHighest": True,
+                "highestIteration": max_iteration
+            })
+            print(f"Navigation zur höchsten Iteration {max_iteration} nach 4 Bewertungen in niedrigerer Iteration {iteration}")
+        else:
+            print(f"Bleibe in Iteration {iteration}, bisher {len(indices)} von 4 Bewertungen")
+
+    # Speichern
+    # Persist possibly updated decision_time
+    task_ratings[iteration_key]["decision_time"] = decision_times
+    save_task_ratings(uuid, task_id, task_ratings)
+   
+    print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert.")
+    return jsonify(response_data)
+
+def convert_rating(value):
+    """
+    Helper function for safe conversion
+
+    Parameters
+    ----------
+    value : any
+        The value to convert.
+
+    Returns
+    -------
+    int or None
+        The converted integer value or None if conversion is not possible.
+    """
+    if value in ("NaN", None):
+        return None
+    try:
+        float_val = float(value)
+        return int(float_val)
+    except (ValueError, TypeError):
+        return None
+
+
+@app.route("/api/ratings/get", methods=["POST"])
+def get_task_ratings():
+    """
+    Fetch task ratings for a user and task. This endpoint retrieves the ratings for a specific task and user.
+
+    Returns
+    -------
+    dict
+        The task ratings data. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+
+    # Get uuid and task_id from json if not provided return error json
+    data = request.get_json()
+    uuid = data.get("uuid")
+    task_id = data.get("taskId", -1)
+
+    if uuid is None or task_id == -1:
+        app.logger.error(f"[get_task_ratings] Missing parameters: uuid or taskId. Data: {data}")
+        return jsonify({"status":"error", "message": "UUID and Task ID are required"}), 200
+    else:
+        app.logger.info(f"[get_task_ratings] Fetching ratings for user: {uuid}, taskId: {task_id}")
+        task_ratings = load_task_ratings(uuid, task_id)
+        return jsonify(task_ratings)
+
+# #Lösche alles 
+# @app.route("/api/delete_all_taskIDs", methods=["POST", "OPTIONS"])
+# def deletetaskIDs():
+#     # CORS preflight request
+#     if request.method == "OPTIONS":
+#         response = app.make_default_options_response()
+#         response.headers.add('Access-Control-Allow-Headers', 'Content-Type')
+#         return response
+    
+#     try:
+#         # Server-Verzeichnis ermitteln
+#         server_dir = get_task_data_dir()
+#         print(f"Server-Verzeichnis für Löschvorgang: {server_dir}")
+        
+#         # Zählen, wie viele Dateien gelöscht werden
+#         deleted_count = 0
+#         deleted_files = []
+        
+#         # 1. Lösche alle Benutzerdaten-JSON-Dateien
+#         all_task_files = [f for f in os.listdir(server_dir) 
+#                          if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
+        
+#         print(f"Gefundene Benutzerdateien zum Löschen: {all_task_files}")
+        
+#         # Alle Benutzerdateien löschen
+#         for file in all_task_files:
+#             file_path = os.path.join(server_dir, file)
+#             try:
+#                 os.remove(file_path)
+#                 deleted_count += 1
+#                 deleted_files.append(file)
+#                 print(f"Gelöschte Datei: {file}")
+#             except Exception as e:
+#                 print(f"Fehler beim Löschen von {file}: {str(e)}")
+        
+#         # 2. Lösche alle Bilddateien
+#         images_dir = os.path.join(server_dir, "images")
+#         if os.path.exists(images_dir):
+#             images_file = [f for f in os.listdir(images_dir) 
+#                           if f.startswith(task_RATINGS_PREFIX) and f.endswith('.png')]
+            
+#             for file in images_file:
+#                 file_path = os.path.join(images_dir, file)
+#                 try:
+#                     os.remove(file_path)
+#                     deleted_count += 1
+#                     deleted_files.append(file)
+#                     print(f"Gelöschte Bilddatei: {file}")
+#                 except Exception as e:
+#                     print(f"Fehler beim Löschen von {file}: {str(e)}")
+        
+#         # 3. Lösche alle Vektordateien
+#         vectors_dir = os.path.join(server_dir, "vectors")
+#         if os.path.exists(vectors_dir):
+#             vector_files = [f for f in os.listdir(vectors_dir) 
+#                            if f.startswith(task_RATINGS_PREFIX) and "_vectors.npy" in f]
+            
+#             for file in vector_files:
+#                 file_path = os.path.join(vectors_dir, file)
+#                 try:
+#                     os.remove(file_path)
+#                     deleted_count += 1
+#                     deleted_files.append(file)
+#                     print(f"Gelöschte Vektordatei: {file}")
+#                 except Exception as e:
+#                     print(f"Fehler beim Löschen von {file}: {str(e)}")
+        
+#         # Erfolg melden
+#         response = jsonify({
+#             "status": "success",
+#             "message": f"{deleted_count} file(s) were deleted",
+#             "deletedFiles": deleted_files
+#         })
+        
+#         # Explizite CORS-Header setzen
+#         response.headers.add('Access-Control-Allow-Origin', '*')
+#         return response
+    
+#     except Exception as e:
+#         print(f"Fehler beim Löschen der Dateien: {str(e)}")
+#         response = jsonify({
+#             "status": "error",
+#             "message": f"Fehler beim Löschen der Dateien: {str(e)}"
+#         }), 500
+        
+#         # Auch bei Fehlern CORS-Header setzen
+#         response.headers.add('Access-Control-Allow-Origin', '*')
+#         return response
+
+@app.route("/api/ratings/all", methods=["POST"])
+def get_all_ratings():
+    """
+    Get all ratings for a specific user.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the user's ratings. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+    uuid = request.json.get("uuid")
+    if not uuid:
+        return jsonify({"status":"error", "message": "Invalid input required values: uuid, taskId, duration"}), 200
+
+    # Alle Benutzer-Dateien
+    user_data_dir = get_user_data_dir(uuid)
+    all_task_files = [f for f in os.listdir(user_data_dir) if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
+
+    # Extrahiere Benutzer-IDs & sortier 
+    task_ids = []
+    for file in all_task_files:
+        try:
+            task_id = int(file.replace(task_RATINGS_PREFIX, '').replace(task_RATINGS_SUFFIX, ''))
+            task_ids.append(task_id)
+        except ValueError:
+            pass
+    
+    task_ids.sort()
+    
+    # Zusammenfassung der Benutzer-Dateien
+    summary = {
+        "status": "success",
+        "uuid": uuid,
+        "taskIds": task_ids,
+        "taskCount": len(task_ids),
+        "files": all_task_files
+    }
+    
+    return jsonify(summary)
+
+@app.route("/api/images/<uuid>/<path:filename>")
+def get_image(uuid, filename):
+    """ 
+    Returns an image file for a specific user.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    filename : str
+        The name of the image file.
+
+    Returns
+    -------
+    flask.Response
+        The image file response.
+    """
+    
+    user_data_dir = get_user_data_dir(uuid)
+    file_path = os.path.join(user_data_dir, "images")
+
+    if not os.path.exists(file_path):
+        abort(404, description="Image not found")
+    else: 
+        return send_from_directory(file_path, filename)
+
+# Abrufen verfügbarer Bilder für bestimmte Iteration eines tasksX
+@app.route("/api/image/<uuid>/<int:task_id>/<int:iteration>", methods=["GET"])
+def get_task_iteration_images(uuid, task_id, iteration):
+    """
+    Get images for a specific task and iteration.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    task_id : int
+        The ID of the task.
+    iteration : int
+        The iteration number.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the images for the specified task and iteration. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+    task_ratings = load_task_ratings(uuid, task_id)
+    iteration_key = f"it{iteration}"
+    
+    # Fall 1: Die Iteration existiert nicht oder hat keine Bilder
+    if iteration_key not in task_ratings or "images" not in task_ratings[iteration_key] or not task_ratings[iteration_key]["images"]:
+        print(f"Keine Bilder für task {task_id}, Iteration {iteration} vorhanden. Generiere neue...")
+        try:
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration)
+            if images_info and "filenames" in images_info and images_info["filenames"]:
+                # Stelle sicher, dass die Iteration existiert
+                if iteration_key not in task_ratings:
+                    task_ratings[iteration_key] = {
+                        "index": [],
+                        "rating": [],
+                        "images": [],
+                        "vectors_file": None
+                    }
+                    
+                # Aktualisiere mit neuen Bildern
+                task_ratings[iteration_key]["images"] = images_info["filenames"]
+                task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                save_task_ratings(uuid, task_id, task_ratings)
+                
+                print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
+                return jsonify({
+                    "status": "success",
+                    "images": images_info["filenames"],
+                    "taskId": task_id,
+                    "iteration": iteration,
+                    "regenerated": True,
+                    "message": "Bilder wurden für diese Iteration neu generiert"
+                })
+            else:
+                print(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
+                return jsonify({
+                    "status": "error",
+                    "message": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}"
+                }), 200
+        except Exception as e:
+            print(f"Fehler bei Generierung der Bilder: {str(e)}")
+            return jsonify({
+                "status": "error",
+                "message": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
+            }), 200
+    
+    # Fall 2: Die Iteration existiert und hat Bilder, aber wir müssen prüfen, ob sie fehlen
+    images = task_ratings[iteration_key]["images"]
+    
+    # Überprüfen, ob die Bilder tatsächlich existieren
+    images_missing = False
+    user_data_dir = get_user_data_dir(uuid)
+    images_dir = os.path.join(user_data_dir, "images")
+
+    for img_filename in images:
+        img_path = os.path.join(images_dir, img_filename)
+        if not os.path.exists(img_path):
+            print(f"Bild fehlt: {img_path}")
+            images_missing = True
+            break
+            
+    # Falls Bilder fehlen, neu generieren
+    if images_missing:
+        print(f"Fehlende Bilder für task {task_id}, Iteration {iteration} erkannt. Generiere neu...")
+        try:
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration)
+            if images_info and "filenames" in images_info and images_info["filenames"]:
+                task_ratings[iteration_key]["images"] = images_info["filenames"]
+                task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                save_task_ratings(uuid, task_id, task_ratings)
+                print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
+                
+                return jsonify({
+                    "status": "success",
+                    "images": images_info["filenames"],
+                    "taskId": task_id,
+                    "iteration": iteration,
+                    "regenerated": True
+                })
+            else:
+                return jsonify({
+                    "status": "error",
+                    "message": f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}"
+                }), 200
+        except Exception as e:
+            print(f"Fehler bei Neugeneration der Bilder: {str(e)}")
+            return jsonify({
+                "status": "error",
+                "message": f"Fehler bei Neugeneration der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
+            }), 200
+    
+    # Wenn keine Bilder fehlen oder neu generiert werden mussten
+    return jsonify({
+        "status": "success",
+        "images": images,
+        "taskId": task_id,
+        "iteration": iteration
+    })
+
+@app.route("/api/get_initial_images/", methods=["POST"])
+def get_initial_images():
+    """
+    Get the initial images for a user and task.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the initial images for the specified user and task. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+    
+    data = request.json
+    uuid = data.get("uuid")
+    task_id = data.get("taskId", -1)
+
+    if uuid is None or task_id == -1:
+        app.logger.error(f"[get_initial_images] Missing parameter: uuid or taskId. Data: {data}")
+        return jsonify({"status": "error", "message": "Request must contain uuid and taskId"}), 200
+
+    task_ratings = load_task_ratings(uuid, task_id)
+    
+    # Bestimme die aktuelle Iteration
+    highest_iteration = 0
+    for key in task_ratings.keys():
+        if key.startswith("it"):
+            try:
+                it_num = int(key[2:])
+                highest_iteration = max(highest_iteration, it_num)
+            except ValueError:
+                continue
+    
+    iteration_key = f"it{highest_iteration}"
+    
+    # Prüfen, ob Bilder für die aktuelle Iteration existieren
+    if iteration_key in task_ratings and "images" in task_ratings[iteration_key]:
+        return jsonify({
+            "status": "success",
+            "taskId": task_id,
+            "images": task_ratings[iteration_key]["images"],
+            "iteration": highest_iteration
+        })
+    else:
+        # Wenn keine Bilder vorhanden sind, neue generieren
+        print(f"Keine Bilder für Benutzer {task_id}, Iteration {highest_iteration} gefunden. Generiere neue Bilder...")
+        
+        ####### HIER auch
+        #  Bilder vom Generierungsserver 
+        images_info = None
+        error = ""
+        try:
+            print("Versuche, Bilder vom Generierungsserver zu generieren...")
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, highest_iteration)
+        except Exception as e:
+            error = str(e)
+            print(f"Error when generating images for task {task_id}, iteration {highest_iteration}: {error}")
+            
+       
+        if images_info != None:
+            # Sicherstellen, dass die Iteration in den Benutzerdaten existiert
+            if iteration_key not in task_ratings:
+                task_ratings[iteration_key] = {
+                    "index": [], # test
+                    "rating": [],
+                    "images": images_info["filenames"],
+                    "vectors_file": images_info["vectors_file"],
+                    "error": ""
+                }
+            else:
+                task_ratings[iteration_key]["images"] = images_info["filenames"]
+                task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+        
+            # Speichere die aktualisierten Benutzerdaten
+            save_task_ratings(uuid, task_id, task_ratings)
+            
+            return jsonify({
+                "status": "success",
+                "taskId": task_id,
+                "images": images_info["filenames"],
+                "iteration": highest_iteration
+            })
+        else:
+            print(f"Error generating images for task {task_id}, iteration {highest_iteration}")
+            return jsonify({
+                "status": "error",
+                "message": f"Error when generating images for task {task_id}, iteration {highest_iteration} – {error}",
+                "index": [], # test
+                "rating": [],
+                "images": "",
+                "vectors_file": ""
+            })
+
+@app.route("/api/gen-server/status", methods=["GET", "POST"])
+def generate_server_status():
+    '''
+    Get the status of the generation server
+    This endpoint is used to check the status of the generation server.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the generation server. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    '''
+    try:
+        response = requests.get(f"{GEN_SERVER_URL}")
+        if response.status_code == 200:
+            return jsonify(response.json())
+        else:
+            return jsonify({"status": "error", "message": "Failed to fetch status from generation server"}), 200
+    except requests.RequestException as e:
+        return jsonify({"status": "error", "message": str(e)}), 200
+
+@app.route("/api/gen-server/load_model", methods=["GET", "POST"])
+def load_generation_model():
+    '''
+    Trigger the model loading on the generation server
+    This endpoint is used to load the model on the generation server.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the model loading process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    '''
+    try:
+        response = requests.post(f"{GEN_SERVER_URL}/load_model")
+        if response.status_code == 200:
+            return jsonify(response.json())
+        else:
+            return jsonify({"status": "error", "message": "Failed to load model on generation server"}), 200
+    except requests.RequestException as e:
+        return jsonify({"status": "error", "message": str(e)}), 200
+
+@app.route("/api/gen-server/unload_model", methods=["GET", "POST"])
+def unload_generation_model():
+    '''
+    Trigger the model unloading on the generation server
+    This endpoint is used to unload the model from the generation server.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the model unloading process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    '''
+    try:
+        response = requests.post(f"{GEN_SERVER_URL}/unload_model")
+        if response.status_code == 200:
+            return jsonify(response.json())
+        else:
+            return jsonify({"status": "error", "message": "Failed to unload model on generation server"}), 200
+    except requests.RequestException as e:
+        return jsonify({"status": "error", "message": str(e)}), 200
+
+@app.route("/api/gen-server/generate", methods=["GET", "POST"])
+def generate():
+    '''
+    Trigger the model unloading on the generation server
+    This endpoint is used to unload the model from the generation server.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the model unloading process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    '''
+    try:
+        response = requests.post(f"{GEN_SERVER_URL}/generate",
+                    json={'latent_vector': np.random.randn(1, 20).tolist()},
+                    timeout=30)
+        if response.status_code == 200:
+            return jsonify(response.json())
+        else:
+            return jsonify({"status": "error", "message": "Failed to unload model on generation server", "details": response.json()}), response.status_code
+    except requests.RequestException as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+    
+@app.route('/api/duration/set', methods=['POST'])
+def save_task_duration():
+    """ 
+    Save the duration of a task.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the duration saving process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+    try:
+        data = request.json
+        uuid = data.get('uuid', -1)
+        task_id = data.get('taskId', -1)
+        duration = data.get('duration', -1)
+
+        if uuid == -1 or task_id == -1 or duration == -1:
+            return jsonify({"status": "error", "message": "Invalid input required values: uuid, taskId, duration"}), 200
+
+        json_path = os.path.join(os.path.dirname(__file__), 'task-data', f'task{task_id}.json')
+
+
+        if os.path.exists(json_path):
+            with open(json_path, 'r') as f:
+                task_data = json.load(f)
+        else:
+            return jsonify({"status": "error", "message": f"Task {task_id} not found"}), 200
+
+        # Add duration to json
+        task_data["duration"] = duration
+        
+        with open(json_path, 'w') as f:
+            json.dump(task_data, f, indent=2)
+
+        return jsonify({"status": "success", "message": f"Duration of {duration}s for task {task_id} saved"})
+
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"Error saving timer duration: {e}"}), 500
+
+# Download Task-Data as Zip when delete button was hit
+@app.route('/api/download_task_data', methods=['GET'])
+def download_task_data():
+    try:
+        # Task-Data-Verzeichnis in eine ZIP-Datei packen
+        import shutil
+        import tempfile
+        from datetime import datetime
+        
+        # Temporäre ZIP-Datei erstellen mit Zeitstempel
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        zip_filename = f"task_data_backup_{timestamp}.zip"
+        zip_filepath = os.path.join(tempfile.gettempdir(), zip_filename)
+        
+        # Task-Data-Verzeichnis komprimieren
+        task_data_dir = os.path.join(os.getcwd(), 'task-data')
+        shutil.make_archive(zip_filepath[:-4], 'zip', task_data_dir)
+        
+        # ZIP-Datei zum Download anbieten
+        return send_file(
+            zip_filepath, 
+            mimetype='application/zip',
+            as_attachment=True, 
+            download_name=zip_filename
+        )
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+if __name__ == "__main__":
+    app.run(port=5000, debug=True)

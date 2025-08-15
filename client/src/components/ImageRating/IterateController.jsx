@@ -1,0 +1,299 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { getInitialImageForTaskId } from './utils';
+import ImageDisplay from './ImageDisplay';
+import RatingInput from './RatingInput';
+import { useFooter } from "../FooterContext";
+import { submitRating, getTaskData, getInitialImages, getTaskImages } from './api';
+
+import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
+
+
+export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement }) {
+    const setTaskAndIteration = useSetTaskAndIteration();
+    const { showMessage } = useFooter();
+
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const [countImagesShown, setCountImagesShown] = useState(0);
+    const [latestRating, setLatestRating] = useState(-1);
+    const [ratedImages, setRatedImages] = useState({});
+
+    const [currentIteration, setCurrentIteration] = useState(0);
+    const [currentImages, setCurrentImages] = useState([]);
+    const [imagesLoaded, setImagesLoaded] = useState(false);
+
+    const addIteration = () => {
+        setCurrentIteration(prev => {
+            const next = prev + 1;
+            setTaskAndIteration(taskId, next, currentImageIndex);
+            return next;
+        });
+    };
+
+    const sliderObjectRef = useRef();
+
+    // Track decision time: when an image becomes visible until it is rated
+    const shownAtRef = useRef(null);
+    useEffect(() => {
+        // Reset start time whenever the visible image changes
+        shownAtRef.current = performance.now();
+    }, [currentImages, currentImageIndex]);
+
+
+    /**
+     * Handles the submission of the rating for the current image.
+     * @returns {Promise<void>}
+     */
+    const handleSubmitRating = async () => {
+        
+        const imageKey = `${currentIteration}_${currentImageIndex}`;
+        const ratingValue = latestRating;
+        setRatedImages(prev => ({ ...prev, [imageKey]: true }));
+        const isUpdatingRating = ratedImages[imageKey];
+
+        try {
+            const decisionTimeMs = performance.now() - (shownAtRef.current || performance.now());
+
+            const data = await submitRating({
+                uuid: uuid,
+                rating: ratingValue,
+                imageIndex: currentImageIndex,
+                iteration: currentIteration,
+                taskId: taskId,
+                isUpdate: isUpdatingRating,
+                forceIteration: currentIteration,
+                decision_time_ms: decisionTimeMs,
+            });
+
+            if (data.navigateToHighest && data.highestIteration !== undefined) {
+                setTimeout(() => {
+                    loadSpecificTaskIteration(taskId, data.highestIteration);
+                }, 500);
+                return;
+            }
+
+            if (!isUpdatingRating) {
+                const newCount = countImagesShown + 1;
+                setCountImagesShown(newCount);
+            }
+
+
+            if (currentImageIndex === 3) {
+                if (data.newImagesAvailable && data.images) {
+                    const serverImages = data.images.map(
+                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
+                    );
+
+                    // Set everything together in the setTimeout to avoid timing issues
+                    setTimeout(() => {
+                        setCurrentImages(serverImages); // Move this inside setTimeout
+                        addIteration();
+                        setCountImagesShown(0);
+                        setCurrentImageIndex(0);
+                        sliderObjectRef.current?.resetSliderPositionToDefault();
+                    }, 500);
+
+                } else {
+                    addIteration();
+                    setCountImagesShown(0);
+                    const nextIndex = (currentImageIndex + 1) % currentImages.length;
+                    setCurrentImageIndex(nextIndex);
+                    sliderObjectRef.current?.resetSliderPositionToDefault();
+                }
+            } else {
+                const nextIndex = (currentImageIndex + 1) % currentImages.length;
+                setCurrentImageIndex(nextIndex);
+                sliderObjectRef.current?.resetSliderPositionToDefault();
+            }
+        } catch (error) {
+            showMessage("Error", `Error sending rating: ${error.message}`, "error");
+        }
+        setTaskAndIteration(taskId, currentIteration, currentImageIndex);
+    };
+
+
+     useEffect(() => {
+        const queryParams = new URLSearchParams(window.location.search);
+        const iterationParam = queryParams.get("iteration");
+        const iterToUse = parseInt(iterationParam, 10) || 0;
+        showMessage("Status", `taskId:${taskId}, iterration:${iterToUse}`)
+        setCurrentIteration(iterToUse);
+        
+    }, []);
+
+    const loadTaskData = async (uuid, id) => {
+        try {
+            const data = await getTaskData(uuid, id);
+            console.log("[loadTaskData]", data); 
+            const ratedImagesMap = {};
+
+            let highestIteration = 0;
+            Object.keys(data).forEach(iterKey => {
+                const iteration = parseInt(iterKey.replace("it", ""), 10);
+                if (!isNaN(iteration) && iteration > highestIteration) {
+                    highestIteration = iteration;
+                }
+            });
+
+            setRatedImages(ratedImagesMap);
+            setCurrentIteration(highestIteration);
+
+            const currentIterKey = `it${highestIteration}`;
+
+            if (data[currentIterKey] && data[currentIterKey].images) {
+                const serverImages = data[currentIterKey].images.map(
+                    img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
+                );
+                setCurrentImages(serverImages);
+                setImagesLoaded(true);
+            } else {
+                try {
+                    const imageData = await getInitialImages(uuid, id);
+                    if (imageData.error === "" && imageData.images && imageData.images.length > 0) {
+                        const serverImages = imageData.images.map(
+                            img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
+                        );
+                        setCurrentImages(serverImages);
+                        setImagesLoaded(true);
+                    } else {
+                        const initialImages = getInitialImageForTaskId(uuid, id);
+                        setCurrentImages(initialImages);
+                        setImagesLoaded(true);
+                    }
+                } catch (error) {
+                    const initialImages = getInitialImageForTaskId(uuid, id);
+                    setCurrentImages(initialImages);
+                    setImagesLoaded(true);
+                }
+            }
+        } catch (error) {
+            showMessage("Error", `Fehler beim Laden der Bewertungen für Benutzer ${id}: ${error.message}`, "error");
+        }
+    };
+
+    const loadSpecificTaskIteration = async (taskId, iterationNum) => {
+        try {
+            const imageData = await getTaskImages(taskId, iterationNum);
+
+            if (imageData.error) {
+                throw new Error(imageData.error);
+            }
+
+            setCurrentIteration(iterationNum);
+
+            if (imageData.images && imageData.images.length > 0) {
+                // Bilder mit einer kleinen Verzögerung laden für sanfteren Übergang
+                setTimeout(() => {
+                    const serverImages = imageData.images.map(
+                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
+                    );
+                    setCurrentImages(serverImages);
+                    setImagesLoaded(true);
+                }, 200); // Kurze Verzögerung für besseren visuellen Übergang
+
+                // Jetzt laden wir die Bewertungsdaten für diese Iteration
+                const data = await getTaskData(uuid, taskId);
+
+                const iterationKey = `it${iterationNum}`;
+                if (data[iterationKey]) {
+                    // Aktualisiere die bereits bewerteten Bilder
+                    const ratedImagesMap = { ...ratedImages };
+                    if (data[iterationKey].index) {
+                        data[iterationKey].index.forEach((imageIndex) => {
+                            const key = `${iterationNum}_${imageIndex}`;
+                            ratedImagesMap[key] = true;
+                        });
+                    }
+                    setRatedImages(ratedImagesMap);
+                }
+            }
+        } catch (error) {
+            console.error(`Fehler beim Laden der Iteration ${iterationNum}:`, error);
+        }
+    };
+
+
+    /** 
+     * Initalize the iterration and reset it if needed. 
+     */
+    const resetIteration = async (uuid) => {
+        setCurrentImages([]);
+        setCurrentImageIndex(0);
+
+        let duration = 0;
+        if (timer && typeof timer.stop === 'function') {
+            duration = timer.stop();
+            console.log(`Timer stopped after ${duration} seconds for Task ${taskId}`);
+
+            try {
+                await saveTaskDuration(uuid, taskId, duration);
+                console.log(`Timer duration (${duration}s) for Task ${taskId} successfully saved`);
+            } catch (error) {
+                console.error("Error saving timer duration:", error);
+            }
+        }
+
+        
+        setRatedImages({});
+        // setTaskDataInitialized(true);
+        setCurrentIteration(0);
+        setCountImagesShown(0);
+        setCurrentImageIndex(0);
+        sliderObjectRef.current?.resetSliderPositionToDefault();
+
+        setTaskAndIteration(taskId, 0);
+
+        // Load the new images after setting states
+        await loadTaskData(uuid, taskId);
+
+        // Start timer 
+        if (timer && typeof timer.start === 'function') {
+            timer.start();
+            console.log(`Timer started for new Task ${taskId}`);
+        }
+    }
+
+    /** 
+     * Handles changes to the "satisfied" state for the task.
+     *
+     * This function is called when the user clicks the
+     * "I'm satisfied" button or cancels the satisfaction dialog.
+     * @async
+     * @param {boolean} satisfied - Whether the user is satisfied with the current design.
+     *   - `true` → user has confirmed satisfaction and the dialog should close.
+     *   - `false` → user canceled or wants to continue iterating.
+     * @returns {Promise<void>} Resolves when the satisfaction change is fully processed.
+     */
+    const handleSatisfyChange = async (satisfied) => {
+        if (!satisfied) {
+            return;
+        }
+        onSatisfyChange(true);
+    };
+
+    /***
+     * Effect to handle changes in taskId which means we need to reset the current images and index.
+     * And thus, starte a new iterrarion over the new images.
+     */
+    useEffect(() => {
+        if (taskId > -1 && uuid) {
+            console.log(`[IterateController] uuid: ${uuid}, taskId changed: ${taskId}`);
+            resetIteration(uuid);
+        }
+    }, [uuid, taskId]);
+
+    return (
+        <div id="iterateController">
+            <ImageDisplay
+                currentImages={currentImages}
+                currentImageIndex={currentImageIndex}
+            />
+             <RatingInput
+                ref={sliderObjectRef}
+                setLatestRating={setLatestRating}
+                onSubmitRating={handleSubmitRating}
+                onSatisfyChange={handleSatisfyChange}
+                textTaskStatement={textTaskStatement}
+            />
+        </div>
+    );
+}
