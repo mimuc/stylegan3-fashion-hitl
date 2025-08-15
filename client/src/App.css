@@ -147,13 +147,13 @@ body {
 }
 
 .ratingImageContainer {
-  width: 20rem;
+  width: 35rem;
   font-size: small;
 }
 
 .ratingImageBox {
-  width: 40rem;
-  height: 40rem;
+  width: 35rem;
+  height: 35rem;
   border-radius: 0.5rem;
   border: 1px solid #474747;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
@@ -201,5 +201,5 @@ body {
 }
 
 #iterateController {
-  width: 40rem;
+  width: 35rem;
 }

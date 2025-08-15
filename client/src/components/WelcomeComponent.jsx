@@ -24,6 +24,10 @@ const Welcome = ({ debugging }) => {
     window.location.href = '/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid')+ '&taskid=0&iteration=0';
   };
 
+  const handleDebugFree = () => {
+    window.location.href = '/free?uuid=' + new URLSearchParams(window.location.search).get('uuid')+ '&taskid=99&iteration=0';
+  };
+
   return (
     <div className='main'>
         <h1>{messageRef.current}</h1>
@@ -45,7 +49,8 @@ const Welcome = ({ debugging }) => {
             Debugging Enabled
           </Typography>
           <Button variant="contained" color="white" onClick={handleDebugTutorial}>Debug Tutorial</Button><br/>
-          <Button variant="contained" color="white" onClick={handleDebugRating}>Debug Rating</Button>
+          <Button variant="contained" color="white" onClick={handleDebugRating}>Debug Rating</Button><br/>
+          <Button variant="contained" color="white" onClick={handleDebugFree}>Debug Free Exploration</Button>
         </Box>}
     </div>
   );

@@ -1,20 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Button } from '@mui/material';
 import ImageDisplayTarget from './ImageRating/ImageDisplayTarget';
-import ImageDisplay from './ImageRating/ImageDisplay';
-import RatingInput from './ImageRating/RatingInput';
 import TaskControls from './ImageRating/TaskControls';
 import useTaskData from './ImageRating/useTaskData';
 import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
 import {textTaskStatementTarget, textTaskStatementFree} from '../locales/en';
 import { useFooter } from './FooterContext';
 
-import IterateController, { useIterationControl } from './ImageRating/IterateController';
+import IterateController from './ImageRating/IterateController';
 
 import {
     createTask,
-    submitRating,
-    sendLSLMarker,
     deleteAllTasks,
     saveTaskDuration,
 } from './ImageRating/api';
@@ -27,14 +22,10 @@ export default function ImageRatingComponent({ uuid, timer, debugging }) {
     const {
         taskId,
         setTaskId,
-        currentImages,
         setCurrentImages,
     } = useTaskData();
     
-    const [showPreview, setShowPreview] = useState(false);
-    const [previewTimer, setPreviewTimer] = useState(null);
     const [showInitialImage, setShowInitialImage] = useState(true);
-    const [imageReloadKey, setImageReloadKey] = useState(Date.now());
 
     /** 
      * Handles changes to the "satisfied" state for the task.
@@ -132,7 +123,6 @@ export default function ImageRatingComponent({ uuid, timer, debugging }) {
                 <ImageDisplayTarget
                     uuid={uuid}
                     taskId={taskId}
-                    key={imageReloadKey}
                 />
 
                 <IterateController uuid={uuid}

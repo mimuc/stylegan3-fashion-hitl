@@ -3,10 +3,15 @@ import { Box, Typography, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useFooter } from "./FooterContext";
 
-export default function Footer() {
+export default function Footer({ debugging }) {
   const { message, clearMessage } = useFooter();
 
   if (!message) return null;
+
+  // If debugging is off and the message is NOT an error, hide it
+  if (!debugging && message.type !== "error") {
+    return null;
+  }
 
   const colorMap = {
     info: "#2196f3",

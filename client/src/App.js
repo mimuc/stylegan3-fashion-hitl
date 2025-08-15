@@ -4,8 +4,10 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { FooterProvider, useFooter } from "./components/FooterContext";
 import Footer from "./components/Footer";
 import ImageRatingComponent from './components/ImageRatingComponent';
+import ImageFreeComponent from './components/ImageFreeComponent';
 import WelcomeComponent from './components/WelcomeComponent';
 import TutorialComponent from './components/TutorialComponent';
+
 
 import { getUUID } from './components/ImageRating/api';
 
@@ -64,11 +66,14 @@ function App() {
               <TutorialComponent uuid={uuid} debugging={debugging}/>
             } />
             <Route path="/rating" element={
-              <ImageRatingComponent timer={timerRef} uuid={uuid}  debugging={debugging} />
+              <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} />
+            } />
+            <Route path="/free" element={
+              <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} />
             } />
           </Routes>
         </Router>
-        <Footer />
+        <Footer debugging={debugging} />
     </FooterProvider>
     </div>
   );
