@@ -121,8 +121,8 @@ def get_user_data_dir(uuid):
 
     Parameters
     ----------
-        uuid : str
-            The UUID of the user.
+    uuid : str
+        The UUID of the user.
 
     Returns
     -------

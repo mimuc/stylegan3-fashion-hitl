@@ -24,7 +24,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const addIteration = () => {
         setCurrentIteration(prev => {
             const next = prev + 1;
-            setTaskAndIteration(taskId, next);
+            setTaskAndIteration(taskId, next, currentImageIndex);
             return next;
         });
     };
@@ -107,6 +107,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         } catch (error) {
             showMessage("Error", `Error sending rating: ${error.message}`, "error");
         }
+        setTaskAndIteration(taskId, currentIteration, currentImageIndex);
     };
 
 

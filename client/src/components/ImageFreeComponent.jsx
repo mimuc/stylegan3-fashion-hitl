@@ -73,16 +73,6 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
             setRatedImages({});
 
             await deleteAllTasks();
-            // Randomize initial images order to reshuffle tasks
-            // try {
-            //     await randomizeInitialImages();
-            /// jsonify({"status": "success", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(0, len(temp_names))]})
-            //     // target image reload by updating cache version & reload key
-            //     try {
-            //         localStorage.setItem('initialsVersion', Date.now().toString());
-            //         setImageReloadKey(Date.now()); // re-render of ImageDisplayTarget
-            //     } catch (e) { }
-            // } catch (e) { /* ignore */ }
 
             const taskData = await createTask(uuid);
 

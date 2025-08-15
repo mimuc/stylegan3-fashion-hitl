@@ -9,23 +9,38 @@ from botorch.sampling import SobolQMCNormalSampler
 from botorch.models.transforms import Normalize, Standardize
 from utils import get_vectors_and_ratings
 
-DEFAULT_LATENT_DIM = 512  
-
 last_task_id = None
 latent_vectors = []
 ratings = []
 
-def optimize(taskID, latent_dim: int = DEFAULT_LATENT_DIM, num_return: int = 4):
+def optimize(taskId, latent_dim, num_return: int = 4):
+    """
+    Optimize the latent space for a given task.
+
+    Parameters
+    ----------
+    taskId: int
+        The ID of the task to optimize.
+    latent_dim: int
+        The dimensionality of the latent space.
+    num_return: int
+        The number of optimized latent vectors to return.
+
+    Returns:
+    -------
+        A list of optimized latent vectors.
+    """
+
     global last_task_id, latent_vectors, ratings
     
     # Reset 
-    if last_task_id != taskID:
+    if last_task_id != taskId:
         latent_vectors.clear()
         ratings.clear()
-        last_task_id = taskID
+        last_task_id = taskId
     
     # load data 
-    task_data = get_vectors_and_ratings(taskID)
+    task_data = get_vectors_and_ratings(taskId)
     vectors = task_data.get("vectors")
     task_ratings = task_data.get("rating")
 

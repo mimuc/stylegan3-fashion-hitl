@@ -53,8 +53,8 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
                 print(f"Debug: Starte Bayesian Optimization für task {task_id} (Typ: {type(task_id)}), Iteration {iteration}")
                 if isinstance(task_id, str):
                     task_id = int(task_id)
-                   
-                z_optimized_list = bo.optimize(task_id) 
+
+                z_optimized_list = bo.optimize(task_id, z_dim=z_dim, num_return=num_images)
                 print(f"Optimierte Vektoren erfolgreich generiert für task {task_id}, Iteration {iteration}")
                 
                 if z_optimized_list:
