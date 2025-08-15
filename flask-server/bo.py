@@ -44,6 +44,8 @@ def optimize(taskId, latent_dim, num_return: int = 4):
     vectors = task_data.get("vectors")
     task_ratings = task_data.get("rating")
 
+    print(vectors, task_ratings)
+
     #random for first iteration
     if not task_ratings or vectors is None:
         return [np.random.randn(1, latent_dim) for _ in range(num_return)]
@@ -121,5 +123,3 @@ def optimize(taskId, latent_dim, num_return: int = 4):
 
     result = [c.detach().numpy()[np.newaxis, :] for c in candidates]
     return result
-
-#optimize(1)

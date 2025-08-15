@@ -475,6 +475,3 @@ def collect_last_images_per_task(images_dir):
     names = [data[2] for task_id, data in sorted(per_task.items())]
     print(names)
     return names
-
-images_dir = "./task-data/images"
-collect_last_images_per_task(images_dir)
