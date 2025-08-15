@@ -12,12 +12,12 @@ gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
 model_path = "models/00040-network-snapshot-010000.pkl" 
 z_dim = 20  # This depends on the model specified in model_path
 
-def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_images=4):
+def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, num_images=4):
     global model_path
     global z_dim
     
     # try:
-    images_dir = ensure_directories()
+    images_dir = ensure_directories(uuid)
     # except Exception as e:
     #     print(f"Fehler beim Sicherstellen des Bildverzeichnisses: {str(e)}")
     #     return {
@@ -126,7 +126,7 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                     # Größe des Bildes überprüfen
                     print(f"Bild erfolgreich dekodiert! Größe: {image.width}x{image.height}")
                     
-                    filename = f"task{task_id}_it{iteration}_img{i}.png"
+                    filename = f"task_{task_id}_it{iteration}_img{i}.png"
                     filepath = os.path.join(images_dir, filename)
                     print(f"Speichere Bild unter {filepath}...")
                     image.save(filepath)
@@ -154,7 +154,7 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
                 # Fallback-Bild erstellen
                 color = (255, 0, 0)  # Rot für Fehler
                 img = Image.new("RGB", (20, 20), color)
-                filename = f"task{task_id}_it{iteration}_img{i}.png"
+                filename = f"task_{task_id}_it{iteration}_img{i}.png"
                 filepath = os.path.join(images_dir, filename)
                 img.save(filepath)
                 print(f"Fallback-Bild erstellt: {filepath}")
@@ -170,27 +170,30 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
    
         # Vektoren für später speichern
         if filenames:  
-            all_vectors = load_task_vectors(task_id)
+            all_vectors = load_task_vectors(uuid, task_id)
             iteration_key = f"it{iteration}"
             all_vectors[iteration_key] = np.array(new_vectors)
-            vectors_filename = save_task_vectors(task_id, all_vectors)
+            vectors_filename = save_task_vectors(uuid, task_id, all_vectors)
 
             return {
+                "status":"success",
+                "message": "Images generated successfully.",
+                "uuid": uuid,
                 "filenames": filenames,
                 "vectors": new_vectors,
                 "vectors_file": vectors_filename,
                 "iteration": iteration,
-                "task_id": task_id,
-                "error": ""
+                "task_id": task_id
             }
         else:
             return {
+                "status":"error",
+                "message": "Could not generate any images.",
                 "filenames": None,
                 "vectors": None,
                 "vectors_file": None,
                 "iteration": iteration,
                 "task_id": task_id,
-                "error": "Cound not generate any images."
             }
 
     

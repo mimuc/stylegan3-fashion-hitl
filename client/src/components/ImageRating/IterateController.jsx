@@ -75,7 +75,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             if (count === 3) {
                 if (data.newImagesAvailable && data.images) {
                     const serverImages = data.images.map(
-                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
+                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
                     );
 
                     // Set everything together in the setTimeout to avoid timing issues
@@ -141,7 +141,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
             if (data[currentIterKey] && data[currentIterKey].images) {
                 const serverImages = data[currentIterKey].images.map(
-                    img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
+                    img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
                 );
                 setCurrentImages(serverImages);
                 setImagesLoaded(true);
@@ -150,7 +150,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                     const imageData = await getInitialImages(uuid, id);
                     if (imageData.error === "" && imageData.images && imageData.images.length > 0) {
                         const serverImages = imageData.images.map(
-                            img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
+                            img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
                         );
                         setCurrentImages(serverImages);
                         setImagesLoaded(true);
@@ -184,7 +184,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 // Bilder mit einer kleinen Verzögerung laden für sanfteren Übergang
                 setTimeout(() => {
                     const serverImages = imageData.images.map(
-                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
+                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
                     );
                     setCurrentImages(serverImages);
                     setImagesLoaded(true);

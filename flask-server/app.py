@@ -106,7 +106,7 @@ def create_task():
   
    # Generiere Bilder 
 
-    initial_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, 0)
+    initial_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, 0)
     print(initial_images_info)
     
     # Initialize Dictionary (iteration 0) 
@@ -177,7 +177,7 @@ def ratings():
     if images_missing:
         print(f"Fehlende Bilder für task {task_id}, Iteration {iteration} erkannt. Generiere neu...")
         try:
-            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, iteration)
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration)
             if images_info and "filenames" in images_info and images_info["filenames"]:
                 task_ratings[iteration_key]["images"] = images_info["filenames"]
                 task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
@@ -234,7 +234,7 @@ def ratings():
 
         if next_iteration_key not in task_ratings:
             print(f"4 Bewertungen erreicht in Iteration {iteration} – starte Iteration {next_iteration}")
-            new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, next_iteration)
+            new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, next_iteration)
 
             task_ratings[next_iteration_key] = {
                 "index": [],
@@ -501,7 +501,7 @@ def get_task_iteration_images(uuid, task_id, iteration):
     if iteration_key not in task_ratings or "images" not in task_ratings[iteration_key] or not task_ratings[iteration_key]["images"]:
         print(f"Keine Bilder für task {task_id}, Iteration {iteration} vorhanden. Generiere neue...")
         try:
-            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, iteration)
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration)
             if images_info and "filenames" in images_info and images_info["filenames"]:
                 # Stelle sicher, dass die Iteration existiert
                 if iteration_key not in task_ratings:
@@ -558,7 +558,7 @@ def get_task_iteration_images(uuid, task_id, iteration):
     if images_missing:
         print(f"Fehlende Bilder für task {task_id}, Iteration {iteration} erkannt. Generiere neu...")
         try:
-            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, iteration)
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration)
             if images_info and "filenames" in images_info and images_info["filenames"]:
                 task_ratings[iteration_key]["images"] = images_info["filenames"]
                 task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
@@ -638,7 +638,7 @@ def get_initial_images():
         error = ""
         try:
             print("Versuche, Bilder vom Generierungsserver zu generieren...")
-            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(task_id, highest_iteration)
+            images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, highest_iteration)
         except Exception as e:
             error = str(e)
             print(f"Error when generating images for task {task_id}, iteration {highest_iteration}: {error}")

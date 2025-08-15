@@ -53,7 +53,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging }) {
         }
 
         // try {
-        const data = await createTask();
+        const data = await createTask(uuid);
         const newTaskId = data.taskId;
 
         setTaskId(newTaskId);
@@ -96,7 +96,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging }) {
             //     } catch (e) { }
             // } catch (e) { /* ignore */ }
 
-            const taskData = await createTask();
+            const taskData = await createTask(uuid);
 
             // Set new task ID first, before loading data
             setTaskId(taskData.taskId);

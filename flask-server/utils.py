@@ -31,7 +31,7 @@ def randomize_target_images(uuid, user_data_dir=None):
         dfImages = pandas.DataFrame(lst, columns=["original"])
         dfImages = dfImages.sample(frac=1, replace=False, ignore_index=True) #.reset_index(drop=True)
         dfImages["Index"] = list(range(len(dfImages)))
-        dfImages["FileName"] = dfImages["Index"].apply(lambda x: f"task_{x}_target.png")
+        dfImages["FileName"] = dfImages["Index"].apply(lambda x: f"task{x}_target.png")
         dfImages.to_csv(randomized_csv_path, index=False)
 
         for i, e in dfImages.iterrows():
@@ -63,10 +63,10 @@ def ensure_directories(uuid, user_data_dir=None):
 
 #  vorhandene Vektoren 
 def load_task_vectors(uuid, task_id):
-    ensure_directories(uuid)
+    user_data_dir = get_user_data_dir(uuid)
     
     vectors_filename = f"task{task_id}_vectors.npy"
-    vectors_filepath = os.path.join(vectors_dir, vectors_filename)
+    vectors_filepath = os.path.join(user_data_dir, "vectors", vectors_filename)
     
   
     if os.path.exists(vectors_filepath):

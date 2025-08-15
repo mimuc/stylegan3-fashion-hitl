@@ -27,6 +27,7 @@ function App() {
   }, []);
 
   const [uuid, setUuid] = useState(null);
+  
   useEffect(() => {
     const queryParams = new URLSearchParams(window.location.search);
     const uuidParam = queryParams.get("uuid");

@@ -2,7 +2,7 @@
 export const getInitialImageForTaskId = (uuid, taskId) => {
 
     // Create image path
-    const taskSpecificPath = `/api/images/${uuid}/task_${taskId}_target.png`;
+    const taskSpecificPath = `/api/images/${uuid}/task${taskId}_target.png`;
 
     // Get current cache-busting version 
     let cacheVersion;
