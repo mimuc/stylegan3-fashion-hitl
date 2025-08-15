@@ -27,25 +27,27 @@ function App() {
   }, []);
 
   const [uuid, setUuid] = useState(null);
-  
+  let hasRequestedUUID = false;
+
   useEffect(() => {
-    const queryParams = new URLSearchParams(window.location.search);
-    const uuidParam = queryParams.get("uuid");
-    console.log("UUID from URL:", uuidParam);
+    if (hasRequestedUUID) return;
+    hasRequestedUUID = true;
+
+    const qp = new URLSearchParams(window.location.search);
+    const uuidParam = qp.get("uuid");
     if (uuidParam) {
       setUuid(uuidParam);
-    } else {
-      try {
-        getUUID().then(data => {
-          console.log("Fetched UUID:", data);
-          setUuid(data.uuid);
-          window.location.href = `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=1&iteration=0`;
-        });
-      } catch (error) {
-        console.error('Error fetching UUID:', error);
-      }
+      return;
     }
+    getUUID()
+      .then(data => {
+        setUuid(data.uuid);
+        window.location.href =
+          `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=1&iteration=0`;
+      })
+      .catch(err => console.error("Error fetching UUID:", err));
   }, []);
+
 
   return (
     <div className="App">

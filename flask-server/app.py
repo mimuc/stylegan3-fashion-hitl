@@ -50,8 +50,6 @@ def get_uuid():
     else:
         ensure_directories(new_uuid)
         return jsonify({"status": "success",  "uuid": new_uuid }), 200
-    # except Exception as e:
-    #     return jsonify({"status": "error", "message": f"An error occurred: {str(e)}"}), 200
 
 @app.route('/api/members', methods=['GET'])
 def get_members():
