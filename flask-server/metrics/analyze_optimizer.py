@@ -46,7 +46,7 @@ class BOAnalyzer:
             "mean_ratings": []                
         }
 
-    def load_task_data(self, task_id):
+    def load_task_data(self, uuid, task_id):
         """Lädt die Daten für eine bestimmte Task.
         
         Args:
@@ -56,8 +56,8 @@ class BOAnalyzer:
             bool: True wenn Daten erfolgreich geladen wurden, sonst False
         """
         print(f"Lade Daten für Task {task_id}...")
-        task_data = get_vectors_and_ratings(task_id)
-        
+        task_data = get_vectors_and_ratings(uuid, task_id)
+
         if not task_data or "vectors" not in task_data or "rating" not in task_data:
             print(f"Keine gültigen Daten für Task {task_id} gefunden.")
             return False

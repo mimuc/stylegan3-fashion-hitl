@@ -8,6 +8,11 @@ import numpy as np
 import pandas
 
 
+import logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
 '''Utility functions for managing task data and ratings in a Flask server application.
 This module provides functions to handle task ratings, load and save task data, and manage task directories.
 '''
@@ -66,25 +71,47 @@ def ensure_directories(uuid, user_data_dir=None):
 
     return images_dir
 
-#  vorhandene Vektoren 
 def load_task_vectors(uuid, task_id):
+    """
+    Loads the task vectors from a NumPy file for a specific user, task.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    task_id : int
+        The ID of the task.
+
+    Returns
+    -------
+    dict
+        The task vectors data.
+    """
     user_data_dir = get_user_data_dir(uuid)
-    
+
     vectors_filename = f"task{task_id}_vectors.npy"
     vectors_filepath = os.path.join(user_data_dir, "vectors", vectors_filename)
-    
-  
+
     if os.path.exists(vectors_filepath):
-       
         vectors_data = np.load(vectors_filepath, allow_pickle=True).item()
         return vectors_data
-       
     else:
-       
         return {}
 
 def save_task_vectors(uuid, task_id, vectors_data):
-    # Verwende task-data/vectors statt flask-server/vectors
+    """
+    Saves the task vectors to a NumPy file for a specific user and task.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    task_id : int
+        The ID of the task.
+    vectors_data : dict
+        The task vectors data to save.
+    """
+
     user_data_dir = get_user_data_dir(uuid)
     vectors_dir = os.path.join(user_data_dir, "vectors")
     os.makedirs(vectors_dir, exist_ok=True)
@@ -185,10 +212,10 @@ def load_task_ratings(uuid, task_id):
                 # gebe Daten zurück
                 return data
             except json.JSONDecodeError:
-                print(f"Fehler beim Laden der JSON-Datei für task {task_id}, erstelle neue Struktur")
+                logger.error(f"Fehler beim Laden der JSON-Datei für task {task_id}, erstelle neue Struktur")
                 return {}
     else:
-        print(f"Datei {ratings_file} existiert nicht, erstelle neue")
+        logger.info(f"Datei {ratings_file} existiert nicht, erstelle neue")
         # Datei mit Grundstruktur
         data = {}
         with open(ratings_file, 'w') as f:
@@ -319,114 +346,74 @@ def get_current_task_id(uuid):
 
 
 def get_vectors_and_ratings(uuid, taskId):
-    # acces task data dir
+    """
+    Get the vectors and ratings for a specific task from one user.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    taskId : int
+        The ID of the task.
+
+    Returns
+    -------
+    dict
+        A dictionary containing the vectors and ratings for the specified task.
+    """
     user_data_dir = get_user_data_dir(uuid)
     #suche task data 
     json_path = os.path.join(user_data_dir, f"task{taskId}.json")
-    print(f"Suche JSON-Datei: {json_path}")
-    if not os.path.exists(json_path):
-        raise FileNotFoundError(f"Benutzerdatei nicht gefunden: {json_path}")
     
+    if not os.path.exists(json_path):
+        logger.error(f"task file of user {uuid} not found: {json_path} ")
+        return None
+
     with open(json_path,'r') as f:
-        #task data = json inhalt
         task_data = json.load(f)
         
-    iterations = [int(key.replace("it", "")) for key in task_data.keys() 
-                  if key.startswith("it")]
-    max_iteration = max(iterations) if iterations else 0
-    rating_key = f"it{max_iteration}"
-    if rating_key not in task_data:
-        raise ValueError(f"No data for {max_iteration} found.")
-    
-    ratings = task_data[rating_key].get("rating", [])
-    print(f"Geladene Bewertungen aus {rating_key}: {ratings}")
+    # iterations = [int(key.replace("it", "")) for key in task_data.keys() 
+    #               if key.startswith("it")]
+    # max_iteration = max(iterations) if iterations else 0
+    # rating_key = f"it{max_iteration}"
+    # if rating_key not in task_data:
+    #     raise ValueError(f"No data for {max_iteration} found.")
 
-    # Für die Vektoren verwenden wir die maximale Iteration 
-    # (damit Bewertungen und Vektoren der gleichen Iteration entsprechen)
-    iteration_key = f"it{max_iteration}"
-    vectors_filename = task_data.get("vectors_file", f"task{taskId}_vectors.npy")
-    
-    # Suche nur im task-data/vectors Verzeichnis
-    vectors_dir = os.path.join(get_user_data_dir(uuid), "vectors")
-    vectors_path = os.path.join(vectors_dir, vectors_filename)
-    print(f"Suche nach Vektordatei: {vectors_path}")
-    
-    if not os.path.exists(vectors_path):
-        raise ValueError(f"Vektordatei {vectors_filename} nicht gefunden in: {vectors_path}")
-    
-    # Überprüfe die Dateiendung, um die richtige Ladefunktion zu verwenden
-    if vectors_path.endswith('.npy'):
-        # .npy Datei - ein einzelnes Array oder Dictionary
-        loaded_data = np.load(vectors_path, allow_pickle=True)
-        print(f"Vektordatei geladen. Typ: {type(loaded_data)}")
-        
-        # Wenn es ein Dictionary ist (oft bei .npy der Fall wenn item() verwendet wurde)
-        if isinstance(loaded_data, np.ndarray) and loaded_data.dtype == np.dtype('O'):
-            try:
-                # Versuchen, es als Dictionary zu behandeln
-                vectors_dict = loaded_data.item()
-                print(f"Vektordatei enthält ein Dictionary mit Schlüsseln: {list(vectors_dict.keys())}")
-                
-                if iteration_key in vectors_dict:
-                    print(f"Verwende Vektoren aus Iteration {iteration_key}")
-                    vectors = vectors_dict[iteration_key]
-                else:
-                    # Versuchen, das erste Element zu nehmen, wenn kein passender Schlüssel gefunden wird
-                    # Das ist eine Notlösung, wenn die Datenstruktur nicht wie erwartet ist
-                    if isinstance(vectors_dict, dict) and len(vectors_dict) > 0:
-                        first_key = list(vectors_dict.keys())[0]
-                        vectors = vectors_dict[first_key]
-                        print(f"Warnung: Iteration {iteration_key} nicht gefunden, verwende {first_key}")
-                    else:
-                        vectors = loaded_data  # Fallback: Verwende das ganze Array
-                        print("Verwende das gesamte Array als Fallback")
-            except (ValueError, TypeError) as e:
-                # Wenn es kein Dictionary ist, verwende es direkt
-                print(f"Fehler beim Verarbeiten des Dictionary: {e}")
-                vectors = loaded_data
+    all_iterations = [int(key.replace("it", "")) for key in task_data.keys() if key.startswith("it")]
+    all_iterations.sort()
+    logger.info(f"Current Iterations for taskId {taskId}: {all_iterations}")
+
+    raw_vectors = load_task_vectors(uuid, taskId)
+
+    all_ratings = []
+    all_vectors = []
+    for iteration in all_iterations:
+        key = f"it{iteration}"
+        data = task_data.get(key, None)
+        if data is None:
+            logger.warning(f"Data found of iteration {iteration} in task {taskId} is None")
+            continue
+
+        if key not in raw_vectors:
+            logger.warning(f"No raw vector found for iteration {iteration} in task {taskId}")
+            continue
+
+        if "rating" in data:
+            for i in range(len(data["rating"])):
+                #try:
+                v = raw_vectors[key][i]
+                all_ratings.append(data["rating"][i])
+                all_vectors.append(v)
+                # except IndexError as e:
+                #     print(f"IndexError: {e}")
         else:
-            # Wenn es ein einfaches Array ist, verwende es direkt
-            print("Vektordatei enthält ein einfaches Array")
-            vectors = loaded_data
-    else:
-        # .npz Datei - mehrere Arrays mit Schlüsseln
-        npz_data = np.load(vectors_path, allow_pickle=True)
-        if iteration_key in npz_data:
-            vectors = npz_data[iteration_key]
-        else:
-            # Wenn der erwartete Schlüssel nicht existiert, versuche den ersten Schlüssel
-            if len(npz_data.files) > 0:
-                vectors = npz_data[npz_data.files[0]]
-            else:
-                raise ValueError(f"Keine Vektoren für Iteration {iteration_key} in der Datei gefunden.")
-    
-    # Test
-    print(f"Bewertungen vor Rückgabe: {ratings}")
-    print(f"Typ der Vektoren: {type(vectors)}")
-    if hasattr(vectors, 'shape'):
-        print(f"Form der Vektoren: {vectors.shape}")
-    elif isinstance(vectors, list):
-        print(f"Länge der Vektorliste: {len(vectors)}")
-    
-    # Ratings not empty check
-    if not ratings and iteration_key == f"it{max_iteration}" and max_iteration > 0:
-        # Load ratings from the previous iteration if available
-        prev_iteration = max_iteration - 1
-        prev_iteration_key = f"it{prev_iteration}"
-        if prev_iteration_key in task_data:
-            ratings = task_data[prev_iteration_key].get("rating", [])
-            print(f"Keine Bewertungen in {iteration_key} gefunden, verwende stattdessen {prev_iteration_key}: {ratings}")
-    
-    result = {
-        "rating": ratings,
-        "vectors": vectors,
-        "current_iteration": max_iteration
+            logger.warning(f"No data found for iteration {iteration} in task {taskId} which should exist")
+
+    return {
+        "rating": all_ratings,
+        "vectors": all_vectors,
+        "current_iteration": max(all_iterations)
     }
-    
-    print(f"Loaded Values: {ratings}")
-    print(f"Amount vectors: {len(vectors) if isinstance(vectors, list) or (hasattr(vectors, 'shape') and len(vectors.shape) > 0) else 'nicht zählbar (kein Array)'}")
-    
-    return result
 
 
 def collect_last_images_per_task(images_dir):
@@ -473,5 +460,5 @@ def collect_last_images_per_task(images_dir):
 
     # Liste der Dateinamen nach Task-ID sortiert
     names = [data[2] for task_id, data in sorted(per_task.items())]
-    print(names)
+    logger.info(names)
     return names

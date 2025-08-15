@@ -119,6 +119,7 @@ def generate_image():
             
         else:
             data = request.get_json()
+            # ToDo: Fix to not do random but return an error.
             z = np.array(data.get('latent_vector', np.random.randn(1, z_dim)))
             if z.shape != (1, z_dim):
                 return jsonify({

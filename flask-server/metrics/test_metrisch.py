@@ -1,5 +1,5 @@
 def optimize_metric(taskID, num_new_vectors=4, noise_std=0.03):
-    task_data = get_vectors_and_ratings(taskID)
+    task_data = get_vectors_and_ratings(uuid, taskID)
     vectors = task_data.get("vectors")
     ratings = task_data.get("rating")
 

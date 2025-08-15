@@ -1,27 +1,34 @@
+import random
 import torch
 import numpy as np
 from botorch.models import SingleTaskGP
 from botorch.fit import fit_gpytorch_mll
 from gpytorch.mlls import ExactMarginalLogLikelihood
 from botorch.optim import optimize_acqf
-from botorch.acquisition.monte_carlo import qNoisyExpectedImprovement
+
+#from botorch.acquisition.monte_carlo import qNoisyExpectedImprovement
+# qNoisyExpectedImprovement has known numerical issues that lead to suboptimal optimization performance. It is strongly recommended to simply replace qNoisyExpectedImprovement --> qLogNoisyExpectedImprovement instead, which fixes the issues and has the same API. See https://arxiv.org/abs/2310.20708 for details.
+from botorch.acquisition.logei import qLogNoisyExpectedImprovement
+
 from botorch.sampling import SobolQMCNormalSampler
 from botorch.models.transforms import Normalize, Standardize
 from utils import get_vectors_and_ratings
 
-last_task_id = None
-latent_vectors = []
-ratings = []
+import logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
-def optimize(taskId, latent_dim, num_return: int = 4):
+def optimize(uuid, taskId, z_dim, num_return: int = 4):
     """
     Optimize the latent space for a given task.
 
     Parameters
     ----------
+    uuid: str
+        The UUID of the user.
     taskId: int
         The ID of the task to optimize.
-    latent_dim: int
+    z_dim: int
         The dimensionality of the latent space.
     num_return: int
         The number of optimized latent vectors to return.
@@ -31,49 +38,44 @@ def optimize(taskId, latent_dim, num_return: int = 4):
         A list of optimized latent vectors.
     """
 
-    global last_task_id, latent_vectors, ratings
-    
-    # Reset 
-    if last_task_id != taskId:
-        latent_vectors.clear()
-        ratings.clear()
-        last_task_id = taskId
-    
     # load data 
-    task_data = get_vectors_and_ratings(taskId)
-    vectors = task_data.get("vectors")
+    task_data = get_vectors_and_ratings(uuid, taskId)
+    lstVectors = task_data.get("vectors")
     task_ratings = task_data.get("rating")
 
-    print(vectors, task_ratings)
+    logger.info(f"Len Vectors: {len(lstVectors) if lstVectors is not None else 0}, Len Ratings: {len(task_ratings) if task_ratings is not None else 0}")
 
-    #random for first iteration
-    if not task_ratings or vectors is None:
-        return [np.random.randn(1, latent_dim) for _ in range(num_return)]
+    if task_ratings is None or lstVectors is None:
+        logger.error(f"Task ratings or lstVectors are None")
+        return []
+
+    if len(lstVectors) != len(task_ratings):
+        logger.error(f"lstVectors and ratings length mismatch: {len(lstVectors)} vs {len(task_ratings)}")
+        return []
 
     # fit form (N,1,D)->(N,D), code is expecting it to not have one dummy dimension
-    if hasattr(vectors, 'shape') and len(vectors.shape) == 3 and vectors.shape[1] == 1:
-        vectors = vectors.reshape(vectors.shape[0], vectors.shape[2])
+    if hasattr(lstVectors, 'shape') and len(lstVectors.shape) == 3 and lstVectors.shape[1] == 1:
+        lstVectors = lstVectors.reshape(lstVectors.shape[0], lstVectors.shape[2])
 
     # new pairs to avoid duplicates and errors
+    lstVectorsTensor = []
     for idx, rating_value in enumerate(task_ratings):
         if rating_value is not None and rating_value != "NaN":
-            try:
-                vec = np.array(vectors[idx])
-                if vec.shape[-1] != latent_dim:
-                    continue
-                tvec = torch.tensor(vec, dtype=torch.float)
-                r = float(rating_value)
-                latent_vectors.append(tvec)
-                ratings.append(r)
-            except (ValueError, IndexError):
-                continue
-    
-    #Check for the amount of existing vectors
-    if len(latent_vectors) < 2:
-        return [np.random.randn(1, latent_dim) for _ in range(num_return)]
+            vec = np.array(lstVectors[idx]).flatten()
+            if vec.shape[-1] != z_dim:
+                logger.error(f"Vector shape mismatch: {vec.shape[-1]} vs {z_dim}")
+                return []
+            
+            tvec = torch.tensor(vec, dtype=torch.double)
+            lstVectorsTensor.append(tvec)
 
-    train_x = torch.stack(latent_vectors)
-    train_y = torch.tensor(ratings, dtype=torch.float).unsqueeze(-1)
+    #Check for the amount of existing vectors
+    if len(lstVectorsTensor) < 2:
+        logger.warning(f"Not enough samples for optimization: {len(lstVectorsTensor)}")
+        return []
+
+    train_x = torch.stack(lstVectorsTensor)
+    train_y = torch.tensor(task_ratings, dtype=torch.double).unsqueeze(-1)
 
     # Dynamic bounds 
     # Find highest rating 
@@ -93,6 +95,7 @@ def optimize(taskId, latent_dim, num_return: int = 4):
     x_max = torch.clamp(train_x.max(dim=0)[0] + std_factor * x_std, max=4.0)
     bounds = torch.stack([x_min, x_max])
 
+    logger.info(f"train_x: {train_x.shape}, train_y: {train_y.shape}")
     # GP Model
     model = SingleTaskGP(train_x, train_y, input_transform=Normalize(d=train_x.shape[1]), outcome_transform=Standardize(m=1))
     mll = ExactMarginalLogLikelihood(model.likelihood, model)
@@ -100,7 +103,7 @@ def optimize(taskId, latent_dim, num_return: int = 4):
 
     # Acquisition Function
     sampler = SobolQMCNormalSampler(torch.Size([128]))
-    acq_function = qNoisyExpectedImprovement(model=model, X_baseline=train_x, sampler=sampler)
+    acq_function = qLogNoisyExpectedImprovement(model=model, X_baseline=train_x, sampler=sampler)
 
     # Optimierung
     candidates, _ = optimize_acqf(
@@ -113,11 +116,9 @@ def optimize(taskId, latent_dim, num_return: int = 4):
         sequential=True,
     )
     
-    import random
-
     # ca every 3rd iteration insert a random vector, for controlled increase ef exploration 
     if random.random() < 0.30:
-        rnd = (torch.rand(latent_dim) * (x_max - x_min) + x_min).to(train_x.dtype)
+        rnd = (torch.rand(z_dim) * (x_max - x_min) + x_min).to(train_x.dtype)
         candidates[-1] = rnd
 
 
