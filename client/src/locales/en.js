@@ -13,3 +13,19 @@ export const taskSteps = [
 ];
 
 export const buttonStartText = "Start";
+
+export const textTargetDress = "Target Dress";
+export const textNewDress = "New Designed Dress";
+
+export const confirmSatisfiedQuesion = "Are you sure you are satisfied with the current results?";
+export const confirmSatisfiedButtonCancel = "Cancel";
+export const confirmSatisfiedButtonConfirm = "Confirm";
+
+export const textTaskStatementTarget = "The new designed dress is exactly the same as the target dress.";
+export const textTaskStatementFree = "The dress is exactly the same than the imagined dress described in text form.";
+
+
+export const textRatingAgree = "Strongly Agree"
+export const textRatingDisagree = "Strongly Disagree";
+export const buttonSubmitFeedback = "Submit Feedback";
+export const buttonConfirmSatisfied = "I am Satisfied";

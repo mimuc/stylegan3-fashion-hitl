@@ -1,47 +1,76 @@
-import React, { useState, useEffect } from 'react';
-import { getInitialImageForTaskId } from './utils';
+import React, { useEffect, useState } from "react";
+import { getInitialImageForTaskId } from "./utils";
+import { Box, CircularProgress, Typography } from "@mui/material";
+import {textTargetDress} from "../../locales/en";
 
-const ImageDisplayTarget = ({
-    taskId
-}) => {
-    const [fadeIn, setFadeIn] = useState(false);
+const ImageDisplayTarget = ({ taskId}) => {
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(false);
+  const [src, setSrc] = useState("");
 
-    // smooth transition effect
-    useEffect(() => {
-        setFadeIn(false);
-        const timer = setTimeout(() => {
-            setFadeIn(true);
-        }, 50); // Short delay for fade effect
-        return () => clearTimeout(timer);
-    }, [taskId]);
+  // Update src and reset state when taskId changes
+  useEffect(() => {
+    if (taskId) {
+      const newSrc = getInitialImageForTaskId(taskId);
 
-    return (
-        <div className='targetImageContainer'>
-            <h2>Target Dress</h2>
-            {taskId ? (
-                <img
-                    className='targetImage'
-                    src={getInitialImageForTaskId(taskId)[0]}
-                    alt={`Target Image for Task ${taskId}`}
-                    style={{
-                        transition: 'opacity 0.5s ease-in-out',
-                        opacity: fadeIn ? 1 : 0.5 
-                    }}
-                    onError={(e) => {
-                        console.error("Fehler beim Laden des Bildes:", e);
-                        e.target.src = getInitialImageForTaskId(taskId)[0] + "?reload=" + new Date().getTime();
-                    }}
-                />
-            ) : (
-                <div className='targetImage' style={{
-                        transition: 'opacity 0.5s ease-in-out',
-                        opacity: fadeIn ? 1 : 0.5 
-                    }}>
-                    Loading...
-                </div>
-            )}
-        </div>
-    );
+      console.debug("[ImageDisplayTarget] taskId:", taskId);
+      console.debug("[ImageDisplayTarget] generated src:", newSrc);
+
+      setLoaded(false);
+      setError(false);
+      setSrc(newSrc);
+
+      // Preload image to trigger load/error events (even from cache)
+      const img = new Image();
+      img.src = newSrc;
+
+      img.onload = () => {
+        console.debug("[ImageDisplayTarget] onload fired:", newSrc);
+        setSrc(newSrc);
+        setLoaded(true);
+      };
+
+      img.onerror = (ev) => {
+        console.error("[ImageDisplayTarget] onerror fired for:", newSrc, ev);
+        setError(true);
+      };
+    } else {
+      console.debug("[ImageDisplayTarget] no taskId — resetting state");
+      setLoaded(false);
+      setError(false);
+      setSrc("");
+    }
+  }, [taskId]);
+
+  return (
+    <Box className="targetImageContainer">
+      <Typography variant="h6" sx={{ mb: 1 }}>
+        {textTargetDress}
+      </Typography>
+
+      <Box className="targetImageBox">
+        {/* Spinner while loading */}
+        {!loaded && !error && <CircularProgress className="targetImage" />}
+
+        {/* Show image once loaded */}
+        {loaded && !error && (
+          <Box
+            className="targetImage"
+            component="img"
+            src={src}
+            alt={`Target Image for Task ${taskId}`}
+          />
+        )}
+
+        {/* Show error message if loading fails */}
+        {error && (
+          <Typography color="error" variant="body2">
+            Failed to load image.
+          </Typography>
+        )}
+      </Box>
+    </Box>
+  );
 };
 
 export default ImageDisplayTarget;

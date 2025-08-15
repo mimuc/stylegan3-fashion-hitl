@@ -1,47 +1,64 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
+import { Box, CircularProgress, Typography } from "@mui/material";
+import {textNewDress} from "../../locales/en";
 
-const ImageDisplay = ({
-    currentImages,
-    currentImageIndex
-}) => {
-    const [fadeIn, setFadeIn] = useState(false);
+const ImageDisplay = ({ currentImages, currentImageIndex }) => {
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(false);
+  const [src, setSrc] = useState("");
 
-    // Effect for smooth transition when changing images
-    useEffect(() => {
-        setFadeIn(false);
-        const timer = setTimeout(() => {
-            setFadeIn(true);
-        }, 50); // Short delay for fade effect
-        return () => clearTimeout(timer);
-    }, [currentImageIndex, currentImages]);
+  // Load new image whenever index or list changes
+  useEffect(() => {
+    if (
+      currentImages &&
+      currentImages.length > 0 &&
+      currentImages[currentImageIndex]
+    ) {
 
-    return (
-        <div className='newImageContainer'>
-            <h2>New Designed Dress</h2>
-            {currentImages && currentImages.length > 0 && currentImages[currentImageIndex] ? (
-                <img className='newImage'
-                    src={currentImages[currentImageIndex]}
-                    alt={`Bild ${currentImageIndex + 1}`}
-                    style={{
-                        transition: 'opacity 0.5s ease-in-out',
-                        opacity: fadeIn ? 1 : 0.5
-                    }}
-                    onError={(e) => {
-                        console.error("Fehler beim Laden des Bildes:", e);
-                        e.target.src = currentImages[currentImageIndex] + "?reload=" + new Date().getTime();
-                    }}
-                />
-            ) : (
-                <div className='newImage'
-                    style={{
-                        transition: 'opacity 0.5s ease-in-out',
-                        opacity: fadeIn ? 1 : 0.5
-                    }}>
-                    Loading...
-                </div>
-            )}
-        </div>
-    );
+      const newSrc = currentImages[currentImageIndex];
+
+      console.debug("[ImageDisplay] generated src:", newSrc);
+
+      setLoaded(false);
+      setError(false);
+      setSrc(newSrc);
+
+      // Preload to trigger load/error
+      const img = new Image();
+      img.src = newSrc;
+      img.onload = () => setLoaded(true);
+      img.onerror = () => setError(true);
+    } else {
+      setLoaded(false);
+      setError(false);
+      setSrc("");
+    }
+  }, [currentImageIndex, currentImages]);
+
+  return (
+    <Box className="ratingImageContainer">
+      <Typography variant="h6" sx={{ mb: 1 }}>
+        {textNewDress}
+      </Typography>
+
+      <Box className="ratingImageBox">
+        {!loaded && !error && <CircularProgress />}
+        {loaded && !error && (
+          <Box
+            className="ratingImage"
+            component="img"
+            src={src}
+            alt={`Rating Image ${currentImageIndex + 1}`}
+          />
+        )}
+        {error && (
+          <Typography color="error" variant="body2">
+            Failed to load image.
+          </Typography>
+        )}
+      </Box>
+    </Box>
+  );
 };
 
 export default ImageDisplay;

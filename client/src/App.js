@@ -1,6 +1,8 @@
 import './App.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { FooterProvider } from "./components/FooterContext";
+import Footer from "./components/Footer";
 import ImageRatingComponent from './components/ImageRatingComponent';
 import WelcomeComponent from './components/WelcomeComponent';
 import TutorialComponent from './components/TutorialComponent';
@@ -53,19 +55,22 @@ function App() {
       <div className="App-Header">
         <strong>AI-Dress Designer: Couture Revée</strong>
       </div>
-      <Router>
-        <Routes>
-          <Route path="/" element={
-            <WelcomeComponent  uuid={uuid} debugging={debugging}/>
-          } />
-          <Route path="/tutorial" element={
-            <TutorialComponent uuid={uuid} debugging={debugging}/>
-          } />
-          <Route path="/rating" element={
-            <ImageRatingComponent timer={timerRef} uuid={uuid}  debugging={debugging} />
-          } />
-        </Routes>
-      </Router>
+      <FooterProvider>
+        <Router>
+          <Routes>
+            <Route path="/" element={
+              <WelcomeComponent  uuid={uuid} debugging={debugging}/>
+            } />
+            <Route path="/tutorial" element={
+              <TutorialComponent uuid={uuid} debugging={debugging}/>
+            } />
+            <Route path="/rating" element={
+              <ImageRatingComponent timer={timerRef} uuid={uuid}  debugging={debugging} />
+            } />
+          </Routes>
+        </Router>
+        <Footer />
+    </FooterProvider>
     </div>
   );
 }

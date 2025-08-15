@@ -4,12 +4,13 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { Box } from "@mui/material";
 
 const TaskControls = ({
+    taskId,
     onResetTasks
 }) => {
     return (
         <Box className="debugBox" id='taskControls'>
             <Typography variant="body1" component="p" sx={{ mb: 2 }}>
-                Debugging Enabled
+                Debugging Enabled (Task: {taskId})
             </Typography>
             <Button
                 onClick={onResetTasks}

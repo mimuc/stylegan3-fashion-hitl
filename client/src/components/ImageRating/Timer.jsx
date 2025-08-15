@@ -10,7 +10,7 @@ const createTimer = () => {
         duration = 0; // Reset duration when starting
         intervalId = setInterval(() => {
             duration++;
-            console.log("Duration:", duration, "Sekunden");
+            // console.log("Duration:", duration, "Sekunden");
         }, 1000);
         console.log("Timer started");
     };

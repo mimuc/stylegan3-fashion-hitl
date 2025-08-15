@@ -1,23 +1,24 @@
 import React from 'react';
-import { Button } from '@mui/material';
+import { Button, Typography } from '@mui/material';
 import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
 
 import { ConfirmDialog } from './ConfirmDialog';
 
+import {buttonSubmitFeedback, buttonConfirmSatisfied} from '../../locales/en';
 
-const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask, taskId }) => {
 
-  const [satisfy, setSatisfy] = React.useState(false)
+const RatingInput = ({ setNewRating, onSubmitRating, onSatisfyChange, textTaskStatement }) => {
+
+  const [satisfyDialog, setSatisfyDialog] = React.useState(false);
   return (
     <div className='ratingInputContainer'>
-      {taskId === "13" || taskId === 13 ? (
-        <p>The dress is exactly the same than the imagined dress described in text form.</p>
-      ) : (
-        <p>The new designed dress is exactly the same as the target dress.</p>
-      )}
+      <Typography variant="body1" component="p" sx={{ mb: 2 }}>
+        {textTaskStatement}
+      </Typography>
+
       <div style={{ width: '100%' }}>
-        <DiscreteSlider onChange={(value) => setNewRating(value)} value={newRating} />
+        <DiscreteSlider onChange={(value) => setNewRating(value)} value="50" />
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
@@ -26,24 +27,24 @@ const RatingInput = ({ newRating, setNewRating, onSubmitRating, onCreateNewTask,
           onClick={onSubmitRating}
           variant="contained"
         >
-          Confirm Rating
+          {buttonSubmitFeedback}
         </Button>
         <Button
           style={{ backgroundColor: '#ffffff', color: 'black' }}
-          onClick={() => setSatisfy(true)}
+          onClick={() => setSatisfyDialog(true)}
           variant="contained"
           startIcon={<CheckroomIcon />}
         >
-          I am Satisfied
+          {buttonConfirmSatisfied}
         </Button>
       </div>
 
       <ConfirmDialog
-        open={satisfy}
-        cancel={() => setSatisfy(false)}
+        open={satisfyDialog}
+        cancel={() => setSatisfyDialog(false)}
         confirm={() => {
-          setSatisfy(false)
-          onCreateNewTask()
+          setSatisfyDialog(false);
+          onSatisfyChange(true);
         }}
       />
     </div>

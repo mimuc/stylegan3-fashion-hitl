@@ -1,18 +1,7 @@
 export const getInitialImageForTaskId = (taskId) => {
-    
-    let taskIdToUse = taskId;
-    if (!taskIdToUse) {
-        try {
-            const fromUrl = new URLSearchParams(window.location.search).get("taskid");
-            const parsed = parseInt(fromUrl, 10);
-            taskIdToUse = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-        } catch {
-            taskIdToUse = 1;
-        }
-    }
 
     // Create image path
-    const taskSpecificPath = `/initial_images/${taskIdToUse}.png`;
+    const taskSpecificPath = `/initial_images/${taskId}.png`;
 
     // Get current cache-busting version 
     let cacheVersion;
@@ -26,8 +15,8 @@ export const getInitialImageForTaskId = (taskId) => {
     const cacheBustedPath = `${taskSpecificPath}?v=${cacheVersion}`;
 
     // return the array with the image path
-    console.log(`Initial image for Task ${taskIdToUse}: ${cacheBustedPath}`);
-    return [cacheBustedPath];
+    console.log(`Initial image for Task ${taskId}: ${cacheBustedPath}`);
+    return cacheBustedPath;
 };
 
 export const updateUrlWithTaskAndIteration = (taskId, iteration) => {
