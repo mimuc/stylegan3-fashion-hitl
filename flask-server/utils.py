@@ -7,18 +7,28 @@ import re
 import numpy as np
 import pandas
 
-
 import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-
-'''Utility functions for managing task data and ratings in a Flask server application.
+"""
+Utility functions for managing task data and ratings in a Flask server application.
 This module provides functions to handle task ratings, load and save task data, and manage task directories.
-'''
+"""
 
 def randomize_target_images(uuid, user_data_dir=None):
-    
+    """
+    Randomizes the target images for a user by copying them to their user data directory
+    with new filenames.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    user_data_dir : str, optional
+        The path to the user data directory. If not provided, it will be determined based on the UUID.
+
+    """
     dir_target_images="img_targets"
 
     if user_data_dir is None:
@@ -122,8 +132,6 @@ def save_task_vectors(uuid, task_id, vectors_data):
     np.save(vectors_filepath, vectors_data)
     return vectors_filename
 
-
-## both app.py and bayes.py
 def get_task_data_dir():
     """
     Returns the directory where task data is stored.
@@ -203,25 +211,132 @@ def load_task_ratings(uuid, task_id):
     if os.path.exists(ratings_file):
         with open(ratings_file, 'r') as f:
             try:
-                #lese
                 data = json.load(f)
                 
-                #  nicht? dann erstelle Leeres
                 if not data:
-                    data = {}
-                # gebe Daten zurück
-                return data
+                    return {}
+                else:
+                    return data
             except json.JSONDecodeError:
-                logger.error(f"Fehler beim Laden der JSON-Datei für task {task_id}, erstelle neue Struktur")
+                logger.error(f"Error decoding JSON from {ratings_file}")
                 return {}
     else:
-        logger.info(f"Datei {ratings_file} existiert nicht, erstelle neue")
-        # Datei mit Grundstruktur
+        logger.info(f"File {ratings_file} does not exist, creating new one")
+        # Create file with basic structure
         data = {}
         with open(ratings_file, 'w') as f:
-            # Leere Struktur als json geschrieben mit zwei Einrückungen für bessere Lesbarkeit
+            # Write empty structure as json with two indentations for better readability
             json.dump(data, f, indent=2)
         return data
+
+def save_task_ratings(uuid, task_id, ratings):
+    """
+    Save the rating from the user with user id `uuid` for the task with the task id `task_id`
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    task_id : int
+        The ID of the task.
+    ratings : list
+        The ratings to be saved.
+    """
+    ratings_file = get_task_ratings_file(uuid, task_id)
+    with open(ratings_file, 'w') as f:
+        json.dump(ratings, f, indent=2)
+        
+def get_current_task_id(uuid):
+    """
+    Get the current task ID for a user.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+
+    Returns
+    -------
+    int
+        The current task ID for the user.
+    """
+    user_data_dir = get_user_data_dir(uuid)
+
+    # Alle JSON-Dateien im Verzeichnis finden
+    json_files = [f for f in os.listdir(user_data_dir) if f.endswith('.json')]
+
+    # Regulärer Ausdruck, um Dateien im Format "taskX.json" zu finden und X zu extrahieren
+    task_ids = []
+    pattern = re.compile(r'task(\d+)\.json')
+
+    for filename in json_files:
+        match = pattern.match(filename)
+        if match:
+            task_id = int(match.group(1))
+            task_ids.append(task_id)
+            
+    return max(task_ids) if task_ids else 0
+
+
+def get_vectors_and_ratings(uuid, taskId):
+    """
+    Get the vectors and ratings for a specific task from one user.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    taskId : int
+        The ID of the task.
+
+    Returns
+    -------
+    dict
+        A dictionary containing the vectors and ratings for the specified task.
+    """
+    user_data_dir = get_user_data_dir(uuid)
+    
+    # Get Task Information
+    json_path = os.path.join(user_data_dir, f"task{taskId}.json")
+    if not os.path.exists(json_path):
+        logger.error(f"task file of user {uuid} not found: {json_path} ")
+        return None
+
+    with open(json_path,'r') as f:
+        task_data = json.load(f)
+
+    all_iterations = [int(key.replace("it", "")) for key in task_data.keys() if key.startswith("it")]
+    all_iterations.sort()
+    logger.info(f"Current Iterations for taskId {taskId}: {all_iterations}")
+
+    raw_vectors = load_task_vectors(uuid, taskId)
+
+    all_ratings = []
+    all_vectors = []
+    for iteration in all_iterations:
+        key = f"it{iteration}"
+        data = task_data.get(key, None)
+        if data is None:
+            logger.warning(f"Data found of iteration {iteration} in task {taskId} is None")
+            continue
+
+        if key not in raw_vectors:
+            logger.warning(f"No raw vector found for iteration {iteration} in task {taskId}")
+            continue
+
+        if "rating" in data:
+            for i in range(len(data["rating"])):
+                v = raw_vectors[key][i]
+                all_ratings.append(data["rating"][i])
+                all_vectors.append(v)
+        else:
+            logger.warning(f"No data found for iteration {iteration} in task {taskId} which should exist")
+
+    return {
+        "rating": all_ratings,
+        "vectors": all_vectors,
+        "current_iteration": max(all_iterations)
+    }
 
 # def get_all_vectors_and_ratings(task_id):
 #     """Sammelt alle Vektoren und Ratings aus allen Iterationen einer Task."""
@@ -307,158 +422,3 @@ def load_task_ratings(uuid, task_id):
 #         }
     
 #     return result
-
-def save_task_ratings(uuid, task_id, ratings):
-    """
-    Save the rating from the user with user id `uuid` for the task with the task id `task_id`
-
-    Parameters
-    ----------
-    uuid : str
-        The UUID of the user.
-    task_id : int
-        The ID of the task.
-    ratings : list
-        The ratings to be saved.
-    """
-    ratings_file = get_task_ratings_file(uuid, task_id)
-    with open(ratings_file, 'w') as f:
-        json.dump(ratings, f, indent=2)
-        
-#bayes.py
-def get_current_task_id(uuid):
-    user_data_dir = get_user_data_dir(uuid)
-
-    # Alle JSON-Dateien im Verzeichnis finden
-    json_files = [f for f in os.listdir(user_data_dir) if f.endswith('.json')]
-
-    # Regulärer Ausdruck, um Dateien im Format "taskX.json" zu finden und X zu extrahieren
-    task_ids = []
-    pattern = re.compile(r'task(\d+)\.json')
-
-    for filename in json_files:
-        match = pattern.match(filename)
-        if match:
-            task_id = int(match.group(1))
-            task_ids.append(task_id)
-            
-    return max(task_ids) if task_ids else 0
-
-
-def get_vectors_and_ratings(uuid, taskId):
-    """
-    Get the vectors and ratings for a specific task from one user.
-
-    Parameters
-    ----------
-    uuid : str
-        The UUID of the user.
-    taskId : int
-        The ID of the task.
-
-    Returns
-    -------
-    dict
-        A dictionary containing the vectors and ratings for the specified task.
-    """
-    user_data_dir = get_user_data_dir(uuid)
-    #suche task data 
-    json_path = os.path.join(user_data_dir, f"task{taskId}.json")
-    
-    if not os.path.exists(json_path):
-        logger.error(f"task file of user {uuid} not found: {json_path} ")
-        return None
-
-    with open(json_path,'r') as f:
-        task_data = json.load(f)
-        
-    # iterations = [int(key.replace("it", "")) for key in task_data.keys() 
-    #               if key.startswith("it")]
-    # max_iteration = max(iterations) if iterations else 0
-    # rating_key = f"it{max_iteration}"
-    # if rating_key not in task_data:
-    #     raise ValueError(f"No data for {max_iteration} found.")
-
-    all_iterations = [int(key.replace("it", "")) for key in task_data.keys() if key.startswith("it")]
-    all_iterations.sort()
-    logger.info(f"Current Iterations for taskId {taskId}: {all_iterations}")
-
-    raw_vectors = load_task_vectors(uuid, taskId)
-
-    all_ratings = []
-    all_vectors = []
-    for iteration in all_iterations:
-        key = f"it{iteration}"
-        data = task_data.get(key, None)
-        if data is None:
-            logger.warning(f"Data found of iteration {iteration} in task {taskId} is None")
-            continue
-
-        if key not in raw_vectors:
-            logger.warning(f"No raw vector found for iteration {iteration} in task {taskId}")
-            continue
-
-        if "rating" in data:
-            for i in range(len(data["rating"])):
-                #try:
-                v = raw_vectors[key][i]
-                all_ratings.append(data["rating"][i])
-                all_vectors.append(v)
-                # except IndexError as e:
-                #     print(f"IndexError: {e}")
-        else:
-            logger.warning(f"No data found for iteration {iteration} in task {taskId} which should exist")
-
-    return {
-        "rating": all_ratings,
-        "vectors": all_vectors,
-        "current_iteration": max(all_iterations)
-    }
-
-
-def collect_last_images_per_task(images_dir):
-    """
-    Liefert für jeden Task das zuletzt (höchste Iteration, dann höchster Index) erzeugte Bild.
-    Rückgabe: Liste von Dateinamen (nach Task-ID aufsteigend sortiert).
-    """
-    import re, os
-
-    if not os.path.isdir(images_dir):
-        raise FileNotFoundError(f"Verzeichnis nicht gefunden: {images_dir}")
-
-    files = [f for f in os.listdir(images_dir)
-             if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
-
-    pattern_it = re.compile(r'it(\d+)')
-    number_pattern = re.compile(r'(\d+)')
-
-    per_task = {}  # task_id -> (iteration, index, filename)
-
-    for fname in files:
-        numbers = number_pattern.findall(fname)
-        if not numbers:
-            continue
-
-        task_id = int(numbers[0])
-
-        it_match = pattern_it.search(fname)
-        if it_match:
-            iteration = int(it_match.group(1))
-        else:
-            iteration = int(numbers[1]) if len(numbers) >= 3 else 0
-
-        img_index = int(numbers[-1]) if len(numbers) >= 2 else 0
-
-        current = per_task.get(task_id)
-        if current is None:
-            per_task[task_id] = (iteration, img_index, fname)
-        else:
-            cur_it, cur_idx, _ = current
-            if iteration > cur_it or (iteration == cur_it and img_index > cur_idx):
-                per_task[task_id] = (iteration, img_index, fname)
-            
-
-    # Liste der Dateinamen nach Task-ID sortiert
-    names = [data[2] for task_id, data in sorted(per_task.items())]
-    logger.info(names)
-    return names

@@ -25,6 +25,10 @@ GEN_SERVER_URL = "http://jupyter.medien.ifi.lmu.de:50010"
 
 @app.route('/api/')
 def index():
+    """
+    Index route for the API. Available endpoints are listed to that the server is online.
+    """
+
     return jsonify({
         "status": "success",
         "message": "Welcome to the API server."
@@ -34,6 +38,11 @@ def index():
 def get_uuid():
     """
     Endpoint to retrieve the UUID of the server.
+
+    Returns
+    -------
+    str
+        The UUID of the server. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
     """
     # try:
     new_uuid = uuid.uuid4()
@@ -53,17 +62,32 @@ def get_uuid():
 
 @app.route('/api/members', methods=['GET'])
 def get_members():
-    memberCount = len(glob.glob(f'{get_task_data_dir()}/*.json'))
+    """
+    Fetch the list of members.
+
+    Returns
+    -------
+    dict
+        The list of members. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+
+    memberCount = len(glob.glob(f'{get_task_data_dir()}/*'))
     return jsonify({
         "status": "success",
         "message": "Member count retrieved successfully.",
         "memberCount": memberCount
     })
     
-
-# Endpoint - neuer Task
 @app.route("/api/create_task", methods=["POST"])
 def create_task():
+    """
+    Create a new task for a user.
+
+    Returns
+    -------
+    dict
+        The created task data. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
     uuid = request.json.get("uuid")
 
     app.logger.info(f"Received request to create task for user: {uuid}")
@@ -127,6 +151,15 @@ def create_task():
     
 @app.route("/api/ratings/set", methods=["POST"])
 def ratings():
+    """
+    Set the rating for a specific image in a task.
+
+    Returns
+    -------
+    dict
+        The updated task data. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+
     new_rating = request.json
     app.logger.info(f"Received new rating: {new_rating}")
     uuid = new_rating.get("uuid")
@@ -275,53 +308,20 @@ def ratings():
     print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert.")
     return jsonify(response_data)
 
-@app.route('/api/initials/randomize', methods=['GET'])
-def randomize_initial_images():
-    try:
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-   
-        public_dir = os.path.abspath(os.path.join(base_dir, '..', 'client', 'public', 'img_targets'))
-        if not os.path.isdir(public_dir):
-            return jsonify({"status": "error", "message": f"img_targets directory not found: {public_dir}"}), 200
-
-        # Get files 0.png through 11.png (exclude 12.png and higher)
-        files = []
-        for i in range(0, 12):
-            filename = f"{i}.png"
-            filepath = os.path.join(public_dir, filename)
-            if os.path.exists(filepath):
-                files.append(filename)
-
-        # Sort
-        files.sort()
-        
-        if len(files) == 0:
-            return jsonify({"status": "error", "message": "No valid image files found (0.png through 11.png)"}), 200
-
-        import random, uuid as _uuid
-        random.shuffle(files)
-
-        # rename all files 
-        temp_names = []
-        for f in files:
-            src = os.path.join(public_dir, f)
-            tmp = os.path.join(public_dir, f".tmp.{_uuid.uuid4().hex}.png")
-            os.rename(src, tmp)
-            temp_names.append(tmp)
-
-        # rename to final sequential names 
-        for i, tmp in enumerate(temp_names, start=0):
-            dst = os.path.join(public_dir, f"{i}.png")
-            os.rename(tmp, dst)
-
-        print(f"Successfully randomized {len(temp_names)} initial images in {public_dir}")
-        return jsonify({"status": "success", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(0, len(temp_names))]})
-    except Exception as e:
-        print(f"Error randomizing initial images: {str(e)}")
-        return jsonify({"status": "error", "message": str(e)}), 200
-
 def convert_rating(value):
-    """Helper function for safe conversion"""
+    """
+    Helper function for safe conversion
+
+    Parameters
+    ----------
+    value : any
+        The value to convert.
+
+    Returns
+    -------
+    int or None
+        The converted integer value or None if conversion is not possible.
+    """
     if value in ("NaN", None):
         return None
     try:
@@ -331,9 +331,17 @@ def convert_rating(value):
         return None
 
 
-# Endpoint der Bewertungen, für best. Benutzer
 @app.route("/api/ratings/get", methods=["POST"])
 def get_task_ratings():
+    """
+    Fetch task ratings for a user and task. This endpoint retrieves the ratings for a specific task and user.
+
+    Returns
+    -------
+    dict
+        The task ratings data. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
+
     # Get uuid and task_id from json if not provided return error json
     data = request.get_json()
     uuid = data.get("uuid")
@@ -347,97 +355,105 @@ def get_task_ratings():
         task_ratings = load_task_ratings(uuid, task_id)
         return jsonify(task_ratings)
 
-#Lösche alles 
-@app.route("/api/delete_all_taskIDs", methods=["POST", "OPTIONS"])
-def deletetaskIDs():
-    # CORS preflight request
-    if request.method == "OPTIONS":
-        response = app.make_default_options_response()
-        response.headers.add('Access-Control-Allow-Headers', 'Content-Type')
-        return response
+# #Lösche alles 
+# @app.route("/api/delete_all_taskIDs", methods=["POST", "OPTIONS"])
+# def deletetaskIDs():
+#     # CORS preflight request
+#     if request.method == "OPTIONS":
+#         response = app.make_default_options_response()
+#         response.headers.add('Access-Control-Allow-Headers', 'Content-Type')
+#         return response
     
-    try:
-        # Server-Verzeichnis ermitteln
-        server_dir = get_task_data_dir()
-        print(f"Server-Verzeichnis für Löschvorgang: {server_dir}")
+#     try:
+#         # Server-Verzeichnis ermitteln
+#         server_dir = get_task_data_dir()
+#         print(f"Server-Verzeichnis für Löschvorgang: {server_dir}")
         
-        # Zählen, wie viele Dateien gelöscht werden
-        deleted_count = 0
-        deleted_files = []
+#         # Zählen, wie viele Dateien gelöscht werden
+#         deleted_count = 0
+#         deleted_files = []
         
-        # 1. Lösche alle Benutzerdaten-JSON-Dateien
-        all_task_files = [f for f in os.listdir(server_dir) 
-                         if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
+#         # 1. Lösche alle Benutzerdaten-JSON-Dateien
+#         all_task_files = [f for f in os.listdir(server_dir) 
+#                          if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
         
-        print(f"Gefundene Benutzerdateien zum Löschen: {all_task_files}")
+#         print(f"Gefundene Benutzerdateien zum Löschen: {all_task_files}")
         
-        # Alle Benutzerdateien löschen
-        for file in all_task_files:
-            file_path = os.path.join(server_dir, file)
-            try:
-                os.remove(file_path)
-                deleted_count += 1
-                deleted_files.append(file)
-                print(f"Gelöschte Datei: {file}")
-            except Exception as e:
-                print(f"Fehler beim Löschen von {file}: {str(e)}")
+#         # Alle Benutzerdateien löschen
+#         for file in all_task_files:
+#             file_path = os.path.join(server_dir, file)
+#             try:
+#                 os.remove(file_path)
+#                 deleted_count += 1
+#                 deleted_files.append(file)
+#                 print(f"Gelöschte Datei: {file}")
+#             except Exception as e:
+#                 print(f"Fehler beim Löschen von {file}: {str(e)}")
         
-        # 2. Lösche alle Bilddateien
-        images_dir = os.path.join(server_dir, "images")
-        if os.path.exists(images_dir):
-            images_file = [f for f in os.listdir(images_dir) 
-                          if f.startswith(task_RATINGS_PREFIX) and f.endswith('.png')]
+#         # 2. Lösche alle Bilddateien
+#         images_dir = os.path.join(server_dir, "images")
+#         if os.path.exists(images_dir):
+#             images_file = [f for f in os.listdir(images_dir) 
+#                           if f.startswith(task_RATINGS_PREFIX) and f.endswith('.png')]
             
-            for file in images_file:
-                file_path = os.path.join(images_dir, file)
-                try:
-                    os.remove(file_path)
-                    deleted_count += 1
-                    deleted_files.append(file)
-                    print(f"Gelöschte Bilddatei: {file}")
-                except Exception as e:
-                    print(f"Fehler beim Löschen von {file}: {str(e)}")
+#             for file in images_file:
+#                 file_path = os.path.join(images_dir, file)
+#                 try:
+#                     os.remove(file_path)
+#                     deleted_count += 1
+#                     deleted_files.append(file)
+#                     print(f"Gelöschte Bilddatei: {file}")
+#                 except Exception as e:
+#                     print(f"Fehler beim Löschen von {file}: {str(e)}")
         
-        # 3. Lösche alle Vektordateien
-        vectors_dir = os.path.join(server_dir, "vectors")
-        if os.path.exists(vectors_dir):
-            vector_files = [f for f in os.listdir(vectors_dir) 
-                           if f.startswith(task_RATINGS_PREFIX) and "_vectors.npy" in f]
+#         # 3. Lösche alle Vektordateien
+#         vectors_dir = os.path.join(server_dir, "vectors")
+#         if os.path.exists(vectors_dir):
+#             vector_files = [f for f in os.listdir(vectors_dir) 
+#                            if f.startswith(task_RATINGS_PREFIX) and "_vectors.npy" in f]
             
-            for file in vector_files:
-                file_path = os.path.join(vectors_dir, file)
-                try:
-                    os.remove(file_path)
-                    deleted_count += 1
-                    deleted_files.append(file)
-                    print(f"Gelöschte Vektordatei: {file}")
-                except Exception as e:
-                    print(f"Fehler beim Löschen von {file}: {str(e)}")
+#             for file in vector_files:
+#                 file_path = os.path.join(vectors_dir, file)
+#                 try:
+#                     os.remove(file_path)
+#                     deleted_count += 1
+#                     deleted_files.append(file)
+#                     print(f"Gelöschte Vektordatei: {file}")
+#                 except Exception as e:
+#                     print(f"Fehler beim Löschen von {file}: {str(e)}")
         
-        # Erfolg melden
-        response = jsonify({
-            "status": "success",
-            "message": f"{deleted_count} file(s) were deleted",
-            "deletedFiles": deleted_files
-        })
+#         # Erfolg melden
+#         response = jsonify({
+#             "status": "success",
+#             "message": f"{deleted_count} file(s) were deleted",
+#             "deletedFiles": deleted_files
+#         })
         
-        # Explizite CORS-Header setzen
-        response.headers.add('Access-Control-Allow-Origin', '*')
-        return response
+#         # Explizite CORS-Header setzen
+#         response.headers.add('Access-Control-Allow-Origin', '*')
+#         return response
     
-    except Exception as e:
-        print(f"Fehler beim Löschen der Dateien: {str(e)}")
-        response = jsonify({
-            "status": "error",
-            "message": f"Fehler beim Löschen der Dateien: {str(e)}"
-        }), 500
+#     except Exception as e:
+#         print(f"Fehler beim Löschen der Dateien: {str(e)}")
+#         response = jsonify({
+#             "status": "error",
+#             "message": f"Fehler beim Löschen der Dateien: {str(e)}"
+#         }), 500
         
-        # Auch bei Fehlern CORS-Header setzen
-        response.headers.add('Access-Control-Allow-Origin', '*')
-        return response
+#         # Auch bei Fehlern CORS-Header setzen
+#         response.headers.add('Access-Control-Allow-Origin', '*')
+#         return response
 
 @app.route("/api/ratings/all", methods=["POST"])
 def get_all_ratings():
+    """
+    Get all ratings for a specific user.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the user's ratings. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
     uuid = request.json.get("uuid")
     if not uuid:
         return jsonify({"status":"error", "message": "Invalid input required values: uuid, taskId, duration"}), 200
@@ -459,6 +475,8 @@ def get_all_ratings():
     
     # Zusammenfassung der Benutzer-Dateien
     summary = {
+        "status": "success",
+        "uuid": uuid,
         "taskIds": task_ids,
         "taskCount": len(task_ids),
         "files": all_task_files
@@ -495,6 +513,23 @@ def get_image(uuid, filename):
 # Abrufen verfügbarer Bilder für bestimmte Iteration eines tasksX
 @app.route("/api/image/<uuid>/<int:task_id>/<int:iteration>", methods=["GET"])
 def get_task_iteration_images(uuid, task_id, iteration):
+    """
+    Get images for a specific task and iteration.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    task_id : int
+        The ID of the task.
+    iteration : int
+        The iteration number.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the images for the specified task and iteration. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
     task_ratings = load_task_ratings(uuid, task_id)
     iteration_key = f"it{iteration}"
     
@@ -597,6 +632,11 @@ def get_task_iteration_images(uuid, task_id, iteration):
 def get_initial_images():
     """
     Get the initial images for a user and task.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the initial images for the specified user and task. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
     """
     
     data = request.json
@@ -684,6 +724,11 @@ def generate_server_status():
     '''
     Get the status of the generation server
     This endpoint is used to check the status of the generation server.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the generation server. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
     '''
     try:
         response = requests.get(f"{GEN_SERVER_URL}")
@@ -699,6 +744,11 @@ def load_generation_model():
     '''
     Trigger the model loading on the generation server
     This endpoint is used to load the model on the generation server.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the model loading process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
     '''
     try:
         response = requests.post(f"{GEN_SERVER_URL}/load_model")
@@ -714,6 +764,11 @@ def unload_generation_model():
     '''
     Trigger the model unloading on the generation server
     This endpoint is used to unload the model from the generation server.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the model unloading process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
     '''
     try:
         response = requests.post(f"{GEN_SERVER_URL}/unload_model")
@@ -729,6 +784,11 @@ def generate():
     '''
     Trigger the model unloading on the generation server
     This endpoint is used to unload the model from the generation server.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the model unloading process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
     '''
     try:
         response = requests.post(f"{GEN_SERVER_URL}/generate",
@@ -743,6 +803,14 @@ def generate():
     
 @app.route('/api/duration/set', methods=['POST'])
 def save_task_duration():
+    """ 
+    Save the duration of a task.
+
+    Returns
+    -------
+    flask.Response
+        A JSON response containing the status of the duration saving process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+    """
     try:
         data = request.json
         uuid = data.get('uuid', -1)

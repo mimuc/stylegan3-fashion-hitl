@@ -50,42 +50,16 @@ export const getTaskImages = async (uuid, taskId, iterationNum) => {
     return response.json();
 };
 
-export const deleteAllTasks = async () => {
-    const response = await fetch(`${API_ENTRY_POINT}delete_all_taskIDs`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({}),
-    });
-    return response.json();
-};
-
-// Shuffle and rename initial images to 1.png..N.png on the server
-// export const randomizeInitialImages = async () => {
-//     const response = await fetch(`${API_ENTRY_POINT}initials/randomize`, {
+// export const deleteAllTasks = async () => {
+//     const response = await fetch(`${API_ENTRY_POINT}delete_all_taskIDs`, {
 //         method: "POST",
-//         headers: { "Content-Type": "application/json" },
-//         body: JSON.stringify({})
+//         headers: {
+//             "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify({}),
 //     });
 //     return response.json();
 // };
-
-export const sendLSLMarker = async (marker) => {
-    try {
-        await fetch(`${API_ENTRY_POINT}ratings/marker`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ marker: marker }),
-        });
-        console.log(`Marker sent: ${marker}`);
-        return true;
-    } catch (error) {
-        console.error('Error connecting to marker server:', error);
-        return false;
-    }
-};
-
 
 export const saveTaskDuration = async (uuid, taskId, duration) => {
     try {

@@ -9,7 +9,6 @@ import IterateController from './ImageRating/IterateController';
 
 import {
     createTask,
-    deleteAllTasks,
     saveTaskDuration,
 } from './ImageRating/api';
 
@@ -72,7 +71,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
             // Reset all other states
             setRatedImages({});
 
-            await deleteAllTasks();
+            // await deleteAllTasks();
 
             const taskData = await createTask(uuid);
 
