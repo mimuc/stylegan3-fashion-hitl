@@ -33,13 +33,14 @@ export const getInitialImages = async (uuid, taskId) => {
     return response.json();
 };
 
-export const submitRating = async (uuid, ratingData) => {
+export const submitRating = async (ratingData) => {
+
     const response = await fetch(`${API_ENTRY_POINT}ratings/set`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({"uuid": uuid, "ratings":ratingData}),
+        body: JSON.stringify(ratingData),
     });
     return response.json();
 };

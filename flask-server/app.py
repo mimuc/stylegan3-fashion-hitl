@@ -103,11 +103,8 @@ def create_task():
     ratings_file = get_task_ratings_file(uuid, task_id)
     print(f"Ratings-Datei-Pfad: {ratings_file}")
     
-  
-   # Generiere Bilder 
-
+    # Generiere Bilder 
     initial_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, 0)
-    print(initial_images_info)
     
     # Initialize Dictionary (iteration 0) 
     with open(ratings_file, 'w') as f:
@@ -133,20 +130,26 @@ def create_task():
 @app.route("/api/ratings/set", methods=["POST"])
 def ratings():
     new_rating = request.json
-    uuid = new_rating.get("uuid", 0)
-    task_id = new_rating.get("taskId", 0)
+    app.logger.info(f"Received new rating: {new_rating}")
+    uuid = new_rating.get("uuid")
+    task_id = new_rating.get("taskId")
     iteration = new_rating.get("iteration", 0)
     image_index = new_rating.get("imageIndex", 0)
     rating_value = convert_rating(new_rating.get("rating", 0))
     force_iteration = new_rating.get("forceIteration", None)
+    
     # Optional decision time in milliseconds sent by client
     decision_time_ms = new_rating.get("decision_time_ms", None)
-    
+
+    if uuid is None or task_id is None or image_index is None or rating_value is None:
+        app.logger.warning(f"Missing fields in rating: {new_rating}")
+        return jsonify({"status": "error", "message": "Missing fields in rating"}), 200
+
     # Wenn forceIteration gesetzt ist, verwenden wir diesen Wert statt des mitgesendeten iteration-Werts
     if force_iteration is not None:
         iteration = force_iteration
    
-    task_ratings = load_task_ratings(task_id)
+    task_ratings = load_task_ratings(uuid, task_id)
     iteration_key = f"it{iteration}"
 
     if iteration_key not in task_ratings:
@@ -269,7 +272,7 @@ def ratings():
     # Speichern
     # Persist possibly updated decision_time
     task_ratings[iteration_key]["decision_time"] = decision_times
-    save_task_ratings(task_id, task_ratings)
+    save_task_ratings(uuid, task_id, task_ratings)
    
     print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert.")
     return jsonify(response_data)
@@ -494,7 +497,7 @@ def get_image(uuid, filename):
 # Abrufen verfügbarer Bilder für bestimmte Iteration eines tasksX
 @app.route("/api/image/<uuid>/<int:task_id>/<int:iteration>", methods=["GET"])
 def get_task_iteration_images(uuid, task_id, iteration):
-    task_ratings = load_task_ratings(task_id)
+    task_ratings = load_task_ratings(uuid, task_id)
     iteration_key = f"it{iteration}"
     
     # Fall 1: Die Iteration existiert nicht oder hat keine Bilder
@@ -515,7 +518,7 @@ def get_task_iteration_images(uuid, task_id, iteration):
                 # Aktualisiere mit neuen Bildern
                 task_ratings[iteration_key]["images"] = images_info["filenames"]
                 task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
-                save_task_ratings(task_id, task_ratings)
+                save_task_ratings(uuid, task_id, task_ratings)
                 
                 print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
                 return jsonify({
@@ -562,7 +565,7 @@ def get_task_iteration_images(uuid, task_id, iteration):
             if images_info and "filenames" in images_info and images_info["filenames"]:
                 task_ratings[iteration_key]["images"] = images_info["filenames"]
                 task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
-                save_task_ratings(task_id, task_ratings)
+                save_task_ratings(uuid, task_id, task_ratings)
                 print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
                 
                 return jsonify({
@@ -659,7 +662,7 @@ def get_initial_images():
                 task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
         
             # Speichere die aktualisierten Benutzerdaten
-            save_task_ratings(task_id, task_ratings)
+            save_task_ratings(uuid, task_id, task_ratings)
             
             return jsonify({
                 "status": "success",

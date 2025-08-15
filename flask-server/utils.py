@@ -49,6 +49,11 @@ def ensure_directories(uuid, user_data_dir=None):
     ----------
     uuid : str
         The UUID of the user.
+
+    Returns
+    -------
+    str
+        The path to the user data directory.
     """
     if user_data_dir is None:
         user_data_dir = get_user_data_dir(uuid)
