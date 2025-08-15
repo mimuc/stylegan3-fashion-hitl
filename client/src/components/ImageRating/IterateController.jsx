@@ -13,10 +13,9 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const { showMessage } = useFooter();
 
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
-    const [count, setCount] = useState(0);
-    const [newRating, setNewRating] = useState(0);
+    const [countImagesShown, setCountImagesShown] = useState(0);
+    const [latestRating, setLatestRating] = useState(-1);
     const [ratedImages, setRatedImages] = useState({});
-    const [hasRated, setHasRated] = useState(false);
 
     const [currentIteration, setCurrentIteration] = useState(0);
     const [currentImages, setCurrentImages] = useState([]);
@@ -30,6 +29,8 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         });
     };
 
+    const sliderObjectRef = useRef();
+
     // Track decision time: when an image becomes visible until it is rated
     const shownAtRef = useRef(null);
     useEffect(() => {
@@ -38,15 +39,20 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     }, [currentImages, currentImageIndex]);
 
 
-    // Add rating
-    const handleAddRating = async () => {
+    /**
+     * Handles the submission of the rating for the current image.
+     * @returns {Promise<void>}
+     */
+    const handleSubmitRating = async () => {
+        
         const imageKey = `${currentIteration}_${currentImageIndex}`;
-        const ratingValue = newRating === 0 ? 0 : newRating;
+        const ratingValue = latestRating;
         setRatedImages(prev => ({ ...prev, [imageKey]: true }));
         const isUpdatingRating = ratedImages[imageKey];
 
         try {
-            const decisionTimeMs = Math.round(performance.now() - (shownAtRef.current || performance.now()));
+            const decisionTimeMs = performance.now() - (shownAtRef.current || performance.now());
+
             const data = await submitRating({
                 uuid: uuid,
                 rating: ratingValue,
@@ -66,13 +72,12 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             }
 
             if (!isUpdatingRating) {
-                const newCount = count + 1;
-                setCount(newCount);
+                const newCount = countImagesShown + 1;
+                setCountImagesShown(newCount);
             }
 
-            setHasRated(true);
 
-            if (count === 3) {
+            if (currentImageIndex === 3) {
                 if (data.newImagesAvailable && data.images) {
                     const serverImages = data.images.map(
                         img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
@@ -82,31 +87,25 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                     setTimeout(() => {
                         setCurrentImages(serverImages); // Move this inside setTimeout
                         addIteration();
-                        setCount(0);
+                        setCountImagesShown(0);
                         setCurrentImageIndex(0);
-                        setNewRating(0);
-                        setHasRated(false);
+                        sliderObjectRef.current?.resetSliderPositionToDefault();
                     }, 500);
 
                 } else {
                     addIteration();
-                    setCount(0);
+                    setCountImagesShown(0);
                     const nextIndex = (currentImageIndex + 1) % currentImages.length;
                     setCurrentImageIndex(nextIndex);
-                    setNewRating(0);
-                    setHasRated(false);
+                    sliderObjectRef.current?.resetSliderPositionToDefault();
                 }
             } else {
                 const nextIndex = (currentImageIndex + 1) % currentImages.length;
                 setCurrentImageIndex(nextIndex);
-                setNewRating(0);
-                setHasRated(false);
-                // setTimeout(() => {
-                //     startImage3sec();
-                // }, 500);
+                sliderObjectRef.current?.resetSliderPositionToDefault();
             }
         } catch (error) {
-            console.error("Error sending rating:", error);
+            showMessage("Error", `Error sending rating: ${error.message}`, "error");
         }
     };
 
@@ -236,10 +235,9 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         setRatedImages({});
         // setTaskDataInitialized(true);
         setCurrentIteration(0);
-        setCount(0);
+        setCountImagesShown(0);
         setCurrentImageIndex(0);
-        setHasRated(false);
-        setNewRating(0);
+        sliderObjectRef.current?.resetSliderPositionToDefault();
 
         setTaskAndIteration(taskId, 0);
 
@@ -289,9 +287,9 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 currentImageIndex={currentImageIndex}
             />
              <RatingInput
-                setNewRating={setNewRating}
-                onSubmitRating={handleAddRating}
-                // onCreateNewTask={handleNewTask}
+                ref={sliderObjectRef}
+                setLatestRating={setLatestRating}
+                onSubmitRating={handleSubmitRating}
                 onSatisfyChange={handleSatisfyChange}
                 textTaskStatement={textTaskStatement}
             />

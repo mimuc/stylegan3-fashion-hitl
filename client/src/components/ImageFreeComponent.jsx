@@ -71,8 +71,6 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
 
             // Reset all other states
             setRatedImages({});
-            setHasRated(false);
-            // setNewRating(0);
 
             await deleteAllTasks();
             // Randomize initial images order to reshuffle tasks

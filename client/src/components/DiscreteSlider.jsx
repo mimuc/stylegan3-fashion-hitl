@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Slider from '@mui/material/Slider';
 import Box from '@mui/material/Box';
 import { Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import {textRatingAgree, textRatingDisagree} from '../locales/en';
+import { textRatingAgree, textRatingDisagree } from '../locales/en';
 
 export const TinyText = styled(Typography)({
   fontSize: '0.8rem',
@@ -12,34 +12,27 @@ export const TinyText = styled(Typography)({
   letterSpacing: 0.2,
 });
 
-
-export default function DiscreteSlider({ onChange }) {
-  const [sliderValue, setSliderValue] = useState(30);
-
-  const handleChange = (event, newValue) => {
-    setSliderValue(newValue);
-    if (onChange) onChange(newValue); 
-  };
-
+export default function DiscreteSlider({
+  value,
+  onChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  ...rest
+}) {
   return (
     <Box>
       <Slider
-        value={sliderValue}
-        track={false}
-        onChange={handleChange}
+        value={value}
+        onChange={(_, newValue) => onChange?.(newValue)}
+        min={min}
+        max={max}
         color='light-gray'
-        defaultValue={50}
-        step={1}
-        min={0}
-        max={100}
+        step={step}
+        track={false}
+        {...rest}
       />
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <TinyText>{textRatingDisagree}</TinyText>
         <TinyText>{textRatingAgree}</TinyText>
       </Box>
