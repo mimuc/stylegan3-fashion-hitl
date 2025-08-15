@@ -9,8 +9,10 @@ const ImageDisplayTarget = ({uuid, taskId}) => {
   const [src, setSrc] = useState("");
 
   // Update src and reset state when taskId changes
+
+
   useEffect(() => {
-    if (taskId) {
+    if (uuid && taskId > -1) {
       const newSrc = getInitialImageForTaskId(uuid, taskId);
 
       console.debug("[ImageDisplayTarget] taskId:", taskId);
@@ -35,12 +37,12 @@ const ImageDisplayTarget = ({uuid, taskId}) => {
         setError(true);
       };
     } else {
-      console.debug("[ImageDisplayTarget] no taskId — resetting state");
+      console.debug(`[ImageDisplayTarget] uuid or taskId missing — resetting state, current values: uuid: ${uuid}, taskId: ${taskId}`);
       setLoaded(false);
       setError(false);
       setSrc("");
     }
-  }, [taskId]);
+  }, [uuid, taskId]);
 
   return (
     <Box className="targetImageContainer">

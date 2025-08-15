@@ -17,15 +17,11 @@ import {
     sendLSLMarker,
     deleteAllTasks,
     saveTaskDuration,
-    randomizeInitialImages,
 } from './ImageRating/api';
 
 
-
-export default function ImageRatingComponent({ timer, uuid, debugging }) {
-
+export default function ImageRatingComponent({ uuid, timer, debugging }) {
     const setTaskAndIteration = useSetTaskAndIteration();
-
     const { showMessage } = useFooter();
 
     const {
@@ -34,16 +30,11 @@ export default function ImageRatingComponent({ timer, uuid, debugging }) {
         currentImages,
         setCurrentImages,
     } = useTaskData();
-
-
-    
     
     const [showPreview, setShowPreview] = useState(false);
     const [previewTimer, setPreviewTimer] = useState(null);
     const [showInitialImage, setShowInitialImage] = useState(true);
     const [imageReloadKey, setImageReloadKey] = useState(Date.now());
-
-
 
     /** 
      * Handles changes to the "satisfied" state for the task.
@@ -86,7 +77,7 @@ export default function ImageRatingComponent({ timer, uuid, debugging }) {
             // Immediately hide/clear current content to prevent flashing old images
             setCurrentImages([]);
             setCurrentImageIndex(0);
-            setTaskId(null);
+            setTaskId(0);
 
             // Reset all other states
             setRatedImages({});
@@ -95,14 +86,15 @@ export default function ImageRatingComponent({ timer, uuid, debugging }) {
 
             await deleteAllTasks();
             // Randomize initial images order to reshuffle tasks
-            try {
-                await randomizeInitialImages();
-                // target image reload by updating cache version & reload key
-                try {
-                    localStorage.setItem('initialsVersion', Date.now().toString());
-                    setImageReloadKey(Date.now()); // re-render of ImageDisplayTarget
-                } catch (e) { }
-            } catch (e) { /* ignore */ }
+            // try {
+            //     await randomizeInitialImages();
+            /// jsonify({"status": "success", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(0, len(temp_names))]})
+            //     // target image reload by updating cache version & reload key
+            //     try {
+            //         localStorage.setItem('initialsVersion', Date.now().toString());
+            //         setImageReloadKey(Date.now()); // re-render of ImageDisplayTarget
+            //     } catch (e) { }
+            // } catch (e) { /* ignore */ }
 
             const taskData = await createTask();
 

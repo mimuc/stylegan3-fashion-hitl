@@ -18,6 +18,7 @@ include/
 share/
 pyvenv.cfg
 
+img_targets/
 img_inits/
 new_img_inits/
 new_img_inits_copied/

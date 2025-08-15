@@ -11,7 +11,7 @@ import uuid
 import latent_manipulation_interface
 # import eeg_ratings
 
-from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories
+from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir
 
 app = Flask(__name__)
 
@@ -35,23 +35,23 @@ def get_uuid():
     """
     Endpoint to retrieve the UUID of the server.
     """
-    try:
+    # try:
+    new_uuid = uuid.uuid4()
+    counter = 0
+    while (len(glob.glob(f'./task-data/{new_uuid}*')) > 0):
         new_uuid = uuid.uuid4()
-        counter = 0
-        while (len(glob.glob(f'./task-data/{new_uuid}*')) > 0):
-            new_uuid = uuid.uuid4()
-            counter = counter +1
-            if counter > 1000:
-                break
-
-        new_uuid = str(new_uuid)
+        counter = counter +1
         if counter > 1000:
-            return jsonify({"status": "error", "message": "Could not generate a unique UUID after 1000 attempts"}), 200
-        else:
-            ensure_directories(new_uuid)
-            return jsonify({"status": "success",  "uuid": new_uuid }), 200
-    except Exception as e:
-        return jsonify({"status": "error", "message": f"An error occurred: {str(e)}"}), 200
+            break
+
+    new_uuid = str(new_uuid)
+    if counter > 1000:
+        return jsonify({"status": "error", "message": "Could not generate a unique UUID after 1000 attempts"}), 200
+    else:
+        ensure_directories(new_uuid)
+        return jsonify({"status": "success",  "uuid": new_uuid }), 200
+    # except Exception as e:
+    #     return jsonify({"status": "error", "message": f"An error occurred: {str(e)}"}), 200
 
 @app.route('/api/members', methods=['GET'])
 def get_members():
@@ -274,51 +274,50 @@ def ratings():
     print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert.")
     return jsonify(response_data)
 
-
-# @app.route('/api/initials/randomize', methods=['POST'])
-# def randomize_initial_images():
-#     try:
-#         base_dir = os.path.dirname(os.path.abspath(__file__))
+@app.route('/api/initials/randomize', methods=['GET'])
+def randomize_initial_images():
+    try:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
    
-#         public_dir = os.path.abspath(os.path.join(base_dir, '..', 'client', 'public', 'initial_images'))
-#         if not os.path.isdir(public_dir):
-#             return jsonify({"status": "error", "message": f"initial_images directory not found: {public_dir}"}), 200
+        public_dir = os.path.abspath(os.path.join(base_dir, '..', 'client', 'public', 'img_targets'))
+        if not os.path.isdir(public_dir):
+            return jsonify({"status": "error", "message": f"img_targets directory not found: {public_dir}"}), 200
 
-#         # Get files 0.png through 11.png (exclude 12.png and higher)
-#         files = []
-#         for i in range(0, 12):
-#             filename = f"{i}.png"
-#             filepath = os.path.join(public_dir, filename)
-#             if os.path.exists(filepath):
-#                 files.append(filename)
+        # Get files 0.png through 11.png (exclude 12.png and higher)
+        files = []
+        for i in range(0, 12):
+            filename = f"{i}.png"
+            filepath = os.path.join(public_dir, filename)
+            if os.path.exists(filepath):
+                files.append(filename)
 
-#         # Sort
-#         files.sort()
+        # Sort
+        files.sort()
         
-#         if len(files) == 0:
-#             return jsonify({"status": "error", "message": "No valid image files found (0.png through 11.png)"}), 200
+        if len(files) == 0:
+            return jsonify({"status": "error", "message": "No valid image files found (0.png through 11.png)"}), 200
 
-#         import random, uuid as _uuid
-#         random.shuffle(files)
+        import random, uuid as _uuid
+        random.shuffle(files)
 
-#         # rename all files 
-#         temp_names = []
-#         for f in files:
-#             src = os.path.join(public_dir, f)
-#             tmp = os.path.join(public_dir, f".tmp.{_uuid.uuid4().hex}.png")
-#             os.rename(src, tmp)
-#             temp_names.append(tmp)
+        # rename all files 
+        temp_names = []
+        for f in files:
+            src = os.path.join(public_dir, f)
+            tmp = os.path.join(public_dir, f".tmp.{_uuid.uuid4().hex}.png")
+            os.rename(src, tmp)
+            temp_names.append(tmp)
 
-#         # rename to final sequential names 
-#         for i, tmp in enumerate(temp_names, start=0):
-#             dst = os.path.join(public_dir, f"{i}.png")
-#             os.rename(tmp, dst)
+        # rename to final sequential names 
+        for i, tmp in enumerate(temp_names, start=0):
+            dst = os.path.join(public_dir, f"{i}.png")
+            os.rename(tmp, dst)
 
-#         print(f"Successfully randomized {len(temp_names)} initial images in {public_dir}")
-#         return jsonify({"status": "success", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(0, len(temp_names))]})
-#     except Exception as e:
-#         print(f"Error randomizing initial images: {str(e)}")
-#         return jsonify({"status": "error", "message": str(e)}), 200
+        print(f"Successfully randomized {len(temp_names)} initial images in {public_dir}")
+        return jsonify({"status": "success", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(0, len(temp_names))]})
+    except Exception as e:
+        print(f"Error randomizing initial images: {str(e)}")
+        return jsonify({"status": "error", "message": str(e)}), 200
 
 def convert_rating(value):
     """Helper function for safe conversion"""
@@ -466,11 +465,31 @@ def get_all_ratings():
     
     return jsonify(summary)
 
-# Bilder aus images abrufen, später nicht mehr gebraucht
-# @app.route("/api/images/<path:filename>")
-# def get_image(filename):
-#     server_dir = get_task_data_dir()
-#     return send_from_directory(os.path.join(server_dir, "images"), filename)
+@app.route("/api/images/<uuid>/<path:filename>")
+def get_image(uuid, filename):
+    """ 
+    Returns an image file for a specific user.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    filename : str
+        The name of the image file.
+
+    Returns
+    -------
+    flask.Response
+        The image file response.
+    """
+    
+    user_data_dir = get_user_data_dir(uuid)
+    file_path = os.path.join(user_data_dir, "images")
+
+    if not os.path.exists(file_path):
+        abort(404, description="Image not found")
+    else: 
+        return send_from_directory(file_path, filename)
 
 # Abrufen verfügbarer Bilder für bestimmte Iteration eines tasksX
 @app.route("/api/image/<uuid>/<int:task_id>/<int:iteration>", methods=["GET"])
@@ -573,10 +592,12 @@ def get_task_iteration_images(uuid, task_id, iteration):
         "iteration": iteration
     })
 
-# Endpunkt für initiale Bilder beim Start
 @app.route("/api/get_initial_images/", methods=["POST"])
 def get_initial_images():
-    # Lade die Benutzerdaten
+    """
+    Get the initial images for a user and task.
+    """
+    
     data = request.json
     uuid = data.get("uuid")
     task_id = data.get("taskId", -1)

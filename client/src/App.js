@@ -28,24 +28,22 @@ function App() {
 
   const [uuid, setUuid] = useState(null);
   useEffect(() => {
-    const fetchUuid = async () => {
-      const queryParams = new URLSearchParams(window.location.search);
-      const uuidParam = queryParams.get("uuid");
-      if (uuidParam) {
-        setUuid(uuidParam);
-      } else {
-        try {
-          const data = await getUUID();
+    const queryParams = new URLSearchParams(window.location.search);
+    const uuidParam = queryParams.get("uuid");
+    console.log("UUID from URL:", uuidParam);
+    if (uuidParam) {
+      setUuid(uuidParam);
+    } else {
+      try {
+        getUUID().then(data => {
           console.log("Fetched UUID:", data);
           setUuid(data.uuid);
           window.location.href = `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=1&iteration=0`;
-        } catch (error) {
-          console.error('Error fetching UUID:', error);
-        }
+        });
+      } catch (error) {
+        console.error('Error fetching UUID:', error);
       }
-    };
-
-    fetchUuid();
+    }
   }, []);
 
   return (

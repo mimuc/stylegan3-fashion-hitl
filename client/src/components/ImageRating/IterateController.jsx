@@ -123,6 +123,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const loadTaskData = async (uuid, id) => {
         try {
             const data = await getTaskData(uuid, id);
+            console.log("[loadTaskData]", data); 
             const ratedImagesMap = {};
 
             let highestIteration = 0;
@@ -275,7 +276,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
      * And thus, starte a new iterrarion over the new images.
      */
     useEffect(() => {
-        if (taskId && uuid) {
+        if (taskId > -1 && uuid) {
             console.log(`[IterateController] uuid: ${uuid}, taskId changed: ${taskId}`);
             resetIteration(uuid);
         }

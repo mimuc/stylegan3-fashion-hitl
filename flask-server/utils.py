@@ -12,8 +12,9 @@ import pandas
 This module provides functions to handle task ratings, load and save task data, and manage task directories.
 '''
 
-def randomize_initial_images(uuid, user_data_dir=None):
-    dir_initial_images="img_inits"
+def randomize_target_images(uuid, user_data_dir=None):
+    
+    dir_target_images="img_targets"
 
     if user_data_dir is None:
         user_data_dir = get_user_data_dir(uuid)
@@ -23,18 +24,18 @@ def randomize_initial_images(uuid, user_data_dir=None):
     else:
         lst = []
         server_dir = os.path.dirname(os.path.abspath(__file__))
-        for img_path in glob.glob(os.path.join(server_dir, dir_initial_images, "*.png")):
+        for img_path in glob.glob(os.path.join(server_dir, dir_target_images, "*.png")):
             img_name = os.path.basename(img_path)
             lst.append(img_name)
 
         dfImages = pandas.DataFrame(lst, columns=["original"])
         dfImages = dfImages.sample(frac=1, replace=False, ignore_index=True) #.reset_index(drop=True)
         dfImages["Index"] = list(range(len(dfImages)))
-        dfImages["FileName"] = dfImages["Index"].apply(lambda x: f"task_{x}_inital.png")
+        dfImages["FileName"] = dfImages["Index"].apply(lambda x: f"task_{x}_target.png")
         dfImages.to_csv(randomized_csv_path, index=False)
 
         for i, e in dfImages.iterrows():
-            src = os.path.join(server_dir, dir_initial_images, e["original"])
+            src = os.path.join(server_dir, dir_target_images, e["original"])
             dst = os.path.join(user_data_dir, "images", e["FileName"])
             if not os.path.exists(dst):
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -56,7 +57,7 @@ def ensure_directories(uuid, user_data_dir=None):
     vectors_dir = os.path.join(user_data_dir, "vectors")
     os.makedirs(vectors_dir, exist_ok=True)
 
-    randomize_initial_images(uuid, user_data_dir=user_data_dir)
+    randomize_target_images(uuid, user_data_dir=user_data_dir)
 
     return images_dir
 

@@ -61,14 +61,14 @@ export const deleteAllTasks = async () => {
 };
 
 // Shuffle and rename initial images to 1.png..N.png on the server
-export const randomizeInitialImages = async () => {
-    const response = await fetch(`${API_ENTRY_POINT}initials/randomize`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({})
-    });
-    return response.json();
-};
+// export const randomizeInitialImages = async () => {
+//     const response = await fetch(`${API_ENTRY_POINT}initials/randomize`, {
+//         method: "POST",
+//         headers: { "Content-Type": "application/json" },
+//         body: JSON.stringify({})
+//     });
+//     return response.json();
+// };
 
 export const sendLSLMarker = async (marker) => {
     try {
