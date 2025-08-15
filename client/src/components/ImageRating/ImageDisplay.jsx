@@ -1,38 +1,54 @@
 import React, { useState, useEffect } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
-import {textNewDress} from "../../locales/en";
+import { textNewDress } from "../../locales/en";
 
 const ImageDisplay = ({ currentImages, currentImageIndex }) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
 
-  // Load new image whenever index or list changes
+  const MAX_RETRIES = 3;
+  const RETRY_DELAY_MS = 1500; // wait 1s between retries
+
+  const tryLoadImage = (url, attempt = 1) => {
+    console.debug(`[ImageDisplay] Attempt ${attempt} loading:`, url);
+    const img = new Image();
+    img.src = url + `?cacheBust=${Date.now()}`; // bust cache each try
+
+    img.onload = () => {
+      console.debug(`[ImageDisplay] Loaded successfully on attempt ${attempt}`);
+      setLoaded(true);
+      setError(false);
+    };
+
+    img.onerror = () => {
+      console.warn(`[ImageDisplay] Failed to load (attempt ${attempt})`);
+      if (attempt < MAX_RETRIES) {
+        setTimeout(() => tryLoadImage(url, attempt + 1), RETRY_DELAY_MS);
+      } else {
+        console.error("[ImageDisplay] Giving up after 3 attempts");
+        setError(true);
+      }
+    };
+  };
+
   useEffect(() => {
     if (
       currentImages &&
       currentImages.length > 0 &&
       currentImages[currentImageIndex]
     ) {
-
       const newSrc = currentImages[currentImageIndex];
-
-      console.debug("[ImageDisplay] generated src:", newSrc);
-
       setLoaded(false);
       setError(false);
       setSrc(newSrc);
-
-      // Preload to trigger load/error
-      const img = new Image();
-      img.src = newSrc;
-      img.onload = () => setLoaded(true);
-      img.onerror = () => setError(true);
+      tryLoadImage(newSrc);
     } else {
       setLoaded(false);
       setError(false);
       setSrc("");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentImageIndex, currentImages]);
 
   return (
@@ -53,7 +69,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex }) => {
         )}
         {error && (
           <Typography color="error" variant="body2">
-            Failed to load image.
+            Failed to load image after {MAX_RETRIES} attempts.
           </Typography>
         )}
       </Box>
