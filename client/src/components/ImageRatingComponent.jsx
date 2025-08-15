@@ -18,7 +18,7 @@ import {
 } from './ImageRating/api';
 import { updateUrlWithTaskAndIteration } from './ImageRating/utils';
 
-export default function ImageRatingComponent({ timer, uuid }) {
+export default function ImageRatingComponent({ timer, uuid, debugging }) {
     const {
         taskId,
         setTaskId,
@@ -321,13 +321,16 @@ export default function ImageRatingComponent({ timer, uuid }) {
         <div className='main'>
             <IterateController uuid={uuid}
                 taskId={taskId} />
-            <TaskControls
-                taskId={taskId}
-                onCreateNewTask={handleNewTask}
-                onResetTasks={resetTaskId}
-                onToggleInitialImage={() => setShowInitialImage(prev => !prev)}
-                showInitialImage={showInitialImage}
-            />
+            { debugging && 
+                <TaskControls
+                    taskId={taskId}
+                    onCreateNewTask={handleNewTask}
+                    onResetTasks={resetTaskId}
+                    onToggleInitialImage={() => setShowInitialImage(prev => !prev)}
+                    showInitialImage={showInitialImage}
+                    debugging={debugging}
+                />
+             }
             <div className='rowFlex'>
 
                 <ImageDisplayTarget
