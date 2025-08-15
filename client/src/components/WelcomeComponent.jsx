@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button, styled } from '@mui/material';
 import { Typography, List, ListItem, ListItemText } from "@mui/material";
+import { taskIntro, taskSteps, buttonStartText } from "../locales/en";
+import { Box } from "@mui/material";
 
 
 const Welcome = ({ debugging }) => {
@@ -26,37 +28,25 @@ const Welcome = ({ debugging }) => {
     <div className='main'>
         <h1>{messageRef.current}</h1>
         <Typography variant="body1" component="p" sx={{ mb: 2 }}>
-        An AI dress designer will be your creative partner in crafting unique dresses, like the examples shown below.
-        Starting from an original dress, the AI will imagine a range of enhanced designs. Your role is to guide its
-        creativity by using a slider to rate how good each enhanced design is compared to the original, helping the AI
-        refine its ideas step by step.
+        {taskIntro}
       </Typography>
 
         <List component="ol" sx={{ listStyleType: "decimal", pl: 4 }}>
-          <ListItem component="li" sx={{ display: "list-item" }}>
-            <ListItemText primary="Look at the original and the enhanced dress side by side." />
-          </ListItem>
-          <ListItem component="li" sx={{ display: "list-item" }}>
-            <ListItemText primary="Use the slider to rate how well the enhanced design matches or improves on the original." />
-          </ListItem>
-          <ListItem component="li" sx={{ display: "list-item" }}>
-            <ListItemText primary="The AI will take your feedback, adjust the design, and present you with a new version." />
-          </ListItem>
-          <ListItem component="li" sx={{ display: "list-item" }}>
-            <ListItemText primary="Watch the dress evolve through several iterations until it meets your vision." />
-          </ListItem>
-          <ListItem component="li" sx={{ display: "list-item" }}>
-            <ListItemText primary="When you are happy with the result, click “I’m satisfied” to finish that dress." />
-          </ListItem>
+          {taskSteps.map((step, index) => (
+            <ListItem key={index} component="li" sx={{ display: "list-item" }}>
+              <ListItemText primary={step} />
+            </ListItem>
+          ))}
         </List>
-        <Button variant="contained" color="white" onClick={handleStart}>Start</Button>
-        
+        <Button variant="contained" color="white" onClick={handleStart}>{buttonStartText}</Button>
 
-        {debugging && <div style={{ marginTop: '10rem' }}>
-          <p>Debugging is enabled</p>
+        {debugging && <Box className="debugBox" sx={{ marginTop: '10rem'}}>
+          <Typography variant="body1" component="p" sx={{ mb: 2 }}>
+            Debugging Enabled
+          </Typography>
           <Button variant="contained" color="white" onClick={handleDebugTutorial}>Debug Tutorial</Button><br/>
           <Button variant="contained" color="white" onClick={handleDebugRating}>Debug Rating</Button>
-        </div>}
+        </Box>}
     </div>
   );
 };

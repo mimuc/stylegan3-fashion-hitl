@@ -1,12 +1,13 @@
 import React from 'react';
 import { Button, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { Box } from "@mui/material";
 
 const TaskControls = ({
     onResetTasks
 }) => {
     return (
-        <div id='taskControls'>
+        <Box className="debugBox" id='taskControls'>
             <Typography variant="body1" component="p" sx={{ mb: 2 }}>
                 Debugging Enabled
             </Typography>
@@ -20,7 +21,7 @@ const TaskControls = ({
             >
                 Delete all tasks
             </Button>
-        </div>
+        </Box>
     );
 };
 

@@ -176,3 +176,10 @@ body {
   max-width: 960px;
   text-align: left;
 }
+
+.debugBox {
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  background-color: #fff;
+}
