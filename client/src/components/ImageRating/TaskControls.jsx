@@ -6,14 +6,7 @@ const TaskControls = ({
     onResetTasks
 }) => {
     return (
-        <div style={{
-            position: 'absolute',
-            top: '5rem',
-            left: '1rem',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start'
-        }}>
+        <div className='main'>
             <div>
                 <Button
                     onClick={onResetTasks}

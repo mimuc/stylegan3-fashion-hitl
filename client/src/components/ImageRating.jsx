@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Button } from '@mui/material';
-import ImageDisplayTarget from './ImageDisplayTarget';
-import ImageDisplay from './ImageDisplay';
-import RatingInput from './RatingInput';
-import TaskControls from './TaskControls';
-import useTaskData from './useTaskData';
+import ImageDisplayTarget from './ImageRating/ImageDisplayTarget';
+import ImageDisplay from './ImageRating/ImageDisplay';
+import RatingInput from './ImageRating/RatingInput';
+import TaskControls from './ImageRating/TaskControls';
+import useTaskData from './ImageRating/useTaskData';
 
-import IterateController, { useIterationControl } from './IterateController';
+import IterateController, { useIterationControl } from './ImageRating/IterateController';
 
 import {
     createTask,
@@ -15,8 +15,8 @@ import {
     deleteAllTasks,
     saveTaskDuration,
     randomizeInitialImages,
-} from './api';
-import { updateUrlWithTaskAndIteration } from './utils';
+} from './ImageRating/api';
+import { updateUrlWithTaskAndIteration } from './ImageRating/utils';
 
 export default function ImageRatingComponent({ timer, uuid }) {
     const {
@@ -318,14 +318,7 @@ export default function ImageRatingComponent({ timer, uuid }) {
     const handleCloseAlert = () => setOpenAlert(false);
 
     return (
-        <div style={{
-            marginTop: '4rem',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '100%',
-        }}>
+        <div className='main'>
             <IterateController uuid={uuid}
                 taskId={taskId} />
             <TaskControls

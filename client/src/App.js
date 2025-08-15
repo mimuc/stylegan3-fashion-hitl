@@ -2,6 +2,8 @@ import './App.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import ImageRatingComponent from './components/ImageRating';
+import WelcomeComponent from './components/WelcomeComponent';
+import TutorialComponent from './components/TutorialComponent';
 
 // Timer importieren
 import createTimer from './components/ImageRating/Timer';
@@ -9,6 +11,7 @@ import createTimer from './components/ImageRating/Timer';
 function App() {
   const [data, setData] = useState([{}])
   const [isOverlayOpen, setIsOverlayOpen] = useState(true);
+  const [debugging, setDebugging] = useState(true);
   // Timer-Instanz erstellen
   const timerRef = useRef(createTimer()).current;
 
@@ -53,7 +56,13 @@ function App() {
       <Router>
         <Routes>
           <Route path="/" element={
-            <ImageRatingComponent timer={timerRef} uuid={uuid} />
+            <WelcomeComponent  uuid={uuid} debugging={debugging}/>
+          } />
+          <Route path="/tutorial" element={
+            <TutorialComponent uuid={uuid} debugging={debugging}/>
+          } />
+          <Route path="/rating" element={
+            <ImageRatingComponent timer={timerRef} uuid={uuid}  debugging={debugging} />
           } />
         </Routes>
       </Router>
