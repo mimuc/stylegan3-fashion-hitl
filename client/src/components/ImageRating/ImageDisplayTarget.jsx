@@ -3,7 +3,7 @@ import { getInitialImageForTaskId } from "./utils";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import {textTargetDress} from "../../locales/en";
 
-const ImageDisplayTarget = ({ taskId}) => {
+const ImageDisplayTarget = ({uuid, taskId}) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
@@ -11,7 +11,7 @@ const ImageDisplayTarget = ({ taskId}) => {
   // Update src and reset state when taskId changes
   useEffect(() => {
     if (taskId) {
-      const newSrc = getInitialImageForTaskId(taskId);
+      const newSrc = getInitialImageForTaskId(uuid, taskId);
 
       console.debug("[ImageDisplayTarget] taskId:", taskId);
       console.debug("[ImageDisplayTarget] generated src:", newSrc);

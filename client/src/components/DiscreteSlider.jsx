@@ -30,10 +30,6 @@ export default function DiscreteSlider({ onChange }) {
         color='light-gray'
         defaultValue={50}
         step={1}
-        // marks={[
-        //   { value: 0, label: textRatingDisagree },
-        //   { value: 100, label: textRatingAgree }
-        // ]}
         min={0}
         max={100}
       />

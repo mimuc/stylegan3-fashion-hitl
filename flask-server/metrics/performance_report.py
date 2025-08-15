@@ -16,7 +16,10 @@ from sklearn.manifold import TSNE
 from utils import get_task_data_dir
 
 # Pfade definieren
+uuid = None # TODO
 TASK_DATA_DIR = get_task_data_dir()
+# New: 
+#TASK_DATA_DIR = get_user_data_dir(uuid)
 REPORT_DIR = os.path.join(TASK_DATA_DIR, "performance_reports")
 os.makedirs(REPORT_DIR, exist_ok=True)
 

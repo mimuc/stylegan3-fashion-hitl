@@ -21,7 +21,7 @@ const Welcome = ({ debugging }) => {
   };
 
   const handleDebugRating = () => {
-    window.location.href = '/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid');
+    window.location.href = '/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid')+ '&taskid=0&iteration=0';
   };
 
   return (

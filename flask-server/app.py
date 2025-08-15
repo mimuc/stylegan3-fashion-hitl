@@ -20,15 +20,14 @@ CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS
 # Dateien
 task_RATINGS_PREFIX = 'task'
 task_RATINGS_SUFFIX = '.json'
-IMAGES_DIR = latent_manipulation_interface.ensure_directories()
 
 GEN_SERVER_URL = "http://jupyter.medien.ifi.lmu.de:50010"
 
 @app.route('/api/')
 def index():
     return jsonify({
-        "message": "Welcome to the API server.",
-        "status": "running"
+        "status": "success",
+        "message": "Welcome to the API server."
     })
 
 @app.route('/api/uuid', methods = ['GET', 'POST'])
@@ -46,17 +45,19 @@ def get_uuid():
                 break
 
         if counter > 1000:
-            return jsonify({"error": "Could not generate a unique UUID after 1000 attempts"}), 500
+            return jsonify({"status": "error", "message": "Could not generate a unique UUID after 1000 attempts"}), 200
         else:
             os.makedirs(f'./task-data/{new_uuid}', exist_ok=True)
-            return jsonify({ "uuid": new_uuid }), 200
+            ensure_directories(new_uuid)
+            return jsonify({"status": "success",  "uuid": new_uuid }), 200
     except Exception as e:
-        return jsonify({"error": f"An error occurred: {str(e)}"}), 500
+        return jsonify({"status": "error", "message": f"An error occurred: {str(e)}"}), 200
 
 @app.route('/api/members', methods=['GET'])
 def get_members():
     memberCount = len(glob.glob(f'{get_task_data_dir()}/*.json'))
     return jsonify({
+        "status": "success",
         "message": "Member count retrieved successfully.",
         "memberCount": memberCount
     })
@@ -65,9 +66,14 @@ def get_members():
 # Endpoint - neuer Task
 @app.route("/api/create_task", methods=["POST"])
 def create_task():
-    server_dir = get_task_data_dir()
-    print(f"task file directory: {server_dir}")
-    all_task_files = [f for f in os.listdir(server_dir) if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
+    uuid = request.json.get("uuid")
+
+    if not uuid:
+        return jsonify({"status": "error", "message": "UUID is required"}), 200
+
+    user_data_dir = get_user_data_dir(uuid)
+    print(f"task file directory: {user_data_dir}")
+    all_task_files = [f for f in os.listdir(user_data_dir) if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
     print(f"Vorhandene Dateien: {all_task_files}")
     existing_task_ids = []
     
@@ -93,7 +99,7 @@ def create_task():
     print(f"Erstelle neue task-ID: {task_id}")
     
     # Neue leere Datei
-    ratings_file = get_task_ratings_file(task_id)
+    ratings_file = get_task_ratings_file(uuid, task_id)
     print(f"Ratings-Datei-Pfad: {ratings_file}")
     
   
@@ -118,14 +124,16 @@ def create_task():
     print(f"Neue Datei erstellt: {ratings_file} mit Iteration 0 für Benutzer {task_id}")
     
     return jsonify({
+        "status": "success",
         "taskId": task_id, 
         "images": [] #Leer, weil die ersten Bilder aus dem Frontend kommen aktuell
     })
     
-@app.route("/api/ratings", methods=["POST"])
+@app.route("/api/ratings/set", methods=["POST"])
 def ratings():
     new_rating = request.json
-    task_id = new_rating.get("taskId", 1)
+    uuid = new_rating.get("uuid", 0)
+    task_id = new_rating.get("taskId", 0)
     iteration = new_rating.get("iteration", 0)
     image_index = new_rating.get("imageIndex", 0)
     rating_value = convert_rating(new_rating.get("rating", 0))
@@ -152,8 +160,8 @@ def ratings():
     # Überprüfen, ob die Bilder für diese Iteration existieren
     images_missing = False
     if images:
-        server_dir = get_task_data_dir()
-        images_dir = os.path.join(server_dir, "images")
+        user_data_dir = get_user_data_dir(uuid)
+        images_dir = os.path.join(user_data_dir, "images")
         for img_filename in images:
             img_path = os.path.join(images_dir, img_filename)
             if not os.path.exists(img_path):
@@ -273,7 +281,7 @@ def randomize_initial_images():
    
         public_dir = os.path.abspath(os.path.join(base_dir, '..', 'client', 'public', 'initial_images'))
         if not os.path.isdir(public_dir):
-            return jsonify({"error": f"initial_images directory not found: {public_dir}"}), 404
+            return jsonify({"status": "error", "message": f"initial_images directory not found: {public_dir}"}), 200
 
         # Get files 0.png through 11.png (exclude 12.png and higher)
         files = []
@@ -287,8 +295,8 @@ def randomize_initial_images():
         files.sort()
         
         if len(files) == 0:
-            return jsonify({"error": "No valid image files found (0.png through 11.png)"}), 404
-        
+            return jsonify({"status": "error", "message": "No valid image files found (0.png through 11.png)"}), 200
+
         import random, uuid as _uuid
         random.shuffle(files)
 
@@ -306,10 +314,10 @@ def randomize_initial_images():
             os.rename(tmp, dst)
 
         print(f"Successfully randomized {len(temp_names)} initial images in {public_dir}")
-        return jsonify({"status": "ok", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(0, len(temp_names))]})
+        return jsonify({"status": "success", "count": len(temp_names), "dir": public_dir, "final_names": [f"{i}.png" for i in range(0, len(temp_names))]})
     except Exception as e:
         print(f"Error randomizing initial images: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"status": "error", "message": str(e)}), 200
 
 def convert_rating(value):
     """Helper function for safe conversion"""
@@ -323,10 +331,18 @@ def convert_rating(value):
 
 
 # Endpoint der Bewertungen, für best. Benutzer
-@app.route("/api/ratings/<int:task_id>", methods=["GET"])
-def get_task_ratings(task_id):
-    task_ratings = load_task_ratings(task_id)
-    return jsonify(task_ratings)
+@app.route("/api/ratings/get", methods=["POST"])
+def get_task_ratings():
+    # Get uuid and task_id from json if not provided return error json
+    data = request.get_json()
+    uuid = data.get("uuid", -1)
+    task_id = data.get("taskId", -1)
+
+    if uuid == -1 or task_id == -1:
+        return jsonify({"status":"error", "message": "UUID and Task ID are required"}), 200
+    else:
+        task_ratings = load_task_ratings(uuid, task_id)
+        return jsonify(task_ratings)
 
 #Lösche alles 
 @app.route("/api/delete_all_taskIDs", methods=["POST", "OPTIONS"])
@@ -397,8 +413,8 @@ def deletetaskIDs():
         
         # Erfolg melden
         response = jsonify({
-            "success": True,
-            "message": f"{deleted_count} Dateien wurden gelöscht",
+            "status": "success",
+            "message": f"{deleted_count} file(s) were deleted",
             "deletedFiles": deleted_files
         })
         
@@ -409,7 +425,7 @@ def deletetaskIDs():
     except Exception as e:
         print(f"Fehler beim Löschen der Dateien: {str(e)}")
         response = jsonify({
-            "success": False,
+            "status": "error",
             "message": f"Fehler beim Löschen der Dateien: {str(e)}"
         }), 500
         
@@ -417,12 +433,16 @@ def deletetaskIDs():
         response.headers.add('Access-Control-Allow-Origin', '*')
         return response
 
-@app.route("/api/ratings", methods=["GET"])
+@app.route("/api/ratings/all", methods=["POST"])
 def get_all_ratings():
+    uuid = request.json.get("uuid")
+    if not uuid:
+        return jsonify({"status":"error", "message": "Invalid input required values: uuid, taskId, duration"}), 200
+
     # Alle Benutzer-Dateien
-    server_dir = get_task_data_dir()
-    all_task_files = [f for f in os.listdir(server_dir) if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
-    
+    user_data_dir = get_user_data_dir(uuid)
+    all_task_files = [f for f in os.listdir(user_data_dir) if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
+
     # Extrahiere Benutzer-IDs & sortier 
     task_ids = []
     for file in all_task_files:
@@ -450,8 +470,8 @@ def get_image(filename):
     return send_from_directory(os.path.join(server_dir, "images"), filename)
 
 # Abrufen verfügbarer Bilder für bestimmte Iteration eines tasksX
-@app.route("/api/task_images/<int:task_id>/<int:iteration>", methods=["GET"])
-def get_task_iteration_images(task_id, iteration):
+@app.route("/api/image/<uuid>/<int:task_id>/<int:iteration>", methods=["GET"])
+def get_task_iteration_images(uuid, task_id, iteration):
     task_ratings = load_task_ratings(task_id)
     iteration_key = f"it{iteration}"
     
@@ -477,6 +497,7 @@ def get_task_iteration_images(task_id, iteration):
                 
                 print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
                 return jsonify({
+                    "status": "success",
                     "images": images_info["filenames"],
                     "taskId": task_id,
                     "iteration": iteration,
@@ -486,22 +507,24 @@ def get_task_iteration_images(task_id, iteration):
             else:
                 print(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
                 return jsonify({
-                    "error": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}"
-                }), 500
+                    "status": "error",
+                    "message": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}"
+                }), 200
         except Exception as e:
             print(f"Fehler bei Generierung der Bilder: {str(e)}")
             return jsonify({
-                "error": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
-            }), 500
+                "status": "error",
+                "message": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
+            }), 200
     
     # Fall 2: Die Iteration existiert und hat Bilder, aber wir müssen prüfen, ob sie fehlen
     images = task_ratings[iteration_key]["images"]
     
     # Überprüfen, ob die Bilder tatsächlich existieren
     images_missing = False
-    server_dir = get_task_data_dir()
-    images_dir = os.path.join(server_dir, "images")
-    
+    user_data_dir = get_user_data_dir(uuid)
+    images_dir = os.path.join(user_data_dir, "images")
+
     for img_filename in images:
         img_path = os.path.join(images_dir, img_filename)
         if not os.path.exists(img_path):
@@ -521,31 +544,44 @@ def get_task_iteration_images(task_id, iteration):
                 print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
                 
                 return jsonify({
+                    "status": "success",
                     "images": images_info["filenames"],
                     "taskId": task_id,
                     "iteration": iteration,
                     "regenerated": True
                 })
             else:
-                print(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
+                return jsonify({
+                    "status": "error",
+                    "message": f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}"
+                }), 200
         except Exception as e:
             print(f"Fehler bei Neugeneration der Bilder: {str(e)}")
             return jsonify({
-                "error": f"Fehler bei Neugeneration der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
-            }), 500
+                "status": "error",
+                "message": f"Fehler bei Neugeneration der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
+            }), 200
     
     # Wenn keine Bilder fehlen oder neu generiert werden mussten
     return jsonify({
+        "status": "success",
         "images": images,
         "taskId": task_id,
         "iteration": iteration
     })
 
 # Endpunkt für initiale Bilder beim Start
-@app.route("/api/get_initial_images/<int:task_id>", methods=["GET"])
-def get_initial_images(task_id):
+@app.route("/api/get_initial_images/", methods=["POST"])
+def get_initial_images():
     # Lade die Benutzerdaten
-    task_ratings = load_task_ratings(task_id)
+    data = request.json
+    uuid = data.get("uuid")
+    task_id = data.get("taskId", -1)
+
+    if uuid is None or task_id == -1:
+        return jsonify({"status": "error", "message": "Request must contain uuid and taskId"}), 200
+
+    task_ratings = load_task_ratings(uuid, task_id)
     
     # Bestimme die aktuelle Iteration
     highest_iteration = 0
@@ -562,6 +598,7 @@ def get_initial_images(task_id):
     # Prüfen, ob Bilder für die aktuelle Iteration existieren
     if iteration_key in task_ratings and "images" in task_ratings[iteration_key]:
         return jsonify({
+            "status": "success",
             "taskId": task_id,
             "images": task_ratings[iteration_key]["images"],
             "iteration": highest_iteration
@@ -600,6 +637,7 @@ def get_initial_images(task_id):
             save_task_ratings(task_id, task_ratings)
             
             return jsonify({
+                "status": "success",
                 "taskId": task_id,
                 "images": images_info["filenames"],
                 "iteration": highest_iteration
@@ -607,11 +645,12 @@ def get_initial_images(task_id):
         else:
             print(f"Error generating images for task {task_id}, iteration {highest_iteration}")
             return jsonify({
+                "status": "error",
+                "message": f"Error when generating images for task {task_id}, iteration {highest_iteration} – {error}",
                 "index": [], # test
                 "rating": [],
                 "images": "",
-                "vectors_file": "",
-                "error": f"Error when generating images for task {task_id}, iteration {highest_iteration} – {error}"
+                "vectors_file": ""
             })
 
 @app.route("/api/gen-server/status", methods=["GET", "POST"])
@@ -625,9 +664,9 @@ def generate_server_status():
         if response.status_code == 200:
             return jsonify(response.json())
         else:
-            return jsonify({"error": "Failed to fetch status from generation server"}), response.status_code
+            return jsonify({"status": "error", "message": "Failed to fetch status from generation server"}), 200
     except requests.RequestException as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"status": "error", "message": str(e)}), 200
 
 @app.route("/api/gen-server/load_model", methods=["GET", "POST"])
 def load_generation_model():
@@ -640,9 +679,9 @@ def load_generation_model():
         if response.status_code == 200:
             return jsonify(response.json())
         else:
-            return jsonify({"error": "Failed to load model on generation server"}), response.status_code
+            return jsonify({"status": "error", "message": "Failed to load model on generation server"}), 200
     except requests.RequestException as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"status": "error", "message": str(e)}), 200
 
 @app.route("/api/gen-server/unload_model", methods=["GET", "POST"])
 def unload_generation_model():
@@ -655,9 +694,9 @@ def unload_generation_model():
         if response.status_code == 200:
             return jsonify(response.json())
         else:
-            return jsonify({"error": "Failed to unload model on generation server"}), response.status_code
+            return jsonify({"status": "error", "message": "Failed to unload model on generation server"}), 200
     except requests.RequestException as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"status": "error", "message": str(e)}), 200
 
 @app.route("/api/gen-server/generate", methods=["GET", "POST"])
 def generate():
@@ -672,16 +711,20 @@ def generate():
         if response.status_code == 200:
             return jsonify(response.json())
         else:
-            return jsonify({"error": "Failed to unload model on generation server", "message": response.json()}), response.status_code
+            return jsonify({"status": "error", "message": "Failed to unload model on generation server", "details": response.json()}), response.status_code
     except requests.RequestException as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"status": "error", "message": str(e)}), 500
     
-@app.route('/api/save_duration/<int:task_id>', methods=['POST'])
-def save_task_duration(task_id):
+@app.route('/api/duration/set', methods=['POST'])
+def save_task_duration():
     try:
         data = request.json
-        duration = data.get('duration', 0)
+        uuid = data.get('uuid', -1)
+        task_id = data.get('taskId', -1)
+        duration = data.get('duration', -1)
 
+        if uuid == -1 or task_id == -1 or duration == -1:
+            return jsonify({"status": "error", "message": "Invalid input required values: uuid, taskId, duration"}), 200
 
         json_path = os.path.join(os.path.dirname(__file__), 'task-data', f'task{task_id}.json')
 
@@ -690,19 +733,18 @@ def save_task_duration(task_id):
             with open(json_path, 'r') as f:
                 task_data = json.load(f)
         else:
-            return jsonify({"error": f"Task {task_id} nicht gefunden"}), 404
-        
-        # Add duration to json 
+            return jsonify({"status": "error", "message": f"Task {task_id} not found"}), 200
+
+        # Add duration to json
         task_data["duration"] = duration
         
         with open(json_path, 'w') as f:
             json.dump(task_data, f, indent=2)
-            
-        return jsonify({"success": True, "message": f"Dauer {duration}s für Task {task_id} gespeichert"})
-    
+
+        return jsonify({"status": "success", "message": f"Duration of {duration}s for task {task_id} saved"})
+
     except Exception as e:
-        print(f"Fehler beim Speichern der Timer-Dauer: {e}")
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"status": "error", "message": f"Error saving timer duration: {e}"}), 500
 
 # Download Task-Data as Zip when delete button was hit
 @app.route('/api/download_task_data', methods=['GET'])

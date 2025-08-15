@@ -1,7 +1,7 @@
 import './App.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { FooterProvider } from "./components/FooterContext";
+import { FooterProvider, useFooter } from "./components/FooterContext";
 import Footer from "./components/Footer";
 import ImageRatingComponent from './components/ImageRatingComponent';
 import WelcomeComponent from './components/WelcomeComponent';
@@ -12,7 +12,6 @@ import createTimer from './components/ImageRating/Timer';
 
 function App() {
   const [data, setData] = useState([{}])
-  const [isOverlayOpen, setIsOverlayOpen] = useState(true);
   const [debugging, setDebugging] = useState(true);
   // Timer-Instanz erstellen
   const timerRef = useRef(createTimer()).current;
@@ -28,13 +27,10 @@ function App() {
   const [uuid, setUuid] = useState(null);
   useEffect(() => {
     const fetchUuid = async () => {
-      // get UUID from location href 
-
       const queryParams = new URLSearchParams(window.location.search);
       const uuidParam = queryParams.get("uuid");
       if (uuidParam) {
         setUuid(uuidParam);
-        return;
       } else {
         try {
           const response = await fetch('https://genfashioneeg.medien.ifi.lmu.de/api/uuid');

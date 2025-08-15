@@ -10,17 +10,16 @@ This module provides functions to handle task ratings, load and save task data, 
 
 
 # Verzeichnis für Bilder 
-def ensure_directories():
-    from utils import get_task_data_dir
-    task_data_dir = get_task_data_dir()
-    images_dir = os.path.join(task_data_dir, "images")
+def ensure_directories(uuid):
+    user_data_dir = get_user_data_dir(uuid)
+    images_dir = os.path.join(user_data_dir, "images")
     os.makedirs(images_dir, exist_ok=True)
     return images_dir
 
 #  vorhandene Vektoren 
-def load_task_vectors(task_id):
-    task_data_dir = get_task_data_dir()
-    vectors_dir = os.path.join(task_data_dir, "vectors")
+def load_task_vectors(uuid, task_id):
+    user_data_dir = get_user_data_dir(uuid)
+    vectors_dir = os.path.join(user_data_dir, "vectors")
     os.makedirs(vectors_dir, exist_ok=True)
     
     vectors_filename = f"task{task_id}_vectors.npy"
@@ -36,10 +35,10 @@ def load_task_vectors(task_id):
        
         return {}
 
-def save_task_vectors(task_id, vectors_data):
+def save_task_vectors(uuid, task_id, vectors_data):
     # Verwende task-data/vectors statt flask-server/vectors
-    task_data_dir = get_task_data_dir()
-    vectors_dir = os.path.join(task_data_dir, "vectors")
+    user_data_dir = get_user_data_dir(uuid)
+    vectors_dir = os.path.join(user_data_dir, "vectors")
     os.makedirs(vectors_dir, exist_ok=True)
     
     vectors_filename = f"task{task_id}_vectors.npy"
@@ -51,35 +50,80 @@ def save_task_vectors(task_id, vectors_data):
 
 ## both app.py and bayes.py
 def get_task_data_dir():
-    '''Returns the directory where task data is stored.
+    """
+    Returns the directory where task data is stored.
     If the directory does not exist, it will be created.
 
-    Returns:
+    Returns
+    -------
         str: The path to the task data directory.
-    '''
+    """
     server_dir = os.path.dirname(os.path.abspath(__file__))
     task_data_dir = os.path.join(server_dir, "task-data")
     
-    # Create task-data directory if it doesn't exist
     if not os.path.exists(task_data_dir):
         os.makedirs(task_data_dir)
     
     return task_data_dir
 
-# app.py
-# gibt directory zurück in Form taskX.json
-def get_task_ratings_file(task_id):
-  
+def get_user_data_dir(uuid):
+    """
+    Returns the directory where user data is stored for a specific user.
+    If the directory does not exist, it will be created.
+
+    Parameters
+    ----------
+        uuid : str
+            The UUID of the user.
+
+    Returns
+    -------
+        str: The path to the user data directory.
+    """
+    task_data_dir = get_task_data_dir()
+    user_data_dir = os.path.join(task_data_dir, uuid)
+    os.makedirs(user_data_dir, exist_ok=True)
+    return user_data_dir
+
+def get_task_ratings_file(uuid, task_id):
+    """
+    Returns the path to the task ratings JSON file for a specific user and task.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    task_id : int
+        The ID of the task.
+
+    Returns
+    -------
+    str
+        The path to the task ratings JSON file.
+    """
     task_RATINGS_PREFIX = 'task'
     task_RATINGS_SUFFIX = '.json'
-    
-    server_dir = get_task_data_dir()
-    return os.path.join(server_dir, f"{task_RATINGS_PREFIX}{task_id}{task_RATINGS_SUFFIX}")
 
-#app.py
-#  Laden der Bewertungen, für taskX
-def load_task_ratings(task_id):
-    ratings_file = get_task_ratings_file(task_id)
+    user_data_dir = get_user_data_dir(uuid)
+    return os.path.join(user_data_dir, f"{task_RATINGS_PREFIX}{task_id}{task_RATINGS_SUFFIX}")
+
+def load_task_ratings(uuid, task_id):
+    """
+    Loads the task ratings from a JSON file for a task and user via uuid
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    task_id : int
+        The ID of the task.
+
+    Returns
+    -------
+    dict
+        The task ratings data.
+    """
+    ratings_file = get_task_ratings_file(uuid, task_id)
     if os.path.exists(ratings_file):
         with open(ratings_file, 'r') as f:
             try:
@@ -188,19 +232,29 @@ def load_task_ratings(task_id):
     
 #     return result
 
-#app.py
-# Speicher Bewertungen für taskX
-def save_task_ratings(task_id, ratings):
-    ratings_file = get_task_ratings_file(task_id)
+def save_task_ratings(uuid, task_id, ratings):
+    """
+    Save the rating from the user with user id `uuid` for the task with the task id `task_id`
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    task_id : int
+        The ID of the task.
+    ratings : list
+        The ratings to be saved.
+    """
+    ratings_file = get_task_ratings_file(uuid, task_id)
     with open(ratings_file, 'w') as f:
         json.dump(ratings, f, indent=2)
         
 #bayes.py
-def get_current_task_id():
-    server_dir = get_task_data_dir()
+def get_current_task_id(uuid):
+    user_data_dir = get_user_data_dir(uuid)
 
     # Alle JSON-Dateien im Verzeichnis finden
-    json_files = [f for f in os.listdir(server_dir) if f.endswith('.json')]
+    json_files = [f for f in os.listdir(user_data_dir) if f.endswith('.json')]
 
     # Regulärer Ausdruck, um Dateien im Format "taskX.json" zu finden und X zu extrahieren
     task_ids = []
@@ -215,11 +269,11 @@ def get_current_task_id():
     return max(task_ids) if task_ids else 0
 
 
-def get_vectors_and_ratings(taskID):
+def get_vectors_and_ratings(uuid, taskId):
     # acces task data dir
-    server_dir = get_task_data_dir()
+    user_data_dir = get_user_data_dir(uuid)
     #suche task data 
-    json_path = os.path.join(server_dir, f"task{taskID}.json")
+    json_path = os.path.join(user_data_dir, f"task{taskId}.json")
     print(f"Suche JSON-Datei: {json_path}")
     if not os.path.exists(json_path):
         raise FileNotFoundError(f"Benutzerdatei nicht gefunden: {json_path}")
@@ -241,10 +295,10 @@ def get_vectors_and_ratings(taskID):
     # Für die Vektoren verwenden wir die maximale Iteration 
     # (damit Bewertungen und Vektoren der gleichen Iteration entsprechen)
     iteration_key = f"it{max_iteration}"
-    vectors_filename = task_data.get("vectors_file", f"task{taskID}_vectors.npy")
+    vectors_filename = task_data.get("vectors_file", f"task{taskId}_vectors.npy")
     
     # Suche nur im task-data/vectors Verzeichnis
-    vectors_dir = os.path.join(get_task_data_dir(), "vectors")
+    vectors_dir = os.path.join(get_user_data_dir(uuid), "vectors")
     vectors_path = os.path.join(vectors_dir, vectors_filename)
     print(f"Suche nach Vektordatei: {vectors_path}")
     

@@ -1,6 +1,4 @@
 import { useState, useEffect } from 'react';
-import { getTaskData, getInitialImages, getTaskImages } from './api';
-import { getInitialImageForTaskId, updateUrlWithTaskAndIteration } from './utils';
 
 export default function useTaskData() {
     const [taskId, setTaskId] = useState(1);

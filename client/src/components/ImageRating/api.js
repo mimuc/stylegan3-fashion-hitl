@@ -1,37 +1,49 @@
-export const createTask = async () => {
+export const createTask = async (uuid) => {
     const response = await fetch("https://genfashioneeg.medien.ifi.lmu.de/api/create_task", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({}),
+        body: JSON.stringify({"uuid": uuid}),
     });
     return response.json();
 };
 
-export const getTaskData = async (taskId) => {
-    const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${taskId}`);
-    return response.json();
-};
-
-export const getInitialImages = async (taskId) => {
-    const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${taskId}`);
-    return response.json();
-};
-
-export const submitRating = async (ratingData) => {
-    const response = await fetch("https://genfashioneeg.medien.ifi.lmu.de/api/ratings", {
+export const getTaskData = async (uuid, taskId) => {
+    const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/get`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify(ratingData),
+        body: JSON.stringify({"uuid": uuid, "taskId": taskId}),
     });
     return response.json();
 };
 
-export const getTaskImages = async (taskId, iterationNum) => {
-    const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/task_images/${taskId}/${iterationNum}`);
+export const getInitialImages = async (uuid, taskId) => {
+    const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({"uuid": uuid, "taskId":taskId}),
+    });
+    return response.json();
+};
+
+export const submitRating = async (uuid, ratingData) => {
+    const response = await fetch("https://genfashioneeg.medien.ifi.lmu.de/api/ratings/set", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({"uuid": uuid, "ratings":ratingData}),
+    });
+    return response.json();
+};
+
+export const getTaskImages = async (uuid, taskId, iterationNum) => {
+    const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/image/${uuid}/${taskId}/${iterationNum}`);
     return response.json();
 };
 
@@ -72,14 +84,14 @@ export const sendLSLMarker = async (marker) => {
 };
 
 
-export const saveTaskDuration = async (taskId, duration) => {
+export const saveTaskDuration = async (uuid, taskId, duration) => {
     try {
-        const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/save_duration/${taskId}`, {
+        const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/duration/set`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ duration }),
+            body: JSON.stringify({"uuid":uuid, "taskId":taskId, "duration": duration }),
         });
 
         const data = await response.json();

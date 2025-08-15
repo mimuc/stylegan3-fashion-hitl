@@ -1,24 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { updateUrlWithTaskAndIteration } from './utils';
+import { getInitialImageForTaskId } from './utils';
 import ImageDisplay from './ImageDisplay';
 import RatingInput from './RatingInput';
 import { useFooter } from "../FooterContext";
 import { submitRating, getTaskData, getInitialImages, getTaskImages } from './api';
 
-// Central iteration control hook - manages iteration state and URL updates
-export function useIterationControl(taskId, setCurrentIteration) {
-    const addIteration = () => {
-        setCurrentIteration(prev => {
-            const next = prev + 1;
-            updateUrlWithTaskAndIteration(taskId, next);
-            return next;
-        });
-    };
+import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
-    return { addIteration };
-}
 
 export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement }) {
+    const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
 
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -31,8 +22,13 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const [currentImages, setCurrentImages] = useState([]);
     const [imagesLoaded, setImagesLoaded] = useState(false);
 
-    // Centralize iteration control via hook
-    const { addIteration } = useIterationControl(taskId, setCurrentIteration);
+    const addIteration = () => {
+        setCurrentIteration(prev => {
+            const next = prev + 1;
+            setTaskAndIteration(taskId, next);
+            return next;
+        });
+    };
 
     // Track decision time: when an image becomes visible until it is rated
     const shownAtRef = useRef(null);
@@ -52,6 +48,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         try {
             const decisionTimeMs = Math.round(performance.now() - (shownAtRef.current || performance.now()));
             const data = await submitRating({
+                uuid: uuid,
                 rating: ratingValue,
                 imageIndex: currentImageIndex,
                 iteration: currentIteration,
@@ -114,76 +111,11 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     };
 
 
-    // // "No Opinion" Button
-    // const handleNoOpinion = async () => {
-    //     const imageKey = `${currentIteration}_${currentImageIndex}`;
-    //     if (ratedImages[imageKey]) {
-    //         setCurrentImageIndex((prevIndex) => (prevIndex + 1) % currentImages.length);
-    //         setNewRating(0);
-    //         return;
-    //     }
-
-    //     setRatedImages(prev => ({ ...prev, [imageKey]: true }));
-    //     const isUpdatingRating = ratedImages[imageKey];
-
-    //     try {
-    //         //decision time is ms so decision time 2422 would be 2.422 ms
-    //         const decisionTimeMs = Math.round(performance.now() - (shownAtRef.current || performance.now()));
-    //         const data = await submitRating({
-    //             rating: "NaN",
-    //             imageIndex: currentImageIndex,
-    //             iteration: currentIteration,
-    //             taskId: taskId,
-    //             isUpdate: isUpdatingRating,
-    //             forceIteration: currentIteration,
-    //             decision_time_ms: decisionTimeMs,
-    //         });
-
-    //         if (data.navigateToHighest && data.highestIteration !== undefined) {
-    //             setTimeout(() => {
-    //                 loadSpecificTaskIteration(taskId, data.highestIteration);
-    //             }, 500);
-    //             return;
-    //         }
-
-    //         if (!isUpdatingRating) {
-    //             const newCount = count + 1;
-    //             setCount(newCount);
-    //         }
-
-    //         setHasRated(true);
-    //         const nextIndex = (currentImageIndex + 1) % currentImages.length;
-    //         setCurrentImageIndex(nextIndex);
-    //         setNewRating(0);
-    //         setHasRated(false);
-
-    //         // setTimeout(() => {
-    //         //     startImage3sec();
-    //         // }, 500);
-
-    //         if (count === 3) {
-    //             if (data.newImagesAvailable && data.images) {
-    //                 const newServerImages = data.images.map(
-    //                     img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
-    //                 );
-    //                 // Set images and iteration together to avoid timing issues
-    //                 setCurrentImages(newServerImages);
-    //                 addIteration();
-    //                 setCount(0);
-    //             } else {
-    //                 addIteration();
-    //                 setCount(0);
-    //             }
-    //         }
-    //     } catch (error) {
-    //         console.error("Error sending 'no opinion':", error);
-    //     }
-    // };
-
      useEffect(() => {
         const queryParams = new URLSearchParams(window.location.search);
         const iterationParam = queryParams.get("iteration");
         const iterToUse = parseInt(iterationParam, 10) || 0;
+        showMessage("Status", `taskId:${taskId}, iterration:${iterToUse}`)
         setCurrentIteration(iterToUse);
         
     }, []);
@@ -222,12 +154,12 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                         setCurrentImages(serverImages);
                         setImagesLoaded(true);
                     } else {
-                        const initialImages = getInitialImageForTaskId(id);
+                        const initialImages = getInitialImageForTaskId(uuid, id);
                         setCurrentImages(initialImages);
                         setImagesLoaded(true);
                     }
                 } catch (error) {
-                    const initialImages = getInitialImageForTaskId(id);
+                    const initialImages = getInitialImageForTaskId(uuid, id);
                     setCurrentImages(initialImages);
                     setImagesLoaded(true);
                 }
@@ -292,36 +224,31 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             console.log(`Timer stopped after ${duration} seconds for Task ${taskId}`);
 
             try {
-                await saveTaskDuration(taskId, duration);
+                await saveTaskDuration(uuid, taskId, duration);
                 console.log(`Timer duration (${duration}s) for Task ${taskId} successfully saved`);
             } catch (error) {
                 console.error("Error saving timer duration:", error);
             }
         }
 
-        try {
-            setRatedImages({});
-            // setTaskDataInitialized(true);
-            setCurrentIteration(0);
-            setCount(0);
-            setCurrentImageIndex(0);
-            setHasRated(false);
-            setNewRating(0);
+        
+        setRatedImages({});
+        // setTaskDataInitialized(true);
+        setCurrentIteration(0);
+        setCount(0);
+        setCurrentImageIndex(0);
+        setHasRated(false);
+        setNewRating(0);
 
-            updateUrlWithTaskAndIteration(taskId, 0);
+        setTaskAndIteration(taskId, 0);
 
-            // Load the new images after setting states
-            await loadTaskData(taskId);
+        // Load the new images after setting states
+        await loadTaskData(taskId);
 
-            // Start timer 
-            if (timer && typeof timer.start === 'function') {
-                timer.start();
-                console.log(`Timer started for new Task ${taskId}`);
-            }
-
-            // Removed page reload - this was causing image jumping
-        } catch (error) {
-            showMessage("Error", `There was an error creating a new task (current taskId: ${taskId}). Please try again. Error Message: ${error}`, "error");
+        // Start timer 
+        if (timer && typeof timer.start === 'function') {
+            timer.start();
+            console.log(`Timer started for new Task ${taskId}`);
         }
     }
 

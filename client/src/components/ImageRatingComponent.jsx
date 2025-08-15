@@ -5,6 +5,7 @@ import ImageDisplay from './ImageRating/ImageDisplay';
 import RatingInput from './ImageRating/RatingInput';
 import TaskControls from './ImageRating/TaskControls';
 import useTaskData from './ImageRating/useTaskData';
+import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
 import {textTaskStatementTarget, textTaskStatementFree} from '../locales/en';
 import { useFooter } from './FooterContext';
 
@@ -19,9 +20,12 @@ import {
     randomizeInitialImages,
 } from './ImageRating/api';
 
-import { updateUrlWithTaskAndIteration } from './ImageRating/utils';
+
 
 export default function ImageRatingComponent({ timer, uuid, debugging }) {
+
+    const setTaskAndIteration = useSetTaskAndIteration();
+
     const { showMessage } = useFooter();
 
     const {
@@ -65,7 +69,7 @@ export default function ImageRatingComponent({ timer, uuid, debugging }) {
         localStorage.setItem('currentTaskId', newTaskId.toString());
         // setTaskDataInitialized(true);
 
-        updateUrlWithTaskAndIteration(newTaskId, 0);
+        setTaskAndIteration(newTaskId, 0);
 
         showMessage("New task Created", `Task ${newTaskId} was successfully created. The iteration starts again at 0.`, "info");
 
@@ -105,7 +109,7 @@ export default function ImageRatingComponent({ timer, uuid, debugging }) {
             // Set new task ID first, before loading data
             setTaskId(taskData.taskId);
             localStorage.setItem('currentTaskId', taskData.taskId.toString());
-            updateUrlWithTaskAndIteration(taskData.taskId, 0);
+            setTaskAndIteration(taskData.taskId, 0);
 
             showMessage("Confirmation", `New task with ID ${taskData.taskId} has been created.`, "info");
 
@@ -133,6 +137,7 @@ export default function ImageRatingComponent({ timer, uuid, debugging }) {
              }
             <div className='rowFlex'>
                 <ImageDisplayTarget
+                    uuid={uuid}
                     taskId={taskId}
                     key={imageReloadKey}
                 />
