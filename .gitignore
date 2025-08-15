@@ -60,8 +60,3 @@ stylegan3
 /model
 
 eeg-server
-
-flask-server/new_img_inits
-flask-server/new_img_inits_copied
-flask-server/new_vec_inits
-flask-server/task-data

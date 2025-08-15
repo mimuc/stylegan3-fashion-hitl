@@ -16,7 +16,19 @@ def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_im
     global model_path
     global z_dim
     
+    # try:
     images_dir = ensure_directories()
+    # except Exception as e:
+    #     print(f"Fehler beim Sicherstellen des Bildverzeichnisses: {str(e)}")
+    #     return {
+    #         "success":"error",
+    #         "error": str(e),
+    #         "filenames": None,
+    #         "vectors": None,
+    #         "vectors_file": None,
+    #         "iteration": iteration,
+    #         "task_id": task_id,
+    #     }
     print(f"Bildverzeichnis: {images_dir}")
     
     new_vectors = []

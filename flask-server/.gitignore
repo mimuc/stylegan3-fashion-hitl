@@ -17,3 +17,9 @@ lib64
 include/
 share/
 pyvenv.cfg
+
+img_inits/
+new_img_inits/
+new_img_inits_copied/
+new_vec_inits/
+task-data/

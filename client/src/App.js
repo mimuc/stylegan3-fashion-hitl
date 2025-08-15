@@ -7,6 +7,8 @@ import ImageRatingComponent from './components/ImageRatingComponent';
 import WelcomeComponent from './components/WelcomeComponent';
 import TutorialComponent from './components/TutorialComponent';
 
+import { getUUID } from './components/ImageRating/api';
+
 // Timer importieren
 import createTimer from './components/ImageRating/Timer';
 
@@ -33,8 +35,8 @@ function App() {
         setUuid(uuidParam);
       } else {
         try {
-          const response = await fetch('https://genfashioneeg.medien.ifi.lmu.de/api/uuid');
-          const data = await response.json();
+          const data = await getUUID();
+          console.log("Fetched UUID:", data);
           setUuid(data.uuid);
           window.location.href = `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=1&iteration=0`;
         } catch (error) {

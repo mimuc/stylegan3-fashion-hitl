@@ -128,6 +128,7 @@ export default function ImageRatingComponent({ timer, uuid, debugging }) {
 
             { debugging && 
                 <TaskControls
+                    uuid={uuid}
                     taskId={taskId}
                     onResetTasks={resetTaskId}
                     onToggleInitialImage={() => setShowInitialImage(prev => !prev)}

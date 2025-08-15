@@ -120,9 +120,9 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         
     }, []);
 
-    const loadTaskData = async (id) => {
+    const loadTaskData = async (uuid, id) => {
         try {
-            const data = await getTaskData(id);
+            const data = await getTaskData(uuid, id);
             const ratedImagesMap = {};
 
             let highestIteration = 0;
@@ -146,7 +146,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 setImagesLoaded(true);
             } else {
                 try {
-                    const imageData = await getInitialImages(id);
+                    const imageData = await getInitialImages(uuid, id);
                     if (imageData.error === "" && imageData.images && imageData.images.length > 0) {
                         const serverImages = imageData.images.map(
                             img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${img}`
@@ -190,7 +190,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 }, 200); // Kurze Verzögerung für besseren visuellen Übergang
 
                 // Jetzt laden wir die Bewertungsdaten für diese Iteration
-                const data = await getTaskData(taskId);
+                const data = await getTaskData(uuid, taskId);
 
                 const iterationKey = `it${iterationNum}`;
                 if (data[iterationKey]) {
@@ -214,7 +214,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     /** 
      * Initalize the iterration and reset it if needed. 
      */
-    const resetIteration = async () => {
+    const resetIteration = async (uuid) => {
         setCurrentImages([]);
         setCurrentImageIndex(0);
 
@@ -243,7 +243,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         setTaskAndIteration(taskId, 0);
 
         // Load the new images after setting states
-        await loadTaskData(taskId);
+        await loadTaskData(uuid, taskId);
 
         // Start timer 
         if (timer && typeof timer.start === 'function') {
@@ -275,11 +275,11 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
      * And thus, starte a new iterrarion over the new images.
      */
     useEffect(() => {
-        if (taskId) {
-            console.log("[IterateController] taskId changed:", taskId);
-            resetIteration();
+        if (taskId && uuid) {
+            console.log(`[IterateController] uuid: ${uuid}, taskId changed: ${taskId}`);
+            resetIteration(uuid);
         }
-    }, [taskId]);
+    }, [uuid, taskId]);
 
     return (
         <div id="iterateController">

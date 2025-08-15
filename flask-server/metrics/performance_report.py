@@ -13,11 +13,11 @@ import seaborn as sns
 from datetime import datetime
 import torch
 from sklearn.manifold import TSNE
-from utils import get_task_data_dir
+# from utils import get_task_data_dir
 
 # Pfade definieren
 uuid = None # TODO
-TASK_DATA_DIR = get_task_data_dir()
+# TASK_DATA_DIR = get_task_data_dir()
 # New: 
 #TASK_DATA_DIR = get_user_data_dir(uuid)
 REPORT_DIR = os.path.join(TASK_DATA_DIR, "performance_reports")

@@ -1,26 +1,68 @@
 import json 
+import shutil
 import os
-import numpy as np
+import glob
 import re
+
+import numpy as np
+import pandas
 
 
 '''Utility functions for managing task data and ratings in a Flask server application.
 This module provides functions to handle task ratings, load and save task data, and manage task directories.
 '''
 
+def randomize_initial_images(uuid, user_data_dir=None):
+    dir_initial_images="img_inits"
 
-# Verzeichnis für Bilder 
-def ensure_directories(uuid):
-    user_data_dir = get_user_data_dir(uuid)
+    if user_data_dir is None:
+        user_data_dir = get_user_data_dir(uuid)
+    randomized_csv_path = os.path.join(user_data_dir, "randomized.csv")
+    if os.path.exists(randomized_csv_path) == True:
+        return
+    else:
+        lst = []
+        server_dir = os.path.dirname(os.path.abspath(__file__))
+        for img_path in glob.glob(os.path.join(server_dir, dir_initial_images, "*.png")):
+            img_name = os.path.basename(img_path)
+            lst.append(img_name)
+
+        dfImages = pandas.DataFrame(lst, columns=["original"])
+        dfImages = dfImages.sample(frac=1, replace=False, ignore_index=True) #.reset_index(drop=True)
+        dfImages["Index"] = list(range(len(dfImages)))
+        dfImages["FileName"] = dfImages["Index"].apply(lambda x: f"task_{x}_inital.png")
+        dfImages.to_csv(randomized_csv_path, index=False)
+
+        for i, e in dfImages.iterrows():
+            src = os.path.join(server_dir, dir_initial_images, e["original"])
+            dst = os.path.join(user_data_dir, "images", e["FileName"])
+            if not os.path.exists(dst):
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy(src, dst)
+
+def ensure_directories(uuid, user_data_dir=None):
+    """
+    Ensures that the necessary directories exist for a user's task data.
+
+    Parameters
+    ----------
+    uuid : str
+        The UUID of the user.
+    """
+    if user_data_dir is None:
+        user_data_dir = get_user_data_dir(uuid)
     images_dir = os.path.join(user_data_dir, "images")
     os.makedirs(images_dir, exist_ok=True)
+    vectors_dir = os.path.join(user_data_dir, "vectors")
+    os.makedirs(vectors_dir, exist_ok=True)
+
+    randomize_initial_images(uuid, user_data_dir=user_data_dir)
+
     return images_dir
 
 #  vorhandene Vektoren 
 def load_task_vectors(uuid, task_id):
-    user_data_dir = get_user_data_dir(uuid)
-    vectors_dir = os.path.join(user_data_dir, "vectors")
-    os.makedirs(vectors_dir, exist_ok=True)
+    ensure_directories(uuid)
     
     vectors_filename = f"task{task_id}_vectors.npy"
     vectors_filepath = os.path.join(vectors_dir, vectors_filename)
@@ -82,7 +124,8 @@ def get_user_data_dir(uuid):
     """
     task_data_dir = get_task_data_dir()
     user_data_dir = os.path.join(task_data_dir, uuid)
-    os.makedirs(user_data_dir, exist_ok=True)
+
+    ensure_directories(uuid, user_data_dir)
     return user_data_dir
 
 def get_task_ratings_file(uuid, task_id):
