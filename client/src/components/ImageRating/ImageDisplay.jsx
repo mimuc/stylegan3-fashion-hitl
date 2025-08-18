@@ -7,8 +7,8 @@ const ImageDisplay = ({ currentImages, currentImageIndex }) => {
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
 
-  const MAX_RETRIES = 3;
-  const RETRY_DELAY_MS = 1500; // wait 1s between retries
+  const MAX_RETRIES = 5;
+  const RETRY_DELAY_MS = 1500; // wait 1.5s between retries
 
   const tryLoadImage = (url, attempt = 1) => {
     console.debug(`[ImageDisplay] Attempt ${attempt} loading:`, url);

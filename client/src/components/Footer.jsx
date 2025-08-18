@@ -14,7 +14,7 @@ export default function Footer({ debugging }) {
   }
 
   const colorMap = {
-    info: "#2196f3",
+    info: "#4e4e50ff",
     warning: "#ff9800",
     error: "#f44336"
   };

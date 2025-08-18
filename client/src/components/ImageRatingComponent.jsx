@@ -14,10 +14,9 @@ import {
 } from './ImageRating/api';
 
 
-export default function ImageRatingComponent({ uuid, timer, debugging }) {
+export default function ImageRatingComponent({ uuid, timer, debugging, tutorial }) {
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
-
     const {
         taskId,
         setTaskId,
@@ -54,10 +53,6 @@ export default function ImageRatingComponent({ uuid, timer, debugging }) {
 
         showMessage("New task Created", `Task ${newTaskId} was successfully created. The iteration starts again at 0.`, "info");
 
-        // Removed page reload - this was causing image jumping
-        // } catch (error) {
-        // showMessage("Error", "There was an error creating a new task. Please try again.", "error");
-        // }
     };
 
     // Reset tasks
@@ -87,9 +82,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging }) {
                 timer.start();
                 console.log(`Timer started for new Task ${taskData.taskId}`);
             }
-            // } catch (error) {
-            //     showMessage("Error", `Error during reset: ${error.message}`, "error");
-            // }
+            
         }
     };
 
@@ -115,6 +108,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging }) {
                 <IterateController uuid={uuid}
                     taskId={taskId}
                     timer={timer}
+                    tutorial={tutorial}
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
                     textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget}/>

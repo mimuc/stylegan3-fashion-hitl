@@ -167,7 +167,6 @@ def ratings():
     iteration = new_rating.get("iteration", 0)
     image_index = new_rating.get("imageIndex", 0)
     rating_value = convert_rating(new_rating.get("rating", 0))
-    force_iteration = new_rating.get("forceIteration", None)
     
     # Optional decision time in milliseconds sent by client
     decision_time_ms = new_rating.get("decision_time_ms", None)
@@ -175,10 +174,6 @@ def ratings():
     if uuid is None or task_id is None or image_index is None or rating_value is None:
         app.logger.warning(f"Missing fields in rating: {new_rating}")
         return jsonify({"status": "error", "message": "Missing fields in rating"}), 200
-
-    # Wenn forceIteration gesetzt ist, verwenden wir diesen Wert statt des mitgesendeten iteration-Werts
-    if force_iteration is not None:
-        iteration = force_iteration
    
     task_ratings = load_task_ratings(uuid, task_id)
     iteration_key = f"it{iteration}"
@@ -269,7 +264,7 @@ def ratings():
         if next_iteration_key not in task_ratings:
             print(f"4 Bewertungen erreicht in Iteration {iteration} – starte Iteration {next_iteration}")
             new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, next_iteration)
-
+ 
             task_ratings[next_iteration_key] = {
                 "index": [],
                 "rating": [],

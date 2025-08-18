@@ -66,7 +66,7 @@ function App() {
               <TutorialComponent uuid={uuid} debugging={debugging}/>
             } />
             <Route path="/rating" element={
-              <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} />
+              <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} />
             } />
             <Route path="/free" element={
               <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} />

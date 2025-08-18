@@ -7,7 +7,9 @@ import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
 
-const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement }, ref) => {
+const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial }, ref) => {
+  console.log('RatingInput tutorial prop:', tutorial, typeof tutorial); // Add this
+
   const [sliderValue, setSliderValue] = useState(DEFAULT_SLIDER_VALUE);
   const [satisfyDialog, setSatisfyDialog] = useState(false);
   const [hasChanged, setHasChanged] = useState(false); // track if slider was moved
@@ -32,20 +34,25 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
       <Typography variant="body1" sx={{ mb: 2 }}>
         {textTaskStatement}
       </Typography>
-
+      {tutorial &&
+        <div className="speech-bubble speech-bubble-down">
+          <p> Please add your ratings here.</p>
+        </div>
+      }
       <div style={{ width: '100%' }}>
         <DiscreteSlider
           value={sliderValue}
           onChange={handleSliderChange}
+          disabled={tutorial}
         />
       </div>
-
+      
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
         <Button
           style={{ backgroundColor: '#757578ff', color: 'white' }}
           onClick={onSubmitRating}
           variant="contained"
-          disabled={!hasChanged} // disable until moved
+          disabled={tutorial || !hasChanged} // disable until moved
         >
           {buttonSubmitFeedback}
         </Button>
@@ -54,10 +61,24 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
           onClick={() => setSatisfyDialog(true)}
           variant="contained"
           startIcon={<CheckroomIcon />}
+          disabled={tutorial}
         >
           {buttonConfirmSatisfied}
         </Button>
       </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', gap: '20px' }}>
+        {tutorial &&
+          <div className="speech-bubble speech-bubble-up-right">
+            <p>Confirm your rating to iterate your design.</p>
+          </div>
+        }
+        {tutorial &&
+          <div className="speech-bubble speech-bubble-up-left">
+            <p>Submit if you are happy with the similarity to the target dress.</p>
+          </div>
+        }
+      </div>
+
 
       <ConfirmDialog
         open={satisfyDialog}
@@ -66,6 +87,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
           setSatisfyDialog(false);
           onSatisfyChange(true);
         }}
+        disabled={tutorial}
       />
     </div>
   );

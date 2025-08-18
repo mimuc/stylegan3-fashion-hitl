@@ -8,7 +8,7 @@ import { submitRating, getTaskData, getInitialImages, getTaskImages } from './ap
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
 
-export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement }) {
+export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial }) {
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
 
@@ -28,6 +28,23 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             return next;
         });
     };
+
+    const addIndex = () => {
+        setCurrentImageIndex(prev => {
+            const next = prev + 1;
+            setTaskAndIteration(taskId, currentIteration, next);
+            return next;
+        });
+    };
+
+    const resetIndex = () => {
+        setCurrentImageIndex(prev => {
+            const next = 0;
+            setTaskAndIteration(taskId, currentIteration, next);
+            return next;
+        });
+    };
+
 
     const sliderObjectRef = useRef();
 
@@ -53,16 +70,18 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         try {
             const decisionTimeMs = performance.now() - (shownAtRef.current || performance.now());
 
-            const data = await submitRating({
+            const tempRatingData = {
                 uuid: uuid,
                 rating: ratingValue,
                 imageIndex: currentImageIndex,
                 iteration: currentIteration,
                 taskId: taskId,
                 isUpdate: isUpdatingRating,
-                forceIteration: currentIteration,
                 decision_time_ms: decisionTimeMs,
-            });
+            };
+            console.log("[handleSubmitRating]", tempRatingData);
+            const data = await submitRating(tempRatingData);    
+            console.log("[handleSubmitRating]", data);
 
             if (data.navigateToHighest && data.highestIteration !== undefined) {
                 setTimeout(() => {
@@ -87,21 +106,22 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                     setTimeout(() => {
                         setCurrentImages(serverImages); // Move this inside setTimeout
                         addIteration();
+                        resetIndex();   
                         setCountImagesShown(0);
-                        setCurrentImageIndex(0);
                         sliderObjectRef.current?.resetSliderPositionToDefault();
                     }, 500);
 
                 } else {
-                    addIteration();
-                    setCountImagesShown(0);
-                    const nextIndex = (currentImageIndex + 1) % currentImages.length;
-                    setCurrentImageIndex(nextIndex);
-                    sliderObjectRef.current?.resetSliderPositionToDefault();
+                    showMessage("Error", "No new images available for the next iteration but required.", "error");
+                    // addIteration();
+                    // setCountImagesShown(0);
+                    // // const nextIndex = (currentImageIndex + 1) % currentImages.length;
+                    // setCurrentImageIndex(currentImages);
+                    // sliderObjectRef.current?.resetSliderPositionToDefault();
                 }
             } else {
-                const nextIndex = (currentImageIndex + 1) % currentImages.length;
-                setCurrentImageIndex(nextIndex);
+                addIndex();
+                // setCurrentImageIndex(currentImages);
                 sliderObjectRef.current?.resetSliderPositionToDefault();
             }
         } catch (error) {
@@ -217,7 +237,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
      */
     const resetIteration = async (uuid) => {
         setCurrentImages([]);
-        setCurrentImageIndex(0);
+        resetIndex();
 
         let duration = 0;
         if (timer && typeof timer.stop === 'function') {
@@ -237,7 +257,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         // setTaskDataInitialized(true);
         setCurrentIteration(0);
         setCountImagesShown(0);
-        setCurrentImageIndex(0);
+        resetIndex();   
         sliderObjectRef.current?.resetSliderPositionToDefault();
 
         setTaskAndIteration(taskId, 0);
@@ -292,6 +312,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 setLatestRating={setLatestRating}
                 onSubmitRating={handleSubmitRating}
                 onSatisfyChange={handleSatisfyChange}
+                tutorial={tutorial} 
                 textTaskStatement={textTaskStatement}
             />
         </div>

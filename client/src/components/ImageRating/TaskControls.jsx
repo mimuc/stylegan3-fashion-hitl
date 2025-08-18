@@ -6,7 +6,7 @@ import { Box } from "@mui/material";
 const TaskControls = ({
     taskId,
     uuid,
-    onResetTasks
+    onResetTasks,
 }) => {
     return (
         <Box className="debugBox" id='taskControls'>

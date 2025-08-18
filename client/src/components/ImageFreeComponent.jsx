@@ -65,7 +65,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
 
             // Immediately hide/clear current content to prevent flashing old images
             setCurrentImages([]);
-            setCurrentImageIndex(0);
+            resetIndex();   
             setTaskId(0);
 
             // Reset all other states
