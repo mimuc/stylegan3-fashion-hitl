@@ -2,16 +2,16 @@ import React, { useState, useImperativeHandle, forwardRef } from 'react';
 import { Button, Typography } from '@mui/material';
 import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
-import { ConfirmDialog } from './ConfirmDialog';
+import { ConfirmDialog} from './Dialogs';
 import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
 
 const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial }, ref) => {
-  console.log('RatingInput tutorial prop:', tutorial, typeof tutorial); // Add this
 
   const [sliderValue, setSliderValue] = useState(DEFAULT_SLIDER_VALUE);
   const [satisfyDialog, setSatisfyDialog] = useState(false);
+  const [pleaseRateDialog, setPleaseRateDialog] = useState(false); 
   const [hasChanged, setHasChanged] = useState(false); // track if slider was moved
 
   // Expose function to parent
@@ -28,6 +28,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
     setLatestRating(value);
     setHasChanged(true); // enable button when moved
   };
+
 
   return (
     <div className='ratingInputContainer'>
@@ -49,10 +50,10 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
       
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
         <Button
-          style={{ backgroundColor: '#757578ff', color: 'white' }}
+          style={{ backgroundColor: !hasChanged ? '#757578ff' : '#33a08fff' , color: 'white' }}
           onClick={onSubmitRating}
           variant="contained"
-          disabled={tutorial || !hasChanged} // disable until moved
+          disabled={tutorial} // disable until moved
         >
           {buttonSubmitFeedback}
         </Button>

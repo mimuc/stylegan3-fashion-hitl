@@ -10,7 +10,6 @@ const ImageDisplayTarget = ({uuid, taskId}) => {
 
   // Update src and reset state when taskId changes
 
-
   useEffect(() => {
     if (uuid && taskId > -1) {
       const newSrc = getInitialImageForTaskId(uuid, taskId);

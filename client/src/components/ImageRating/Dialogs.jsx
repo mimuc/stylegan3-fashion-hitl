@@ -3,11 +3,12 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import {confirmSatisfiedQuesion, confirmSatisfiedButtonCancel, confirmSatisfiedButtonConfirm}  from "../../locales/en";
+import { confirmSatisfiedQuesion, confirmSatisfiedButtonCancel, confirmSatisfiedButtonConfirm } from "../../locales/en";
+import { pleaseRateImage } from "../../locales/en";
 
 export function ConfirmDialog(props) {
   return (
-    <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)"}}>
+    <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
       <DialogContent>
         {confirmSatisfiedQuesion}
       </DialogContent>
@@ -18,3 +19,4 @@ export function ConfirmDialog(props) {
     </Dialog>
   )
 }
+

@@ -10,7 +10,7 @@ import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
 export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial }) {
     const setTaskAndIteration = useSetTaskAndIteration();
-    const { showMessage } = useFooter();
+    const { showMessage: originalShowMessage } = useFooter();
 
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [countImagesShown, setCountImagesShown] = useState(0);
@@ -20,6 +20,11 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const [currentIteration, setCurrentIteration] = useState(0);
     const [currentImages, setCurrentImages] = useState([]);
     const [imagesLoaded, setImagesLoaded] = useState(false);
+
+    //no footer when tutorial prop is true
+    const showMessage = tutorial
+        ? () => { }
+        : originalShowMessage;
 
     const addIteration = () => {
         setCurrentIteration(prev => {
@@ -61,7 +66,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
      * @returns {Promise<void>}
      */
     const handleSubmitRating = async () => {
-        
+
         const imageKey = `${currentIteration}_${currentImageIndex}`;
         const ratingValue = latestRating;
         setRatedImages(prev => ({ ...prev, [imageKey]: true }));
@@ -80,7 +85,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 decision_time_ms: decisionTimeMs,
             };
             console.log("[handleSubmitRating]", tempRatingData);
-            const data = await submitRating(tempRatingData);    
+            const data = await submitRating(tempRatingData);
             console.log("[handleSubmitRating]", data);
 
             if (data.navigateToHighest && data.highestIteration !== undefined) {
@@ -106,7 +111,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                     setTimeout(() => {
                         setCurrentImages(serverImages); // Move this inside setTimeout
                         addIteration();
-                        resetIndex();   
+                        resetIndex();
                         setCountImagesShown(0);
                         sliderObjectRef.current?.resetSliderPositionToDefault();
                     }, 500);
@@ -131,19 +136,19 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     };
 
 
-     useEffect(() => {
+    useEffect(() => {
         const queryParams = new URLSearchParams(window.location.search);
         const iterationParam = queryParams.get("iteration");
         const iterToUse = parseInt(iterationParam, 10) || 0;
         showMessage("Status", `taskId:${taskId}, iterration:${iterToUse}`)
         setCurrentIteration(iterToUse);
-        
+
     }, []);
 
     const loadTaskData = async (uuid, id) => {
         try {
             const data = await getTaskData(uuid, id);
-            console.log("[loadTaskData]", data); 
+            console.log("[loadTaskData]", data);
             const ratedImagesMap = {};
 
             let highestIteration = 0;
@@ -252,12 +257,12 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             }
         }
 
-        
+
         setRatedImages({});
         // setTaskDataInitialized(true);
         setCurrentIteration(0);
         setCountImagesShown(0);
-        resetIndex();   
+        resetIndex();
         sliderObjectRef.current?.resetSliderPositionToDefault();
 
         setTaskAndIteration(taskId, 0);
@@ -307,12 +312,12 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 currentImages={currentImages}
                 currentImageIndex={currentImageIndex}
             />
-             <RatingInput
+            <RatingInput
                 ref={sliderObjectRef}
                 setLatestRating={setLatestRating}
                 onSubmitRating={handleSubmitRating}
                 onSatisfyChange={handleSatisfyChange}
-                tutorial={tutorial} 
+                tutorial={tutorial}
                 textTaskStatement={textTaskStatement}
             />
         </div>

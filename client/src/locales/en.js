@@ -12,6 +12,15 @@ export const taskSteps = [
   "When you are happy with the result, click “I’m satisfied” to finish that dress."
 ];
 
+export const tutorialText = [
+  `This is the tutorial mode of our study. In the tutorial mode buttons are static and it's just a visual explaination.
+        Please read everything carefully and click the done button when you finished.
+        Our AI-dress designer will help you to find dresses like the ones below and freely design dresses. For this the AI-dress designer will propose
+        a range of dresses. Please provide feedback about AI-designed dresses using a slider to tell how good the new designed dresses is, compared to the target dress.
+        The AI running in the background will improve the new designed dresses iteratively according to your preference. During the study you can click the
+        "I'm satisfied" button to terminate if you think the new designed dress is similar to the target dress.`
+];
+
 export const buttonStartText = "Start";
 
 export const textTargetDress = "Target Dress";
@@ -29,3 +38,5 @@ export const textRatingAgree = "Strongly Agree"
 export const textRatingDisagree = "Strongly Disagree";
 export const buttonSubmitFeedback = "Submit Feedback";
 export const buttonConfirmSatisfied = "I am Satisfied";
+
+export const pleaseRateImage = "Rate the similarity of the new designed dress to the target dress";
