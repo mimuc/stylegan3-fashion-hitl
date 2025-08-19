@@ -350,94 +350,58 @@ def get_task_ratings():
         task_ratings = load_task_ratings(uuid, task_id)
         return jsonify(task_ratings)
 
-# #Lösche alles 
-# @app.route("/api/delete_all_taskIDs", methods=["POST", "OPTIONS"])
-# def deletetaskIDs():
-#     # CORS preflight request
-#     if request.method == "OPTIONS":
-#         response = app.make_default_options_response()
-#         response.headers.add('Access-Control-Allow-Headers', 'Content-Type')
-#         return response
+# Delete all 
+@app.route("/api/deleteTaskData", methods=["POST", "OPTIONS"])
+def deletetasks():
+    # CORS preflight request
+    if request.method == "OPTIONS":
+        response = app.make_default_options_response()
+        response.headers.add('Access-Control-Allow-Headers', 'Content-Type')
+        return response
     
-#     try:
-#         # Server-Verzeichnis ermitteln
-#         server_dir = get_task_data_dir()
-#         print(f"Server-Verzeichnis für Löschvorgang: {server_dir}")
+    try:
+        import shutil
         
-#         # Zählen, wie viele Dateien gelöscht werden
-#         deleted_count = 0
-#         deleted_files = []
+        # Server-Verzeichnis ermitteln
+        server_dir = get_task_data_dir()
+        print(f"Lösche alle Ordner in: {server_dir}")
         
-#         # 1. Lösche alle Benutzerdaten-JSON-Dateien
-#         all_task_files = [f for f in os.listdir(server_dir) 
-#                          if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
+        deleted_count = 0
+        deleted_folders = []
         
-#         print(f"Gefundene Benutzerdateien zum Löschen: {all_task_files}")
-        
-#         # Alle Benutzerdateien löschen
-#         for file in all_task_files:
-#             file_path = os.path.join(server_dir, file)
-#             try:
-#                 os.remove(file_path)
-#                 deleted_count += 1
-#                 deleted_files.append(file)
-#                 print(f"Gelöschte Datei: {file}")
-#             except Exception as e:
-#                 print(f"Fehler beim Löschen von {file}: {str(e)}")
-        
-#         # 2. Lösche alle Bilddateien
-#         images_dir = os.path.join(server_dir, "images")
-#         if os.path.exists(images_dir):
-#             images_file = [f for f in os.listdir(images_dir) 
-#                           if f.startswith(task_RATINGS_PREFIX) and f.endswith('.png')]
+        # Alle Ordner in task-data durchgehen und löschen
+        for item in os.listdir(server_dir):
+            item_path = os.path.join(server_dir, item)
             
-#             for file in images_file:
-#                 file_path = os.path.join(images_dir, file)
-#                 try:
-#                     os.remove(file_path)
-#                     deleted_count += 1
-#                     deleted_files.append(file)
-#                     print(f"Gelöschte Bilddatei: {file}")
-#                 except Exception as e:
-#                     print(f"Fehler beim Löschen von {file}: {str(e)}")
+            # Nur Ordner löschen (UUID-Ordner)
+            if os.path.isdir(item_path):
+                try:
+                    shutil.rmtree(item_path)  # Löscht Ordner komplett mit allem Inhalt
+                    deleted_count += 1
+                    deleted_folders.append(item)
+                    print(f"Ordner gelöscht: {item}")
+                except Exception as e:
+                    print(f"Fehler beim Löschen von Ordner {item}: {str(e)}")
         
-#         # 3. Lösche alle Vektordateien
-#         vectors_dir = os.path.join(server_dir, "vectors")
-#         if os.path.exists(vectors_dir):
-#             vector_files = [f for f in os.listdir(vectors_dir) 
-#                            if f.startswith(task_RATINGS_PREFIX) and "_vectors.npy" in f]
-            
-#             for file in vector_files:
-#                 file_path = os.path.join(vectors_dir, file)
-#                 try:
-#                     os.remove(file_path)
-#                     deleted_count += 1
-#                     deleted_files.append(file)
-#                     print(f"Gelöschte Vektordatei: {file}")
-#                 except Exception as e:
-#                     print(f"Fehler beim Löschen von {file}: {str(e)}")
+        # Erfolg melden
+        response = jsonify({
+            "status": "success",
+            "message": f"{deleted_count} folder(s) were deleted",
+            "deletedFolders": deleted_folders
+        })
         
-#         # Erfolg melden
-#         response = jsonify({
-#             "status": "success",
-#             "message": f"{deleted_count} file(s) were deleted",
-#             "deletedFiles": deleted_files
-#         })
-        
-#         # Explizite CORS-Header setzen
-#         response.headers.add('Access-Control-Allow-Origin', '*')
-#         return response
+        response.headers.add('Access-Control-Allow-Origin', '*')
+        return response
     
-#     except Exception as e:
-#         print(f"Fehler beim Löschen der Dateien: {str(e)}")
-#         response = jsonify({
-#             "status": "error",
-#             "message": f"Fehler beim Löschen der Dateien: {str(e)}"
-#         }), 500
+    except Exception as e:
+        print(f"Fehler beim Löschen der Ordner: {str(e)}")
+        response = jsonify({
+            "status": "error",
+            "message": f"Fehler beim Löschen der Ordner: {str(e)}"
+        }), 500
         
-#         # Auch bei Fehlern CORS-Header setzen
-#         response.headers.add('Access-Control-Allow-Origin', '*')
-#         return response
+        response.headers.add('Access-Control-Allow-Origin', '*')
+        return response
 
 @app.route("/api/ratings/all", methods=["POST"])
 def get_all_ratings():
