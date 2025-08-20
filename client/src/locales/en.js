@@ -13,12 +13,23 @@ export const taskSteps = [
 ];
 
 export const tutorialText = [
-  `This is the tutorial mode of our study. In the tutorial mode buttons are static and it's just a visual explaination.
+  `This is the tutorial mode of our study. In the tutorial mode buttons and slider are disabled and it's just a visual explanation.
         Please read everything carefully and click the done button when you finished.
         Our AI-dress designer will help you to find dresses like the ones below and freely design dresses. For this the AI-dress designer will propose
         a range of dresses. Please provide feedback about AI-designed dresses using a slider to tell how good the new designed dresses is, compared to the target dress.
         The AI running in the background will improve the new designed dresses iteratively according to your preference. During the study you can click the
         "I'm satisfied" button to terminate if you think the new designed dress is similar to the target dress.`
+];
+export const welcomeText = [
+  `Welcome to the user study of our project 'AI-Dress Designer: Couture Rêvée'. Our personalized Fashion AI tool learns from your feedback and generates new images that iteratively come closer and closer to a specific target
+  fashion item – regardless of whether we give you a target image of a fashion item or you have a specific design in mind.
+  We are investigating how quickly we can find a desired design and how similar it actually is to the target.
+  How good can we predict & generate given - and mental images of fashion pieces iteratively? You will help us to find out by exploring the design space with our AI.
+  Thank you for taking part in our study! How good can we predict & generate given - and mental images of fashion pieces iteratively?`
+];
+
+export const welcomeThanks = [
+  `Thank you for taking part in our study!`
 ];
 
 export const buttonStartText = "Start";

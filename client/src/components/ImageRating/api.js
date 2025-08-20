@@ -1,14 +1,23 @@
 const API_ENTRY_POINT = "https://genfashioneeg.medien.ifi.lmu.de/api/"
 
 export const createTask = async (uuid) => {
+    console.log("[createTask] Starting task creation for UUID:", uuid);
+    
     const response = await fetch(`${API_ENTRY_POINT}create_task`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({"uuid": uuid}),
+        body: JSON.stringify({ "uuid": uuid }),
     });
-    return response.json();
+    
+    console.log("[createTask] Response status:", response.status);
+    console.log("[createTask] Response ok:", response.ok);
+    
+    const result = await response.json();
+    console.log("[createTask] Response data:", result);
+    
+    return result;
 };
 
 export const getTaskData = async (uuid, taskId) => {
@@ -17,7 +26,7 @@ export const getTaskData = async (uuid, taskId) => {
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({"uuid": uuid, "taskId": taskId}),
+        body: JSON.stringify({ "uuid": uuid, "taskId": taskId }),
     });
     return response.json();
 };
@@ -28,7 +37,7 @@ export const getInitialImages = async (uuid, taskId) => {
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({"uuid": uuid, "taskId": taskId}),
+        body: JSON.stringify({ "uuid": uuid, "taskId": taskId }),
     });
     return response.json();
 };
@@ -50,16 +59,16 @@ export const getTaskImages = async (uuid, taskId, iterationNum) => {
     return response.json();
 };
 
-// export const deleteAllTasks = async () => {
-//     const response = await fetch(`${API_ENTRY_POINT}delete_all_taskIDs`, {
-//         method: "POST",
-//         headers: {
-//             "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify({}),
-//     });
-//     return response.json();
-// };
+export const deleteAllTasks = async () => {
+    const response = await fetch(`${API_ENTRY_POINT}deleteTaskData`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+    });
+    return response.json();
+};
 
 export const saveTaskDuration = async (uuid, taskId, duration) => {
     try {
@@ -68,7 +77,7 @@ export const saveTaskDuration = async (uuid, taskId, duration) => {
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({"uuid":uuid, "taskId":taskId, "duration": duration }),
+            body: JSON.stringify({ "uuid": uuid, "taskId": taskId, "duration": duration }),
         });
 
         const data = await response.json();

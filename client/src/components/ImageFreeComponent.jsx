@@ -21,6 +21,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
         taskId,
         setTaskId,
         setCurrentImages,
+        currentImages
     } = useTaskData();
     
     const [showInitialImage, setShowInitialImage] = useState(true);

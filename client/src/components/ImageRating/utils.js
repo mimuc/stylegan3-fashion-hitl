@@ -7,7 +7,11 @@ export const getInitialImageForTaskId = (uuid, taskId) => {
     // Get current cache-busting version 
     let cacheVersion;
     try {
-        cacheVersion = localStorage.getItem('initialsVersion') || Date.now().toString();
+        cacheVersion = localStorage.getItem('initialsVersion');
+        if (!cacheVersion) {
+            cacheVersion = Date.now().toString();
+            localStorage.setItem('initialsVersion', cacheVersion);
+        }
     } catch (e) {
         cacheVersion = Date.now().toString();
     }

@@ -35,6 +35,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
       <Typography variant="body1" sx={{ mb: 2 }}>
         {textTaskStatement}
       </Typography>
+      {/* Add speechbubble for tutorial mode */}
       {tutorial &&
         <div className="speech-bubble speech-bubble-down">
           <p> Please add your ratings here.</p>
@@ -53,7 +54,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
           style={{ backgroundColor: !hasChanged ? '#757578ff' : '#33a08fff' , color: 'white' }}
           onClick={onSubmitRating}
           variant="contained"
-          disabled={tutorial} // disable until moved
+          disabled={tutorial || !hasChanged} // disable until moved
         >
           {buttonSubmitFeedback}
         </Button>
@@ -67,6 +68,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
           {buttonConfirmSatisfied}
         </Button>
       </div>
+      {/* Add speechbubbles for tutorial mode */}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', gap: '20px' }}>
         {tutorial &&
           <div className="speech-bubble speech-bubble-up-right">

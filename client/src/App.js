@@ -44,8 +44,13 @@ function App() {
     getUUID()
       .then(data => {
         setUuid(data.uuid);
+        // Keep existing taskid from URL if present
+        const currentParams = new URLSearchParams(window.location.search);
+        const existingTaskId = currentParams.get('taskid') || '1';
+        const existingIteration = currentParams.get('iteration') || '0';
+        
         window.location.href =
-          `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=1&iteration=0`;
+          `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=${existingTaskId}&iteration=${existingIteration}`;
       })
       .catch(err => console.error("Error fetching UUID:", err));
   }, []);

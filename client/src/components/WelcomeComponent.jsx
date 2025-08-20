@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button, styled } from '@mui/material';
 import { Typography, List, ListItem, ListItemText } from "@mui/material";
-import { taskIntro, taskSteps, buttonStartText } from "../locales/en";
+import { taskIntro, taskSteps, buttonStartText, welcomeText, welcomeThanks } from "../locales/en";
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
@@ -36,16 +36,18 @@ const Welcome = ({ debugging }) => {
     <div className='main'>
       <h1>{messageRef.current}</h1>
       <Typography variant="body1" component="p" sx={{ mb: 2 }}>
-        {taskIntro}
+        {welcomeText}
       </Typography>
-
-      <List component="ol" sx={{ listStyleType: "decimal", pl: 4 }}>
+      <Typography variant="body1" component="p" sx={{ mb: 2 }}>
+        {welcomeThanks}
+      </Typography>
+      {/* <List component="ol" sx={{ listStyleType: "decimal", pl: 4 }}>
         {taskSteps.map((step, index) => (
           <ListItem key={index} component="li" sx={{ display: "list-item" }}>
             <ListItemText primary={step} />
           </ListItem>
         ))}
-      </List>
+      </List> */}
       <Button variant="contained" color="white" onClick={handleStart}>{buttonStartText}</Button>
 
       {debugging && <Box className="debugBox" sx={{ marginTop: '10rem' }}>

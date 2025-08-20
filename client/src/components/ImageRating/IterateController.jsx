@@ -9,6 +9,7 @@ import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
 
 export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial }) {
+
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage: originalShowMessage } = useFooter();
 
@@ -20,6 +21,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const [currentIteration, setCurrentIteration] = useState(0);
     const [currentImages, setCurrentImages] = useState([]);
     const [imagesLoaded, setImagesLoaded] = useState(false);
+    console.log('[ImageDisplay] Props received:', { currentImages, currentImageIndex });
 
     //no footer when tutorial prop is true
     const showMessage = tutorial
@@ -107,14 +109,14 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                         img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
                     );
 
-                    // Set everything together in the setTimeout to avoid timing issues
+                    // Set everything together in the setTimeout to allow backend time to write images
                     setTimeout(() => {
                         setCurrentImages(serverImages); // Move this inside setTimeout
                         addIteration();
                         resetIndex();
                         setCountImagesShown(0);
                         sliderObjectRef.current?.resetSliderPositionToDefault();
-                    }, 500);
+                    }, 1500); // Increased from 500ms to 1.5s to allow more time for image generation
 
                 } else {
                     showMessage("Error", "No new images available for the next iteration but required.", "error");

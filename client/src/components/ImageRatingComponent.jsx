@@ -3,14 +3,14 @@ import ImageDisplayTarget from './ImageRating/ImageDisplayTarget';
 import TaskControls from './ImageRating/TaskControls';
 import useTaskData from './ImageRating/useTaskData';
 import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
-import {textTaskStatementTarget, textTaskStatementFree} from '../locales/en';
+import { textTaskStatementTarget, textTaskStatementFree } from '../locales/en';
 import { useFooter } from './FooterContext';
-
 import IterateController from './ImageRating/IterateController';
 
 import {
     createTask,
     saveTaskDuration,
+    deleteAllTasks
 } from './ImageRating/api';
 
 
@@ -20,9 +20,9 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial 
     const {
         taskId,
         setTaskId,
-        setCurrentImages,
+        resetAllTaskData
     } = useTaskData();
-    
+
     const [showInitialImage, setShowInitialImage] = useState(true);
 
     /** 
@@ -41,55 +41,72 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial 
             return;
         }
 
-        // try {
-        const data = await createTask(uuid);
-        const newTaskId = data.taskId;
+        try {
+            console.log('[handleSatisfyChange] Creating new task for UUID:', uuid);
+            const data = await createTask(uuid);
+            console.log('[handleSatisfyChange] CreateTask response:', data);
 
-        setTaskId(newTaskId);
-        localStorage.setItem('currentTaskId', newTaskId.toString());
-        // setTaskDataInitialized(true);
+            const newTaskId = data.taskId;
+            console.log('[handleSatisfyChange] New taskId:', newTaskId);
 
-        setTaskAndIteration(newTaskId, 0);
 
-        showMessage("New task Created", `Task ${newTaskId} was successfully created. The iteration starts again at 0.`, "info");
+            setTaskId(newTaskId);
+            localStorage.setItem('currentTaskId', newTaskId.toString());
+            // setTaskDataInitialized(true);
 
+            setTaskAndIteration(newTaskId, 0);
+
+            showMessage("New task Created", `Task ${newTaskId} was successfully created. The iteration starts again at 0.`, "info");
+            console.log('[handleSatisfyChange] New task setup complete');
+        }
+        catch (error) {
+            console.error('[handleSatisfyChange] Error creating new task:', error);
+            showMessage("Error", "Failed to create new task: " + error.message, "error");
+        }
     };
 
-    // Reset tasks
+
     const resetTaskId = async () => {
         if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
+            try {
+                console.log('Starting reset process...');
 
-            // Immediately hide/clear current content to prevent flashing old images
-            setCurrentImages([]);
-            setCurrentImageIndex(0);
-            setTaskId(0);
+                // Reset frontend state first
+                resetAllTaskData();
+                console.log('Frontend state reset complete');
 
-            // Reset all other states
-            setRatedImages({});
+                // Delete backend data (add await)
+                console.log('Calling deleteAllTasks...');
+                const deleteResult = await deleteAllTasks();
+                console.log('deleteAllTasks result:', deleteResult);
 
-            // await deleteAllTasks();
+                // Create new task
+                console.log('Creating new task...');
+                const taskData = await createTask(uuid);
+                console.log('New task created:', taskData);
 
-            const taskData = await createTask(uuid);
+                // Set new task ID
+                setTaskId(taskData.taskId);
+                localStorage.setItem('currentTaskId', taskData.taskId.toString());
+                setTaskAndIteration(taskData.taskId, 0);
 
-            // Set new task ID first, before loading data
-            setTaskId(taskData.taskId);
-            localStorage.setItem('currentTaskId', taskData.taskId.toString());
-            setTaskAndIteration(taskData.taskId, 0);
+                showMessage("Confirmation", `New task with ID ${taskData.taskId} has been created.`, "info");
 
-            showMessage("Confirmation", `New task with ID ${taskData.taskId} has been created.`, "info");
-
-            if (timer && typeof timer.start === 'function') {
-                timer.start();
-                console.log(`Timer started for new Task ${taskData.taskId}`);
+                if (timer && typeof timer.start === 'function') {
+                    timer.start();
+                    console.log(`Timer started for new Task ${taskData.taskId}`);
+                }
+            } catch (error) {
+                console.error('Error resetting tasks:', error);
+                showMessage("Error", "Failed to reset tasks: " + error.message, "error");
             }
-            
         }
     };
 
     return (
         <div className='main'>
 
-            { debugging && 
+            {debugging &&
                 <TaskControls
                     uuid={uuid}
                     taskId={taskId}
@@ -98,8 +115,9 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial 
                     showInitialImage={showInitialImage}
                     debugging={debugging}
                 />
-             }
+            }
             <div className='rowFlex'>
+
                 <ImageDisplayTarget
                     uuid={uuid}
                     taskId={taskId}
@@ -111,7 +129,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial 
                     tutorial={tutorial}
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
-                    textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget}/>
+                    textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget} />
             </div>
         </div>
     );

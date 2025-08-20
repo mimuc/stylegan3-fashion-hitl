@@ -14,8 +14,24 @@ export default function useTaskData() {
         setTaskId(idToUse);
     }, []);
 
+    const resetAllTaskData = () => {
+        setTaskId(0);
+        localStorage.removeItem('currentTaskId');
+        localStorage.removeItem('currentIteration');
+    };
+
+    const resetImages = () => {
+        setCurrentImages([]);
+        setCurrentImageIndex(0);
+    };
+
+    const resetRatings = () => {
+        setRatedImages({});
+    };
+
     return {
         taskId,
-        setTaskId
+        setTaskId,
+        resetAllTaskData
     };
 }

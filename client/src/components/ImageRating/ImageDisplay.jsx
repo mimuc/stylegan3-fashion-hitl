@@ -7,8 +7,8 @@ const ImageDisplay = ({ currentImages, currentImageIndex }) => {
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
 
-  const MAX_RETRIES = 5;
-  const RETRY_DELAY_MS = 1500; // wait 1.5s between retries
+  const MAX_RETRIES = 10;
+  const RETRY_DELAY_MS = 2500; // wait 1s between retries
 
   const tryLoadImage = (url, attempt = 1) => {
     console.debug(`[ImageDisplay] Attempt ${attempt} loading:`, url);
@@ -26,7 +26,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex }) => {
       if (attempt < MAX_RETRIES) {
         setTimeout(() => tryLoadImage(url, attempt + 1), RETRY_DELAY_MS);
       } else {
-        console.error("[ImageDisplay] Giving up after 3 attempts");
+        console.error(`[ImageDisplay] Giving up after ${MAX_RETRIES} attempts`);
         setError(true);
       }
     };
@@ -39,11 +39,23 @@ const ImageDisplay = ({ currentImages, currentImageIndex }) => {
       currentImages[currentImageIndex]
     ) {
       const newSrc = currentImages[currentImageIndex];
+      console.log('[ImageDisplay] Trying to load:', newSrc);
+
+      // Check if URL contains a valid UUID (not null or undefined)
+      if (newSrc.includes('/null/') || newSrc.includes('/undefined/')) {
+        console.warn('[ImageDisplay] Invalid UUID in image URL, skipping load:', newSrc);
+        setLoaded(false);
+        setError(false);
+        setSrc("");
+        return;
+      }
+
       setLoaded(false);
       setError(false);
       setSrc(newSrc);
       tryLoadImage(newSrc);
     } else {
+      console.log('[ImageDisplay] No images to load, currentImages:', currentImages, 'currentImageIndex:', currentImageIndex);
       setLoaded(false);
       setError(false);
       setSrc("");
