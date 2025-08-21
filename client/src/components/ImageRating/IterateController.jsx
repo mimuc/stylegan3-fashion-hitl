@@ -4,12 +4,13 @@ import ImageDisplay from './ImageDisplay';
 import RatingInput from './RatingInput';
 import { useFooter } from "../FooterContext";
 import { submitRating, getTaskData, getInitialImages, getTaskImages } from './api';
+import { useNavigate } from 'react-router-dom'; 
 
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
 
 export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial }) {
-
+    const navigate = useNavigate();
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage: originalShowMessage } = useFooter();
 
@@ -23,6 +24,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const [imagesLoaded, setImagesLoaded] = useState(false);
     const [gaveFeedback, setGaveFeedback] = useState(false);
     const [isTransition, setIsTransition] = useState(false);
+
 
 
     console.log('[ImageDisplay] Props received:', { currentImages, currentImageIndex });
@@ -131,7 +133,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                     setTimeout(() => {
                         console.log('[IterateController] Setting new images and clearing loading state');
 
-                        
+
                         const newIteration = currentIteration + 1;
                         setCurrentIteration(newIteration);
                         setCurrentImageIndex(0);
@@ -147,7 +149,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
                 } else {
                     showMessage("Error", "No new images available for the next iteration but required.", "error");
-                  
+
                 }
             } else {
 
@@ -241,7 +243,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                     );
                     setCurrentImages(serverImages);
                     setImagesLoaded(true);
-                }, 200); 
+                }, 200);
 
                 // Load data for task
                 const data = await getTaskData(uuid, taskId);
@@ -322,8 +324,17 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         if (!satisfied) {
             return;
         }
+
+        // Move the taskId check here
+        if (taskId === 12) {
+            const currentUuid = new URLSearchParams(window.location.search).get('uuid');
+            navigate(`/free?uuid=${currentUuid}&taskid=99&iteration=0`);
+            return;
+        }
+
         onSatisfyChange(true);
     };
+
 
     /***
      * Effect to handle changes in taskId which means we need to reset the current images and index.
