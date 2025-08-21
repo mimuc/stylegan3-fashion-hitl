@@ -2,16 +2,17 @@ import React, { useState, useImperativeHandle, forwardRef } from 'react';
 import { Button, Typography } from '@mui/material';
 import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
-import { ConfirmDialog } from './Dialogs';
+import { ConfirmDialog, DoneDialog } from './Dialogs';
 import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
 
-const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, isTransition }, ref) => {
+const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, free, isTransition, textSaved }, ref) => {
 
   const [sliderValue, setSliderValue] = useState(DEFAULT_SLIDER_VALUE);
   const [satisfyDialog, setSatisfyDialog] = useState(false);
   const [hasChanged, setHasChanged] = useState(false); // track if slider was moved
+  const [yourDoneDialog, setYourDoneDialog] = useState(false);
 
   // Expose function to parent
   useImperativeHandle(ref, () => ({
@@ -50,10 +51,10 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
         <Button
-          style={{ backgroundColor: !hasChanged || isTransition ? '#757578ff' : '#33a08fff', color: 'white' }}
+          style={{ backgroundColor: !hasChanged || isTransition || (free && !textSaved) ? '#757578ff' : '#33a08fff', color: 'white' }}
           onClick={onSubmitRating}
           variant="contained"
-          disabled={tutorial || !hasChanged || isTransition} // disable until moved
+          disabled={tutorial || !hasChanged || isTransition || (free && !textSaved)} // disable until moved and text saved in free mode
 
         >
           {buttonSubmitFeedback}
@@ -63,7 +64,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
           onClick={() => setSatisfyDialog(true)}
           variant="contained"
           startIcon={<CheckroomIcon />}
-          disabled={tutorial} // disable until moved
+          disabled={tutorial || (free && !textSaved)} // disable until moved
         >
           {buttonConfirmSatisfied}
         </Button>
@@ -88,7 +89,19 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
         cancel={() => setSatisfyDialog(false)}
         confirm={() => {
           setSatisfyDialog(false);
-          onSatisfyChange(true);
+          if (free) {
+            setYourDoneDialog(true);
+          } else {
+            onSatisfyChange(true);
+          }
+        }}
+        disabled={tutorial}
+      />
+      <DoneDialog
+        open={yourDoneDialog}
+        cancel={() => setYourDoneDialog(false)}
+        confirm={() => {
+          setYourDoneDialog(false);
         }}
         disabled={tutorial}
       />

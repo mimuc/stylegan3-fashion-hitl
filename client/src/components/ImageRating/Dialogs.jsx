@@ -3,10 +3,13 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import { confirmSatisfiedQuesion, confirmSatisfiedButtonCancel, confirmSatisfiedButtonConfirm } from "../../locales/en";
-import { pleaseRateImage } from "../../locales/en";
+import { confirmSatisfiedQuesion, confirmSatisfiedButtonCancel, confirmSatisfiedButtonConfirm, navigateToCompletedText } from "../../locales/en";
+import { useNavigate } from 'react-router-dom';
+
 
 export function ConfirmDialog(props) {
+
+
   return (
     <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
       <DialogContent>
@@ -20,3 +23,25 @@ export function ConfirmDialog(props) {
   )
 }
 
+
+export function DoneDialog(props) {
+  const navigate = useNavigate();
+
+  const handleStudyDone = () => {
+    // DON'T call props.confirm() - just navigate directly
+    navigate('/completed');
+  };
+
+  return (
+    <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
+      <DialogContent>
+        {navigateToCompletedText}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={handleStudyDone} style={{ fontWeight: "bold" }}>
+          Close
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
+}

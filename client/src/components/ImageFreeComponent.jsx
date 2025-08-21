@@ -5,6 +5,7 @@ import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
 import {textTaskStatementTarget, textTaskStatementFree} from '../locales/en';
 import { useFooter } from './FooterContext';
 
+
 import IterateController from './ImageRating/IterateController';
 import TextInput from './ImageRating/TextInput';
 
@@ -26,6 +27,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
     } = useTaskData();
     
     const [showInitialImage, setShowInitialImage] = useState(true);
+    const [textSaved, setTextSaved] = useState(false);
 
     /** 
      * Handles changes to the "satisfied" state for the task.
@@ -110,15 +112,18 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
             <div className='rowFlex'>
 
                 <IterateController uuid={uuid}
+                    free={true} 
                     taskId={taskId}
                     timer={timer}
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
+                    textSaved={textSaved}
                     textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget}/>
-                
+                    
                 <TextInput 
                     uuid={uuid}
                     taskId={taskId}
+                    onSavedChange={setTextSaved}
                 />
             </div>
         </div>

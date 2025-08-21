@@ -13,15 +13,14 @@ export const taskSteps = [
 ];
 
 export const tutorialText = [
-  `This is the tutorial mode of our study. In the tutorial mode buttons and slider are disabled and it's just a visual explanation.
-        Please read everything carefully and click the done button when you finished.
-        Our AI-dress designer will help you to find dresses like the ones below and freely design dresses. For this the AI-dress designer will propose
-        a range of dresses. Please provide feedback about AI-designed dresses using a slider to tell how good the new designed dresses is, compared to the target dress.
-        The AI running in the background will improve the new designed dresses iteratively according to your preference. During the study you can click the
-        "I'm satisfied" button to terminate if you think the new designed dress is similar to the target dress.`
+  `Welcome to the tutorial! In this mode, the buttons and slider are disabled — this is just a visual demonstration.
+Please read the instructions carefully. Our AI Dress Designer will help you find dresses like the examples shown and freely design your own dresses. To do this, the AI will propose a range of dress designs for you.
+You will provide feedback on the AI-designed dresses using the slider, indicating how closely each new design matches the target dress. Based on your feedback, the AI will iteratively improve the designs to better match your preferences.
+Don't rush, take your time to provide your preference feedback using the slider at your own pace.
+During the study, you can click the “I’m satisfied” button at any time if you feel the AI-designed dress is sufficiently similar to the target dress.`
 ];
 export const welcomeText = [
-  `Welcome to the user study of our project 'AI-Dress Designer: Couture Rêvée'. Our personalized Fashion AI tool learns from your feedback and generates new images that iteratively come closer and closer to a specific target
+  `Welcome to the user study of our project 'AI-Dress Designer: Couture Rêvée' 🥻👗. Our personalized Fashion AI tool learns from your feedback and generates new images that iteratively come closer and closer to a specific target
   fashion item – regardless of whether we give you a target image of a fashion item or you have a specific design in mind.
   We are investigating how quickly we can find a desired design and how similar it actually is to the target.
   How good can we predict & generate given - and mental images of fashion pieces iteratively? You will help us to find out by exploring the design space with our AI.
@@ -31,6 +30,12 @@ export const welcomeText = [
 export const welcomeThanks = [
   `Thank you for taking part in our study!`
 ];
+
+export const YourDone = [
+  `Congratulations on your creativity 🎨 🖼️ - you're done! Great thanks for taking part in our study! You can now close the Browser window. 😊`
+];
+
+export const navigateToCompletedText = `You have completed all tasks 🎉!`;
 
 export const buttonStartText = "Start";
 
@@ -51,3 +56,4 @@ export const buttonSubmitFeedback = "Submit Feedback";
 export const buttonConfirmSatisfied = "I am Satisfied";
 
 export const pleaseRateImage = "Rate the similarity of the new designed dress to the target dress";
+export const textTask = "Please envision a dress. Describe it here in a few sentences, then hit the save button. Next, rate the images with the slider until you are satisfied with how closely the newly designed dress matches your envisioned dress. When you are satisfied, hit the 'I am satisfied' button. You are then done with all tasks.";

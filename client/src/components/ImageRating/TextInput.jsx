@@ -2,44 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { Box, TextField, Button, Typography, Alert } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import { saveTextFile } from './api';
+import { textTask } from '../../locales/en';
 
-const TextInput = ({ uuid, taskId, currentIteration }) => {
+const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
     const [text, setText] = useState('');
     const [savedText, setSavedText] = useState('');
     const [isSaving, setIsSaving] = useState(false);
-    const [saveStatus, setSaveStatus] = useState(''); // 'success', 'error', or ''
+    const [saveStatus, setSaveStatus] = useState('');
+    const [hasSaved, setHasSaved] = useState(false);
 
-    // Load existing text when component mounts or when uuid/taskId changes
     useEffect(() => {
         if (uuid && taskId !== undefined) {
-            loadExistingText();
+            console.log('Error loading uuid and task')
         }
+
+        setHasSaved(false);
+        if (onSavedChange) onSavedChange(false);
     }, [uuid, taskId, currentIteration]);
-
-    const loadExistingText = async () => {
-        console.log('Loading existing text for:', { uuid, taskId, currentIteration });
-        try {
-            const url = `/api/load-text/${uuid}/${taskId}/${currentIteration}`;
-            console.log('Loading from URL:', url);
-
-            const response = await fetch(url);
-            console.log('Load response status:', response.status);
-
-            if (response.ok) {
-                const data = await response.json();
-                console.log('Loaded data:', data);
-                if (data.text) {
-                    setText(data.text);
-                    setSavedText(data.text);
-                    console.log('Text loaded successfully, length:', data.text.length);
-                }
-            } else {
-                console.log('No existing text found or error loading');
-            }
-        } catch (error) {
-            console.error('Error loading text:', error);
-        }
-    };
 
     const saveText = async () => {
         if (!uuid || taskId === undefined) {
@@ -63,6 +42,8 @@ const TextInput = ({ uuid, taskId, currentIteration }) => {
             console.log('Response data:', responseData);
 
             if (responseData.status === 'success') {
+                setHasSaved(true);
+                if (onSavedChange) onSavedChange(true);
                 setSavedText(text);
                 setSaveStatus('success');
                 console.log('Text saved successfully');
@@ -82,6 +63,8 @@ const TextInput = ({ uuid, taskId, currentIteration }) => {
 
     const handleTextChange = (event) => {
         setText(event.target.value);
+        setHasSaved(false);
+        if (onSavedChange) onSavedChange(false);
     };
 
     const hasUnsavedChanges = text !== savedText;
@@ -107,8 +90,7 @@ const TextInput = ({ uuid, taskId, currentIteration }) => {
                     rows={8}
                     fullWidth
                     variant="outlined"
-                    placeholder="Please Imagine your dream dress. Describe it here in a few sentences and afterwards hit the save. Then rate the images with the slider like before until you are satisfied with the similarity of the new designed dress to your envisioned dream dress.
-                    "
+                    placeholder={textTask}
                     value={text}
                     onChange={handleTextChange}
                     sx={{

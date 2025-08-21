@@ -688,8 +688,6 @@ def save_text():
         task_id = data.get("taskId")
         text = data.get("text")
         
-        print(f"Parsed data - UUID: {uuid}, TaskID: {task_id}, Text length: {len(text) if text else 0}")
-        
         if not uuid or not task_id or not text:
             return jsonify({"error": "Missing uuid, taskId or text"}), 400
 
@@ -700,12 +698,10 @@ def save_text():
         # Save file
         filename = f"task{task_id}.txt"
         filepath = os.path.join(user_dir, filename)
-        print(f"Saving to file: {filepath}")
 
         with open(filepath, 'w', encoding='utf-8') as f:
             f.write(text)
             
-        print(f"Text saved successfully to {filepath}")
         return jsonify({
             "status": "success", 
             "message": "Text saved successfully"

@@ -32,6 +32,8 @@ const Welcome = ({ debugging }) => {
     window.location.href = '/free?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=99&iteration=0';
   };
 
+
+
   return (
     <div className='main'>
       <h1>{messageRef.current}</h1>

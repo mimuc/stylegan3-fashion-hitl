@@ -14,7 +14,7 @@ import {
 } from './ImageRating/api';
 
 
-export default function ImageRatingComponent({ uuid, timer, debugging, tutorial }) {
+export default function ImageRatingComponent({ uuid, timer, debugging, tutorial, free}) {
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
     const {
@@ -117,6 +117,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial 
                     taskId={taskId}
                     timer={timer}
                     tutorial={tutorial}
+                    free={free}
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
                     textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget} />

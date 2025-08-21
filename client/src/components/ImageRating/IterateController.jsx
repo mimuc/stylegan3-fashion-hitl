@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
 
-export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial }) {
+export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial, free, textSaved }) {
     const navigate = useNavigate();
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage: originalShowMessage } = useFooter();
@@ -360,8 +360,10 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 onSubmitRating={handleSubmitRating}
                 onSatisfyChange={handleSatisfyChange}
                 tutorial={tutorial}
+                free={free}
                 textTaskStatement={textTaskStatement}
                 isTransition={isTransition}
+                textSaved={textSaved}
             />
         </div>
     );
