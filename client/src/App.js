@@ -7,8 +7,6 @@ import ImageRatingComponent from './components/ImageRatingComponent';
 import ImageFreeComponent from './components/ImageFreeComponent';
 import WelcomeComponent from './components/WelcomeComponent';
 import TutorialComponent from './components/TutorialComponent';
-
-
 import { getUUID } from './components/ImageRating/api';
 
 // Timer importieren

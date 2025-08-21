@@ -2,7 +2,7 @@ const API_ENTRY_POINT = "https://genfashioneeg.medien.ifi.lmu.de/api/"
 
 export const createTask = async (uuid) => {
     console.log("[createTask] Starting task creation for UUID:", uuid);
-    
+
     const response = await fetch(`${API_ENTRY_POINT}create_task`, {
         method: "POST",
         headers: {
@@ -10,15 +10,16 @@ export const createTask = async (uuid) => {
         },
         body: JSON.stringify({ "uuid": uuid }),
     });
-    
+
     console.log("[createTask] Response status:", response.status);
     console.log("[createTask] Response ok:", response.ok);
-    
+
     const result = await response.json();
     console.log("[createTask] Response data:", result);
-    
+
     return result;
 };
+
 
 export const getTaskData = async (uuid, taskId) => {
     const response = await fetch(`${API_ENTRY_POINT}ratings/get`, {

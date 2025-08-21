@@ -7,13 +7,13 @@ import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
 
-const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial }, ref) => {
+const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, isIterationLoading }, ref) => {
 
   const [sliderValue, setSliderValue] = useState(DEFAULT_SLIDER_VALUE);
   const [satisfyDialog, setSatisfyDialog] = useState(false);
   const [pleaseRateDialog, setPleaseRateDialog] = useState(false); 
   const [hasChanged, setHasChanged] = useState(false); // track if slider was moved
-
+ 
   // Expose function to parent
   useImperativeHandle(ref, () => ({
     resetSliderPositionToDefault() {
@@ -63,7 +63,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
           onClick={() => setSatisfyDialog(true)}
           variant="contained"
           startIcon={<CheckroomIcon />}
-          disabled={tutorial}
+          disabled={tutorial} // disable until moved
         >
           {buttonConfirmSatisfied}
         </Button>

@@ -110,13 +110,13 @@ def create_task():
         
     #Debug für gefundene task Dateien
     print(f"Vorhandene task-IDs: {existing_task_ids}")
-
-    for i in range(len(existing_task_ids)-1):
-        if existing_task_ids[i] != existing_task_ids[i-1]:
-            task_id = max(existing_task_ids) + 1
-        else:
-            # Wenn kein Nutzer, starte mit 1
-            task_id = 0
+    
+  
+    if existing_task_ids:
+        task_id = max(existing_task_ids) + 1
+    else:
+        # Wenn kein Nutzer, starte mit 1: warum 1?
+        task_id = 0
 
     #Debug neue Nutzer ID
     print(f"Erstelle neue task-ID: {task_id}")
@@ -167,7 +167,6 @@ def ratings():
     iteration = new_rating.get("iteration", 0)
     image_index = new_rating.get("imageIndex", 0)
     rating_value = convert_rating(new_rating.get("rating", 0))
-    force_iteration = new_rating.get("forceIteration", None)
     
     # Optional decision time in milliseconds sent by client
     decision_time_ms = new_rating.get("decision_time_ms", None)
@@ -175,10 +174,6 @@ def ratings():
     if uuid is None or task_id is None or image_index is None or rating_value is None:
         app.logger.warning(f"Missing fields in rating: {new_rating}")
         return jsonify({"status": "error", "message": "Missing fields in rating"}), 200
-
-    # Wenn forceIteration gesetzt ist, verwenden wir diesen Wert statt des mitgesendeten iteration-Werts
-    if force_iteration is not None:
-        iteration = force_iteration
    
     task_ratings = load_task_ratings(uuid, task_id)
     iteration_key = f"it{iteration}"
@@ -269,7 +264,7 @@ def ratings():
         if next_iteration_key not in task_ratings:
             print(f"4 Bewertungen erreicht in Iteration {iteration} – starte Iteration {next_iteration}")
             new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, next_iteration)
-
+ 
             task_ratings[next_iteration_key] = {
                 "index": [],
                 "rating": [],
@@ -355,6 +350,7 @@ def get_task_ratings():
         task_ratings = load_task_ratings(uuid, task_id)
         return jsonify(task_ratings)
 
+# Delete all 
 @app.route("/api/deleteTaskData", methods=["POST", "OPTIONS"])
 def deletetasks():
     # CORS preflight request
@@ -380,7 +376,7 @@ def deletetasks():
             # Nur Ordner löschen (UUID-Ordner)
             if os.path.isdir(item_path):
                 try:
-                    shutil.rmtree(item_path) 
+                    shutil.rmtree(item_path)  # Löscht Ordner komplett mit allem Inhalt
                     deleted_count += 1
                     deleted_folders.append(item)
                     print(f"Ordner gelöscht: {item}")
@@ -406,7 +402,6 @@ def deletetasks():
         
         response.headers.add('Access-Control-Allow-Origin', '*')
         return response
-
 
 @app.route("/api/ratings/all", methods=["POST"])
 def get_all_ratings():

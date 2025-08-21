@@ -17,7 +17,7 @@ const Welcome = ({ debugging }) => {
   const navigate = useNavigate();
 
   const handleStart = () => {
-    navigate("/tutorial");
+    handleDebugTutorial();
   };
 
   const handleDebugTutorial = () => {

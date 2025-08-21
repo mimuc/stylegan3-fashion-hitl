@@ -41,28 +41,18 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial 
             return;
         }
 
-        try {
-            console.log('[handleSatisfyChange] Creating new task for UUID:', uuid);
-            const data = await createTask(uuid);
-            console.log('[handleSatisfyChange] CreateTask response:', data);
+        // try {
+        const data = await createTask(uuid);
+        const newTaskId = data.taskId;
 
-            const newTaskId = data.taskId;
-            console.log('[handleSatisfyChange] New taskId:', newTaskId);
+        setTaskId(newTaskId);
+        localStorage.setItem('currentTaskId', newTaskId.toString());
+        // setTaskDataInitialized(true);
 
+        setTaskAndIteration(newTaskId, 0);
 
-            setTaskId(newTaskId);
-            localStorage.setItem('currentTaskId', newTaskId.toString());
-            // setTaskDataInitialized(true);
+        showMessage("New task Created", `Task ${newTaskId} was successfully created. The iteration starts again at 0.`, "info");
 
-            setTaskAndIteration(newTaskId, 0);
-
-            showMessage("New task Created", `Task ${newTaskId} was successfully created. The iteration starts again at 0.`, "info");
-            console.log('[handleSatisfyChange] New task setup complete');
-        }
-        catch (error) {
-            console.error('[handleSatisfyChange] Error creating new task:', error);
-            showMessage("Error", "Failed to create new task: " + error.message, "error");
-        }
     };
 
 
@@ -102,7 +92,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial 
             }
         }
     };
-
+    
     return (
         <div className='main'>
 

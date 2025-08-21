@@ -20,7 +20,9 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
     const [currentIteration, setCurrentIteration] = useState(0);
     const [currentImages, setCurrentImages] = useState([]);
-    const [imagesLoaded, setImagesLoaded] = useState(false);
+    const [imagesLoaded, setImagesLoaded] = useState(false); 
+    const [isIterationLoading, setIsIterationLoading] = useState(false);
+
     console.log('[ImageDisplay] Props received:', { currentImages, currentImageIndex });
 
     //no footer when tutorial prop is true
@@ -68,7 +70,6 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
      * @returns {Promise<void>}
      */
     const handleSubmitRating = async () => {
-
         const imageKey = `${currentIteration}_${currentImageIndex}`;
         const ratingValue = latestRating;
         setRatedImages(prev => ({ ...prev, [imageKey]: true }));
@@ -102,21 +103,28 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 setCountImagesShown(newCount);
             }
 
+        
 
             if (currentImageIndex === 3) {
+
+                console.log('[IterateController] Setting iteration loading to true');
+               
+
                 if (data.newImagesAvailable && data.images) {
                     const serverImages = data.images.map(
                         img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
                     );
 
+                    console.log('[IterateController] Starting new iteration timeout');
                     // Set everything together in the setTimeout to allow backend time to write images
                     setTimeout(() => {
+                        console.log('[IterateController] Setting new images and clearing loading state');
                         setCurrentImages(serverImages); // Move this inside setTimeout
                         addIteration();
                         resetIndex();
                         setCountImagesShown(0);
                         sliderObjectRef.current?.resetSliderPositionToDefault();
-                    }, 1500); // Increased from 500ms to 1.5s to allow more time for image generation
+                    }, 1500); 
 
                 } else {
                     showMessage("Error", "No new images available for the next iteration but required.", "error");
@@ -313,6 +321,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             <ImageDisplay
                 currentImages={currentImages}
                 currentImageIndex={currentImageIndex}
+               
             />
             <RatingInput
                 ref={sliderObjectRef}
