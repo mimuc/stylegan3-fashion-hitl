@@ -4,7 +4,7 @@ import ImageDisplay from './ImageDisplay';
 import RatingInput from './RatingInput';
 import { useFooter } from "../FooterContext";
 import { submitRating, getTaskData, getInitialImages, getTaskImages } from './api';
-import { useNavigate } from 'react-router-dom'; 
+import { useNavigate } from 'react-router-dom';
 
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
@@ -64,10 +64,24 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
     // Track decision time: when an image becomes visible until it is rated
     const shownAtRef = useRef(null);
-    useEffect(() => {
-        // Reset start time whenever the visible image changes
+    const [lastImageReady, setLastImageReady] = useState(null);
+
+    const handleImageReady = () => {
+        // Signal that current image is ready and immediately start timer
+        const timestamp = Date.now();
+        setLastImageReady(`${currentImageIndex}_${timestamp}`);
+
+        // Start timer immediately when image is ready
         shownAtRef.current = performance.now();
-    }, [currentImages, currentImageIndex]);
+        console.log(`Decision timer started for image ${currentImageIndex} at load`);
+    };
+
+    useEffect(() => {
+        // This effect mainly serves as a backup and for logging
+        if (lastImageReady && currentImages && currentImages.length > 0) {
+            console.log(`Image context confirmed for image ${currentImageIndex}`);
+        }
+    }, [currentImages, currentImageIndex, lastImageReady]);
 
 
     /**
@@ -353,6 +367,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 currentImages={currentImages}
                 currentImageIndex={currentImageIndex}
                 isTransition={isTransition}
+                onImageReady={handleImageReady}
             />
             <RatingInput
                 ref={sliderObjectRef}

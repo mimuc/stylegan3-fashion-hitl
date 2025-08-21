@@ -23,8 +23,7 @@ export const welcomeText = [
   `Welcome to the user study of our project 'AI-Dress Designer: Couture Rêvée' 🥻👗. Our personalized Fashion AI tool learns from your feedback and generates new images that iteratively come closer and closer to a specific target
   fashion item – regardless of whether we give you a target image of a fashion item or you have a specific design in mind.
   We are investigating how quickly we can find a desired design and how similar it actually is to the target.
-  How good can we predict & generate given - and mental images of fashion pieces iteratively? You will help us to find out by exploring the design space with our AI.
-  Thank you for taking part in our study! How good can we predict & generate given - and mental images of fashion pieces iteratively?`
+  How good can we predict & generate given - and mental images of fashion pieces iteratively?`
 ];
 
 export const welcomeThanks = [

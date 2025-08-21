@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { textNewDress } from "../../locales/en";
 
-const ImageDisplay = ({ currentImages, currentImageIndex, isTransition}) => {
+const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageReady }) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
@@ -19,6 +19,13 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition}) => {
       console.debug(`[ImageDisplay] Loaded successfully on attempt ${attempt}`);
       setLoaded(true);
       setError(false);
+
+      // Notify parent that image is ready after rendering completes
+      if (onImageReady) {
+        requestAnimationFrame(() => {
+          onImageReady();
+        });
+      }
     };
 
     img.onerror = () => {

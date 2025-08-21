@@ -35,7 +35,6 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
       <Typography variant="body1" sx={{ mb: 2 }}>
         {textTaskStatement}
       </Typography>
-      {/* Add speechbubble for tutorial mode */}
       {tutorial &&
         <div className="speech-bubble speech-bubble-down">
           <p> Please add your ratings here.</p>
@@ -73,7 +72,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', gap: '20px' }}>
         {tutorial &&
           <div className="speech-bubble speech-bubble-up-right">
-            <p>Confirm your rating to iterate your design.</p>
+            <p> Confirm your rating to iterate the dress design.</p>
           </div>
         }
         {tutorial &&
