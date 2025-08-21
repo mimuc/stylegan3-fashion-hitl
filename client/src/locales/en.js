@@ -28,7 +28,7 @@ export const welcomeText = [
 ];
 
 export const welcomeThanks = [
-  `Thank you for taking part in our study!`
+  `Thanks for taking part in our study! 🎉`
 ];
 
 export const YourDone = [

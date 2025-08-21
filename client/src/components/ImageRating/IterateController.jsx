@@ -326,7 +326,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         }
 
         // Move the taskId check here
-        if (taskId === 12) {
+        if (taskId === 11) {
             const currentUuid = new URLSearchParams(window.location.search).get('uuid');
             navigate(`/free?uuid=${currentUuid}&taskid=99&iteration=0`);
             return;
