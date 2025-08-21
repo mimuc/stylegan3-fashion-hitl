@@ -20,8 +20,10 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
     const [currentIteration, setCurrentIteration] = useState(0);
     const [currentImages, setCurrentImages] = useState([]);
-    const [imagesLoaded, setImagesLoaded] = useState(false); 
-    const [isIterationLoading, setIsIterationLoading] = useState(false);
+    const [imagesLoaded, setImagesLoaded] = useState(false);
+    const [gaveFeedback, setGaveFeedback] = useState(false);
+    const [isTransition, setIsTransition] = useState(false);
+
 
     console.log('[ImageDisplay] Props received:', { currentImages, currentImageIndex });
 
@@ -33,6 +35,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const addIteration = () => {
         setCurrentIteration(prev => {
             const next = prev + 1;
+            console.log(next)
             setTaskAndIteration(taskId, next, currentImageIndex);
             return next;
         });
@@ -74,6 +77,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         const ratingValue = latestRating;
         setRatedImages(prev => ({ ...prev, [imageKey]: true }));
         const isUpdatingRating = ratedImages[imageKey];
+        setGaveFeedback(true);
 
         try {
             const decisionTimeMs = performance.now() - (shownAtRef.current || performance.now());
@@ -88,10 +92,16 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 decision_time_ms: decisionTimeMs,
             };
             console.log("[handleSubmitRating]", tempRatingData);
+            if (currentImageIndex === 3) {
+                setIsTransition(true);
+            }
+
             const data = await submitRating(tempRatingData);
             console.log("[handleSubmitRating]", data);
 
             if (data.navigateToHighest && data.highestIteration !== undefined) {
+                setIsTransition(false);
+                setGaveFeedback(false);
                 setTimeout(() => {
                     loadSpecificTaskIteration(taskId, data.highestIteration);
                 }, 500);
@@ -103,12 +113,13 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 setCountImagesShown(newCount);
             }
 
-        
+
 
             if (currentImageIndex === 3) {
 
                 console.log('[IterateController] Setting iteration loading to true');
-               
+                setIsTransition(true);
+                console.log('[IterateController] isTransition set to TRUE');
 
                 if (data.newImagesAvailable && data.images) {
                     const serverImages = data.images.map(
@@ -116,33 +127,40 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                     );
 
                     console.log('[IterateController] Starting new iteration timeout');
-                    // Set everything together in the setTimeout to allow backend time to write images
+
                     setTimeout(() => {
                         console.log('[IterateController] Setting new images and clearing loading state');
-                        setCurrentImages(serverImages); // Move this inside setTimeout
-                        addIteration();
-                        resetIndex();
+
+                        
+                        const newIteration = currentIteration + 1;
+                        setCurrentIteration(newIteration);
+                        setCurrentImageIndex(0);
+                        setCurrentImages(serverImages);
                         setCountImagesShown(0);
+                        setIsTransition(false);
+                        setGaveFeedback(false);
                         sliderObjectRef.current?.resetSliderPositionToDefault();
-                    }, 1500); 
+
+                        // Update URL 
+                        setTaskAndIteration(taskId, newIteration, 0);
+                    }, 1500);
 
                 } else {
                     showMessage("Error", "No new images available for the next iteration but required.", "error");
-                    // addIteration();
-                    // setCountImagesShown(0);
-                    // // const nextIndex = (currentImageIndex + 1) % currentImages.length;
-                    // setCurrentImageIndex(currentImages);
-                    // sliderObjectRef.current?.resetSliderPositionToDefault();
+                  
                 }
             } else {
-                addIndex();
+
                 // setCurrentImageIndex(currentImages);
+                setGaveFeedback(false);
+                setIsTransition(false); //not false four 4
+                addIndex();
                 sliderObjectRef.current?.resetSliderPositionToDefault();
             }
         } catch (error) {
             showMessage("Error", `Error sending rating: ${error.message}`, "error");
         }
-        setTaskAndIteration(taskId, currentIteration, currentImageIndex);
+        //setTaskAndIteration(taskId, currentIteration, currentImageIndex);
     };
 
 
@@ -216,21 +234,21 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             setCurrentIteration(iterationNum);
 
             if (imageData.images && imageData.images.length > 0) {
-                // Bilder mit einer kleinen Verzögerung laden für sanfteren Übergang
+                // short time ut for ease transition
                 setTimeout(() => {
                     const serverImages = imageData.images.map(
                         img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
                     );
                     setCurrentImages(serverImages);
                     setImagesLoaded(true);
-                }, 200); // Kurze Verzögerung für besseren visuellen Übergang
+                }, 200); 
 
-                // Jetzt laden wir die Bewertungsdaten für diese Iteration
+                // Load data for task
                 const data = await getTaskData(uuid, taskId);
 
                 const iterationKey = `it${iterationNum}`;
                 if (data[iterationKey]) {
-                    // Aktualisiere die bereits bewerteten Bilder
+                    // Update rated images
                     const ratedImagesMap = { ...ratedImages };
                     if (data[iterationKey].index) {
                         data[iterationKey].index.forEach((imageIndex) => {
@@ -273,6 +291,8 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         setCurrentIteration(0);
         setCountImagesShown(0);
         resetIndex();
+        setIsTransition(false);
+        setGaveFeedback(false);
         sliderObjectRef.current?.resetSliderPositionToDefault();
 
         setTaskAndIteration(taskId, 0);
@@ -321,7 +341,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             <ImageDisplay
                 currentImages={currentImages}
                 currentImageIndex={currentImageIndex}
-               
+                isTransition={isTransition}
             />
             <RatingInput
                 ref={sliderObjectRef}
@@ -330,6 +350,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 onSatisfyChange={handleSatisfyChange}
                 tutorial={tutorial}
                 textTaskStatement={textTaskStatement}
+                isTransition={isTransition}
             />
         </div>
     );

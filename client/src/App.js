@@ -14,7 +14,7 @@ import createTimer from './components/ImageRating/Timer';
 
 function App() {
   const [data, setData] = useState([{}])
-  const [debugging, setDebugging] = useState(true);
+  const [debugging, setDebugging] = useState(false);
   // Timer-Instanz erstellen
   const timerRef = useRef(createTimer()).current;
 
@@ -46,7 +46,7 @@ function App() {
         const currentParams = new URLSearchParams(window.location.search);
         const existingTaskId = currentParams.get('taskid') || '1';
         const existingIteration = currentParams.get('iteration') || '0';
-        
+
         window.location.href =
           `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=${existingTaskId}&iteration=${existingIteration}`;
       })
@@ -63,10 +63,10 @@ function App() {
         <Router>
           <Routes>
             <Route path="/" element={
-              <WelcomeComponent  uuid={uuid} debugging={debugging}/>
+              <WelcomeComponent uuid={uuid} debugging={debugging} />
             } />
             <Route path="/tutorial" element={
-              <TutorialComponent uuid={uuid} debugging={debugging}/>
+              <TutorialComponent uuid={uuid} debugging={debugging} />
             } />
             <Route path="/rating" element={
               <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} />
@@ -77,7 +77,7 @@ function App() {
           </Routes>
         </Router>
         <Footer debugging={debugging} />
-    </FooterProvider>
+      </FooterProvider>
     </div>
   );
 }

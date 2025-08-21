@@ -2,13 +2,13 @@ import React, { useState, useEffect } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { textNewDress } from "../../locales/en";
 
-const ImageDisplay = ({ currentImages, currentImageIndex }) => {
+const ImageDisplay = ({ currentImages, currentImageIndex, isTransition}) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
 
-  const MAX_RETRIES = 10;
-  const RETRY_DELAY_MS = 2500; // wait 1s between retries
+  const MAX_RETRIES = 0;
+  const RETRY_DELAY_MS = 0; // wait 1s between retries
 
   const tryLoadImage = (url, attempt = 1) => {
     console.debug(`[ImageDisplay] Attempt ${attempt} loading:`, url);
@@ -26,13 +26,23 @@ const ImageDisplay = ({ currentImages, currentImageIndex }) => {
       if (attempt < MAX_RETRIES) {
         setTimeout(() => tryLoadImage(url, attempt + 1), RETRY_DELAY_MS);
       } else {
-        console.error(`[ImageDisplay] Giving up after ${MAX_RETRIES} attempts`);
+        // Sorry for this super dirty fix - I had no other idea anymore
+        window.location.reload()
+        //console.error(`[ImageDisplay] Giving up after ${MAX_RETRIES} attempts`);
         setError(true);
       }
     };
   };
 
   useEffect(() => {
+    if (isTransition) {
+      console.log('[ImageDisplay] Transition started, clearing src');
+      setSrc("");
+      setLoaded(false);
+      setError(false);
+      return;
+    }
+
     if (
       currentImages &&
       currentImages.length > 0 &&
@@ -61,7 +71,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex }) => {
       setSrc("");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentImageIndex, currentImages]);
+  }, [currentImageIndex, currentImages, isTransition]);
 
   return (
     <Box className="ratingImageContainer">
@@ -70,8 +80,8 @@ const ImageDisplay = ({ currentImages, currentImageIndex }) => {
       </Typography>
 
       <Box className="ratingImageBox">
-        {!loaded && !error && <CircularProgress />}
-        {loaded && !error && (
+        {((!loaded && !error) || isTransition) && <CircularProgress />}
+        {loaded && !error && !isTransition && (
           <Box
             className="ratingImage"
             component="img"
@@ -79,11 +89,11 @@ const ImageDisplay = ({ currentImages, currentImageIndex }) => {
             alt={`Rating Image ${currentImageIndex + 1}`}
           />
         )}
-        {error && (
+        {/* {error && (
           <Typography color="error" variant="body2">
             Failed to load image after {MAX_RETRIES} attempts.
           </Typography>
-        )}
+        )} */}
       </Box>
     </Box>
   );
