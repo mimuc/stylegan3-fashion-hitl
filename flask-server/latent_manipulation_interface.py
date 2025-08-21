@@ -146,3 +146,44 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
         "iteration": iteration,
         "task_id": task_id
     }
+    
+
+# PLEASE DO NOT DELETE!
+def generate_initial_images_batch(num_images=13):
+    """
+    Generate initial imgs
+    """
+    global model_path, z_dim, gen_server_url
+    
+    # Erstelle Ordner
+    img_dir = "./new_img_inits"
+    vec_dir = "./new_vec_inits"
+    os.makedirs(img_dir, exist_ok=True)
+    os.makedirs(vec_dir, exist_ok=True)
+    
+    # Lade Modell
+    requests.post(f'{gen_server_url}/load_model', 
+                  json={"model_path": model_path, "z_dim": z_dim})
+    
+    # Generiere Bilder
+    for i in range(num_images):
+            # Zufälliger Vektor
+            z_random = np.random.randn(1, z_dim).tolist()
+            
+            # Generiere Bild
+            resp = requests.post(f'{gen_server_url}/generate',
+                               json={'latent_vector': z_random})
+            result = resp.json()
+            
+            # Speichere Bild
+            encoded = result["image"].split(",", 1)[1]
+            image_data = base64.b64decode(encoded)
+            image = Image.open(BytesIO(image_data))
+            image.save(f"{img_dir}/{i}_img_vec_{i}.png")
+            
+            # Speichere Vektor
+            z_received = np.array(result["latent_vector"])
+            np.save(f"{vec_dir}/{i}_img_vec_{i}.npy", z_received)
+            
+
+generate_initial_images_batch(13)  # Generate 12 initial images
