@@ -20,6 +20,18 @@ export const createTask = async (uuid) => {
     return result;
 };
 
+export const saveTextFile = async (uuid, taskId, text) => { 
+    const response = await fetch(`${API_ENTRY_POINT}save_text`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ "uuid": uuid, "taskId": taskId, "text": text }),
+    });
+
+    return response.json();
+};
+
 
 export const getTaskData = async (uuid, taskId) => {
     const response = await fetch(`${API_ENTRY_POINT}ratings/get`, {

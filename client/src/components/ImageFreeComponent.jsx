@@ -6,6 +6,7 @@ import {textTaskStatementTarget, textTaskStatementFree} from '../locales/en';
 import { useFooter } from './FooterContext';
 
 import IterateController from './ImageRating/IterateController';
+import TextInput from './ImageRating/TextInput';
 
 import {
     createTask,
@@ -114,6 +115,11 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
                     textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget}/>
+                
+                <TextInput 
+                    uuid={uuid}
+                    taskId={taskId}
+                />
             </div>
         </div>
     );

@@ -678,6 +678,45 @@ def get_initial_images():
                 "vectors_file": ""
             })
 
+@app.route("/api/save_text", methods=["POST"])
+def save_text():
+    try:
+        data = request.json
+        print(f"Received save-text request: {data}")
+        
+        uuid = data.get("uuid")
+        task_id = data.get("taskId")
+        text = data.get("text")
+        
+        print(f"Parsed data - UUID: {uuid}, TaskID: {task_id}, Text length: {len(text) if text else 0}")
+        
+        if not uuid or not task_id or not text:
+            return jsonify({"error": "Missing uuid, taskId or text"}), 400
+
+        # Create directory for this UUID
+        user_dir = get_user_data_dir(uuid)  # Pass UUID parameter
+        print(f"User directory: {user_dir}")
+        
+        # Save file
+        filename = f"task{task_id}.txt"
+        filepath = os.path.join(user_dir, filename)
+        print(f"Saving to file: {filepath}")
+
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(text)
+            
+        print(f"Text saved successfully to {filepath}")
+        return jsonify({
+            "status": "success", 
+            "message": "Text saved successfully"
+        })
+        
+    except Exception as e:
+        print(f"Error saving text: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": f"Failed to save text: {str(e)}"}), 500
+
 @app.route("/api/gen-server/status", methods=["GET", "POST"])
 def generate_server_status():
     '''
