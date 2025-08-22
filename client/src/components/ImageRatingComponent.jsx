@@ -97,7 +97,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
     return (
         <div className='main rating-page'>
             {!tutorial && (
-                <div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <h3>Study Tasks {taskId + 1}/13</h3>
                     <div className='text-container'>
                         {ratingText}

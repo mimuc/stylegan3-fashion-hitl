@@ -59,3 +59,5 @@ export const describeDress = "Example dress description: A green dress with shor
 
 export const pleaseRateImage = "Rate the similarity of the new designed dress to the target dress";
 export const textTask = "Please envision a dress. Describe it here in a few sentences, then hit the save button. Next, rate the images with the slider until you are satisfied with how closely the newly designed dress matches your envisioned dress. When you are satisfied, hit the 'I am satisfied' button. You are then done with all tasks.";
+
+export const freeTaskSliderText = "The new designed dress is exactly the same as the imagined dress described in text form.";

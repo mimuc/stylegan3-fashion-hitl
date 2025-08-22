@@ -122,7 +122,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
                     textSaved={textSaved}
-                    textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget} />
+                    textTaskStatement={textTaskStatementFree} />
                 
             </div>
         </div>
