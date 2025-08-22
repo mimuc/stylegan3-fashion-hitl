@@ -13,17 +13,19 @@ export const taskSteps = [
 ];
 
 export const tutorialText = [
-  `Welcome to the tutorial! In this mode, the buttons and slider are disabled — this is just a visual demonstration.
-Please read the instructions carefully. Our AI Dress Designer will help you find dresses like the examples shown and freely design your own dresses. To do this, the AI will propose a range of dress designs for you.
-You will provide feedback on the AI-designed dresses using the slider, indicating how closely each new design matches the target dress. Based on your feedback, the AI will iteratively improve the designs to better match your preferences.
-Don't rush, take your time to provide your preference feedback using the slider at your own pace.
-During the study, you can click the “I’m satisfied” button at any time if you feel the AI-designed dress is sufficiently similar to the target dress.`
+  `Welcome to the Tutorial - first we would like you to read the instructions carefully. Please provide feedback about AI-designed dresses using a slider to tell how similar the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.
+Don't rush, take your time to provide your preference feedback using the slider at your own pace. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
 ];
+
+export const ratingText =[`
+Please provide feedback about AI-designed dresses using a slider to tell how good the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.
+Don't rush, take your time to provide your preference feedback using the slider at your own pace.You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
+
+]
 export const welcomeText = [
-  `Welcome to the user study of our project 'AI-Dress Designer: Couture Rêvée' 🥻👗. Our personalized Fashion AI tool learns from your feedback and generates new images that iteratively come closer and closer to a specific target
-  fashion item – regardless of whether we give you a target image of a fashion item or you have a specific design in mind.
-  We are investigating how quickly we can find a desired design and how similar it actually is to the target.
-  How good can we predict & generate given - and mental images of fashion pieces iteratively?`
+  `Welcome to our user study of our project 'AI-Dress Designer: Couture rêvée '👋. An AI dress designer will be your creative partner in crafting unique dresses, like the examples shown below 👗. Starting from an original dress, the AI will imagine a range of enhanced designs. Your role is to guide its creativity by using a slider to rate how good each enhanced design is compared to the original, helping the AI refine its ideas step by step.
+  The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress is similar the original one.
+  In total you will be designing 12 different dresses.`
 ];
 
 export const welcomeThanks = [
@@ -31,7 +33,7 @@ export const welcomeThanks = [
 ];
 
 export const YourDone = [
-  `Congratulations on your creativity 🎨 🖼️ - you're done! Great thanks for taking part in our study! You can now close the Browser window. 😊`
+  `Congratulations on your creativity 🎨 🖼️ - you're done! Great thanks for taking part in our study! 😊`
 ];
 
 export const navigateToCompletedText = `You have completed all tasks 🎉!`;
@@ -53,6 +55,7 @@ export const textRatingAgree = "Strongly Agree"
 export const textRatingDisagree = "Strongly Disagree";
 export const buttonSubmitFeedback = "Submit Feedback";
 export const buttonConfirmSatisfied = "I am Satisfied";
+export const describeDress = "Example dress description: A green dress with short sleeves, a V-neckline, a flowy knee-length skirt, and a light floral pattern.";
 
 export const pleaseRateImage = "Rate the similarity of the new designed dress to the target dress";
 export const textTask = "Please envision a dress. Describe it here in a few sentences, then hit the save button. Next, rate the images with the slider until you are satisfied with how closely the newly designed dress matches your envisioned dress. When you are satisfied, hit the 'I am satisfied' button. You are then done with all tasks.";

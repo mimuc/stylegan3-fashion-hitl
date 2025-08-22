@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, TextField, Button, Typography, Alert } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import { saveTextFile } from './api';
-import { textTask } from '../../locales/en';
+import { describeDress } from '../../locales/en';
 
 const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
     const [text, setText] = useState('');
@@ -70,12 +70,14 @@ const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
     const hasUnsavedChanges = text !== savedText;
 
     return (
-        <Box className="ratingImageContainer" sx={{ mb: 2 }}>
+        <Box className="ratingImageContainer" sx={{ mb: 2
+            
+         }}>
             <Typography variant="h6" sx={{ mb: 1 }}>
                 Your Design Vision
             </Typography>
             <Box
-                className="ratingImageBox"
+                className="textContainerBox"
                 sx={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -90,7 +92,7 @@ const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
                     rows={8}
                     fullWidth
                     variant="outlined"
-                    placeholder={textTask}
+                    placeholder={describeDress}
                     value={text}
                     onChange={handleTextChange}
                     sx={{

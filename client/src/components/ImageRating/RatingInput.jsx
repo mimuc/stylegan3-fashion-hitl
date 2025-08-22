@@ -13,22 +13,34 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
   const [satisfyDialog, setSatisfyDialog] = useState(false);
   const [hasChanged, setHasChanged] = useState(false); // track if slider was moved
   const [yourDoneDialog, setYourDoneDialog] = useState(false);
+  const [hasSubmitted, setHasSubmitted] = useState(false); // track if feedback was submitted
+  const [isSatisfied, setIsSatisfied] = useState(false); // track if satisfied button was pressed
 
-  // Expose function to parent
+
   useImperativeHandle(ref, () => ({
     resetSliderPositionToDefault() {
       setSliderValue(DEFAULT_SLIDER_VALUE);
       setLatestRating(DEFAULT_SLIDER_VALUE);
-      setHasChanged(false); // disable button again
+      if (!tutorial) {
+        setHasChanged(false);
+
+      }
+      setHasChanged(false);
+      setTimeout(() => {
+        if(tutorial) {
+          setHasChanged(false);
+        }
+        setHasSubmitted(false);
+        setIsSatisfied(false);
+      }, 350);
     }
   }));
 
   const handleSliderChange = (value) => {
     setSliderValue(value);
     setLatestRating(value);
-    setHasChanged(true); // enable button when moved
+    setHasChanged(true);
   };
-
 
   return (
     <div className='ratingInputContainer'>
@@ -36,7 +48,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
         {textTaskStatement}
       </Typography>
       {tutorial &&
-        <div className="speech-bubble speech-bubble-down">
+        <div className="speech-bubble speech-bubble-down" style={{ borderColor: hasChanged ? '#33a08fff' : '#ffffff', color: hasChanged ? 'white' : 'black' }}>
           <p> Please add your ratings here.</p>
         </div>
       }
@@ -44,48 +56,69 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
         <DiscreteSlider
           value={sliderValue}
           onChange={handleSliderChange}
-          disabled={tutorial}
+          disabled={isTransition}
         />
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
         <Button
           style={{ backgroundColor: !hasChanged || isTransition || (free && !textSaved) ? '#757578ff' : '#33a08fff', color: 'white' }}
-          onClick={onSubmitRating}
+          onClick={() => {
+            if (tutorial) {
+              setHasSubmitted(true);
+            }
+            if (onSubmitRating) {
+              onSubmitRating();
+            }
+          }}
           variant="contained"
-          disabled={tutorial || !hasChanged || isTransition || (free && !textSaved)} // disable until moved and text saved in free mode
-
+          disabled={!hasChanged || isTransition || (free && !textSaved)}
         >
           {buttonSubmitFeedback}
         </Button>
         <Button
           style={{ backgroundColor: '#ffffff', color: 'black' }}
-          onClick={() => setSatisfyDialog(true)}
+          onClick={() => {
+            if (tutorial) {
+              setIsSatisfied(true);
+            }
+            setSatisfyDialog(true);
+          }}
           variant="contained"
           startIcon={<CheckroomIcon />}
-          disabled={tutorial || (free && !textSaved)} // disable until moved
+          disabled={free && !textSaved}
         >
           {buttonConfirmSatisfied}
         </Button>
       </div>
-      {/* Add speechbubbles for tutorial mode */}
+
+      {/* Speech bubbles for tutorial mode */}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', gap: '20px' }}>
         {tutorial &&
-          <div className="speech-bubble speech-bubble-up-right">
+          <div className="speech-bubble speech-bubble-up-right" style={{
+            borderColor: hasSubmitted ? '#33a08fff' : '#ffffff',
+
+          }}>
             <p> Confirm your rating to iterate the dress design.</p>
           </div>
         }
         {tutorial &&
-          <div className="speech-bubble speech-bubble-up-left">
+          <div className="speech-bubble speech-bubble-up-left" style={{
+            borderColor: isSatisfied ? '#33a08fff' : '#ffffff',
+          }}>
             <p>Submit if you are happy with the similarity to the target dress.</p>
           </div>
         }
       </div>
 
-
       <ConfirmDialog
         open={satisfyDialog}
-        cancel={() => setSatisfyDialog(false)}
+        cancel={() => {
+          setSatisfyDialog(false);
+          if (tutorial) {
+            setIsSatisfied(false); // Reset tutorial state if cancelled
+          }
+        }}
         confirm={() => {
           setSatisfyDialog(false);
           if (free) {
@@ -94,7 +127,8 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
             onSatisfyChange(true);
           }
         }}
-        disabled={tutorial}
+        disabled={false}
+        tutorial={tutorial} 
       />
       <DoneDialog
         open={yourDoneDialog}
@@ -102,7 +136,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
         confirm={() => {
           setYourDoneDialog(false);
         }}
-        disabled={tutorial}
+        disabled={false}
       />
     </div>
   );

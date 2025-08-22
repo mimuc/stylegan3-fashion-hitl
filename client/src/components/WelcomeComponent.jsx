@@ -4,7 +4,7 @@ import { Typography, List, ListItem, ListItemText } from "@mui/material";
 import { taskIntro, taskSteps, buttonStartText, welcomeText, welcomeThanks } from "../locales/en";
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-
+import ImageDisplay from './ImageRating/ImageDisplay';
 
 const Welcome = ({ debugging }) => {
   const [message, setMessage] = useState("Welcome to the AI-Dress Designer!");
@@ -37,21 +37,37 @@ const Welcome = ({ debugging }) => {
   return (
     <div className='main welcome-page'>
       <h1>{messageRef.current}</h1>
-      <Typography variant="body1" component="p" sx={{ mb: 2 }}>
-        {welcomeText}
-      </Typography>
-      <Typography variant="body1" component="p" sx={{ mb: 2 }}>
-        {welcomeThanks}
-      </Typography>
-      {/* <List component="ol" sx={{ listStyleType: "decimal", pl: 4 }}>
-        {taskSteps.map((step, index) => (
-          <ListItem key={index} component="li" sx={{ display: "list-item" }}>
-            <ListItemText primary={step} />
-          </ListItem>
-        ))}
-      </List> */}
-      <Button variant="contained" color="white" onClick={handleStart}>{buttonStartText}</Button>
+      <div className='text-container'>
+        <Typography style={{ whiteSpace: "pre-line" }} variant="body1" component="p" sx={{ mb: 2 }}>
+          {welcomeText}
+        </Typography>
+        <Typography variant="body1" component="p" sx={{ mb: 2 }}>
+          {welcomeThanks}
+        </Typography>
+      </div>
+      
+      <div className='rowFlex'>
 
+        <div className='flex-container-welcome'>
+          <div className="welcome-imgs">
+            <img
+              src="/1.png"
+              alt="Example 1"
+              className="each-welcome-img"
+            />
+          </div>
+          <div className="welcome-imgs">
+            <img
+              src="/4.png"
+              alt="Example 2"
+              className="each-welcome-img"
+            />
+          </div>
+        </div>
+        
+
+      </div>
+      <Button style={{marginTop: '40px'}} variant="contained" color="white" onClick={handleStart}>{buttonStartText}</Button>
       {debugging && <Box className="debugBox" sx={{ marginTop: '10rem' }}>
         <Typography variant="body1" component="p" sx={{ mb: 2 }}>
           Debugging Enabled

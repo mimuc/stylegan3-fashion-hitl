@@ -15,21 +15,15 @@ const Welcome = () => {
     <div className='main welcome-page'>
       <h2>Tutorial</h2>
       <p>
-        {tutorialText}{' '}
-        <span
-          onClick={handleTutorialDone}
-          style={{
-            textDecoration: 'underline',
-            cursor: 'pointer',
-            color: '#21696dff',
-            fontWeight: 'bold'
-          }}
-        >
-          Click here to continue
-        </span>
+        {tutorialText}
       </p>
+       <Button style={{ backgroundColor: '#ffffff', color: 'black', marginTop: '10px' }} variant='contained'
+          onClick={handleTutorialDone}
+        >
+          Start Study Tasks
+        </Button>
       <div id="iterateController">
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '15px' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
         </div>
         <div className='flex'>
           <ImageRatingComponent uuid="tutorial-uuid" timer={false} debugging={false} tutorial={true} />

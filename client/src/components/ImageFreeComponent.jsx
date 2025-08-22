@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import TaskControls from './ImageRating/TaskControls';
 import useTaskData from './ImageRating/useTaskData';
 import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
-import { textTaskStatementTarget, textTaskStatementFree } from '../locales/en';
+import { textTaskStatementTarget, textTaskStatementFree, textTask  } from '../locales/en';
 import { useFooter } from './FooterContext';
 
 
@@ -57,10 +57,6 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
 
         showMessage("New task Created", `Task ${newTaskId} was successfully created. The iteration starts again at 0.`, "info");
 
-        // Removed page reload - this was causing image jumping
-        // } catch (error) {
-        // showMessage("Error", "There was an error creating a new task. Please try again.", "error");
-        // }
     };
 
     // Reset tasks
@@ -98,7 +94,10 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
 
     return (
         <div className='main rating-page'>
-
+            <h3>Study Tasks 13/13</h3>
+            <div className='text-container-free-task'>
+                {textTask}
+            </div>
             {debugging &&
                 <TaskControls
                     uuid={uuid}
@@ -110,6 +109,11 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                 />
             }
             <div className='rowFlex'>
+                <TextInput
+                    uuid={uuid}
+                    taskId={taskId}
+                    onSavedChange={setTextSaved}
+                />
 
                 <IterateController uuid={uuid}
                     free={true}
@@ -119,12 +123,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                     onSatisfyChange={handleSatisfyChange}
                     textSaved={textSaved}
                     textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget} />
-
-                <TextInput
-                    uuid={uuid}
-                    taskId={taskId}
-                    onSavedChange={setTextSaved}
-                />
+                
             </div>
         </div>
     );

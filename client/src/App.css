@@ -22,13 +22,12 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  /* Non-prefixed version, currently
-                                  supported by Chrome, Edge, Opera and Firefox 8*/
+
 }
 
 .App-Header {
   position: fixed;
-  z-index: 1;
+  z-index: 999;
   background-color: #4a4a4d;
   width: 100%;
   height: 2rem;
@@ -165,6 +164,20 @@ body {
   justify-content: center;
 }
 
+.textContainerBox {
+  width: 35rem;
+  height: 35rem;
+  border-radius: 0.5rem;
+  border: 1px solid #eeeeef;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  background-color: #ffffff;
+  min-height: 578px;
+  /* center content */
+  /* display: flex;
+  align-items: center;
+  justify-content: center; */
+}
+
 .ratingImage {
   max-height: 100%;
   max-width: 100%;
@@ -219,8 +232,6 @@ body {
 }
 
 /* ############## speech bubble ########## */
-
-/* Base speech bubble */
 .speech-bubble {
   position: relative;
   background: #ffffff;
@@ -229,7 +240,7 @@ body {
   margin: 10px;
   max-width: 250px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 2px solid #ddd;
+  border: 2px solid #ffffff;
   word-wrap: break-word;
   overflow-wrap: break-word;
   box-sizing: border-box;
@@ -260,7 +271,7 @@ body {
   height: 0;
   border-left: 14px solid transparent;
   border-right: 14px solid transparent;
-  border-top: 14px solid #ddd;
+  border-top: 14px solid #ffffff;
 }
 
 /* Speech bubble for submit button */
@@ -285,7 +296,7 @@ body {
   height: 0;
   border-left: 14px solid transparent;
   border-right: 14px solid transparent;
-  border-bottom: 14px solid #ddd;
+  border-bottom: 14px solid #ffffff;
 }
 
 /* Speech bubble for satisfied button */
@@ -310,13 +321,13 @@ body {
   height: 0;
   border-left: 14px solid transparent;
   border-right: 14px solid transparent;
-  border-bottom: 14px solid #ddd;
+  border-bottom: 14px solid #ffffff;
 }
 
 .speech-bubble p {
   margin: 0;
   line-height: 1.3;
-  color: #333;
+  color: #000000;
 }
 
 /* Font styling for Target Dress and New Designed Dress titles */
@@ -350,4 +361,64 @@ body {
 /* Make button text normal case (not uppercase) */
 .MuiButton-root {
   text-transform: none !important;
+}
+
+.text-container {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  padding: 0 20px;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+}
+
+.text-container-free-task {
+  width: 77rem;
+  text-align: justify;
+  text-justify: inter-word;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+
+}
+
+/* Force text container to exactly match rowFlex width */
+.main.rating-page .text-container {
+  width: 57rem;
+  /* 17rem + 20px + 35rem = 52rem + 5rem for exact match */
+  max-width: 57rem;
+  padding: 0;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: justify;
+  word-spacing: normal;
+}
+
+.welcome-imgs {
+  width: 28rem;
+  height: 28 rem;
+  border: 1px solid #eeeeef;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+}
+
+.each-welcome-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.flex-container-welcome {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+  max-width: 100%;
+  margin: 10px auto;
 }

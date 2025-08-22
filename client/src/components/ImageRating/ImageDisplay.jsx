@@ -96,11 +96,6 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
             alt={`Rating Image ${currentImageIndex + 1}`}
           />
         )}
-        {/* {error && (
-          <Typography color="error" variant="body2">
-            Failed to load image after {MAX_RETRIES} attempts.
-          </Typography>
-        )} */}
       </Box>
     </Box>
   );
