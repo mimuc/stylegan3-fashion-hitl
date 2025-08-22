@@ -14,7 +14,7 @@ import {
 } from './ImageRating/api';
 
 
-export default function ImageRatingComponent({ uuid, timer, debugging, tutorial, free}) {
+export default function ImageRatingComponent({ uuid, timer, debugging, tutorial, free }) {
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
     const {
@@ -92,9 +92,9 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
             }
         }
     };
-    
+
     return (
-        <div className='main'>
+        <div className='main rating-page'>
 
             {debugging &&
                 <TaskControls

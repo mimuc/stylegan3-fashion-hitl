@@ -35,7 +35,7 @@ const Welcome = ({ debugging }) => {
 
 
   return (
-    <div className='main'>
+    <div className='main welcome-page'>
       <h1>{messageRef.current}</h1>
       <Typography variant="body1" component="p" sx={{ mb: 2 }}>
         {welcomeText}

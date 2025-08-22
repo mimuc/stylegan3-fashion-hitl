@@ -20,7 +20,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
       setLoaded(true);
       setError(false);
 
-      // Notify parent that image is ready after rendering completes
+      // Notify parent that image is ready after rendering
       if (onImageReady) {
         requestAnimationFrame(() => {
           onImageReady();
@@ -33,7 +33,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
       if (attempt < MAX_RETRIES) {
         setTimeout(() => tryLoadImage(url, attempt + 1), RETRY_DELAY_MS);
       } else {
-        // Sorry for this super dirty fix - I had no other idea anymore
+        // Sorry for this super dirty fix - I had no other idea anymore but it works
         window.location.reload()
         //console.error(`[ImageDisplay] Giving up after ${MAX_RETRIES} attempts`);
         setError(true);

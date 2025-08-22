@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import TaskControls from './ImageRating/TaskControls';
 import useTaskData from './ImageRating/useTaskData';
 import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
-import {textTaskStatementTarget, textTaskStatementFree} from '../locales/en';
+import { textTaskStatementTarget, textTaskStatementFree } from '../locales/en';
 import { useFooter } from './FooterContext';
 
 
@@ -25,7 +25,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
         setCurrentImages,
         currentImages
     } = useTaskData();
-    
+
     const [showInitialImage, setShowInitialImage] = useState(true);
     const [textSaved, setTextSaved] = useState(false);
 
@@ -69,7 +69,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
 
             // Immediately hide/clear current content to prevent flashing old images
             setCurrentImages([]);
-            resetIndex();   
+            resetIndex();
             setTaskId(0);
 
             // Reset all other states
@@ -97,9 +97,9 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
     };
 
     return (
-        <div className='main'>
+        <div className='main rating-page'>
 
-            { debugging && 
+            {debugging &&
                 <TaskControls
                     uuid={uuid}
                     taskId={taskId}
@@ -108,19 +108,19 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                     showInitialImage={showInitialImage}
                     debugging={debugging}
                 />
-             }
+            }
             <div className='rowFlex'>
 
                 <IterateController uuid={uuid}
-                    free={true} 
+                    free={true}
                     taskId={taskId}
                     timer={timer}
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
                     textSaved={textSaved}
-                    textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget}/>
-                    
-                <TextInput 
+                    textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget} />
+
+                <TextInput
                     uuid={uuid}
                     taskId={taskId}
                     onSavedChange={setTextSaved}

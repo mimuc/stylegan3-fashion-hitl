@@ -11,8 +11,8 @@ const Welcome = () => {
     navigate(window.location.href = '/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0');
   };
 
-  return(
-    <div className='main'>
+  return (
+    <div className='main welcome-page'>
       <h2>Tutorial</h2>
       <p>
         {tutorialText}{' '}

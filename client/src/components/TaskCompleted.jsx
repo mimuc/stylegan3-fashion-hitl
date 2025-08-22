@@ -8,7 +8,7 @@ const TaskCompleted = () => {
 
 
     return (
-        <div className='main'>
+        <div className='main completed-page'>
 
             <h2>You're Done</h2>
             <p>{YourDone}</p>

@@ -16,8 +16,8 @@ export function ConfirmDialog(props) {
         {confirmSatisfiedQuesion}
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => props.cancel()} style={{ fontWeight: "bold" }}>{confirmSatisfiedButtonCancel}</Button>
-        <Button onClick={() => props.confirm()} style={{ fontWeight: "bold" }}>{confirmSatisfiedButtonConfirm}</Button>
+        <Button onClick={() => props.cancel()} style={{ fontWeight: "bold", color: "#757578ff" }}>{confirmSatisfiedButtonCancel}</Button>
+        <Button onClick={() => props.confirm()} style={{ fontWeight: "bold", color: "#33a08fff" }}>{confirmSatisfiedButtonConfirm}</Button>
       </DialogActions>
     </Dialog>
   )
