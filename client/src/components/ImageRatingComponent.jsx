@@ -99,9 +99,9 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
         <div className='main rating-page'>
             {!tutorial && (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <h3>Study Tasks {taskId + 1}/13</h3>
+                    <h3>Study Task: {taskId + 1}/13</h3>
                     <div className='text-container'>
-                    <Typography style={{ whiteSpace: "pre-line" }} variant="body1" component="p" sx={{ mb: 2 }}>
+                        <Typography style={{ whiteSpace: "pre-line" }} variant="body1" component="p" sx={{ mb: 2 }}>
                             {ratingText}
                         </Typography>
                     </div>
@@ -121,6 +121,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                 <ImageDisplayTarget
                     uuid={uuid}
                     taskId={taskId}
+                    tutorial={tutorial}
                 />
                 <IterateController
                     uuid={uuid}

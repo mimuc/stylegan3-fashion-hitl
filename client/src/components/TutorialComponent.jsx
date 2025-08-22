@@ -5,11 +5,11 @@ import { useNavigate } from "react-router-dom";
 import { tutorialText } from '../locales/en';
 
 const Welcome = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
-  const handleTutorialDone = () => {
-    navigate(window.location.href = '/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0');
-  };
+  // const handleTutorialDone = () => {
+  //   navigate(window.location.href = '/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0');
+  // };
 
   return (
     <div className='main welcome-page'>
@@ -20,11 +20,7 @@ const Welcome = () => {
         </Typography>
       </div>
       <div id="iterateController ">
-        <Button style={{ backgroundColor: '#ffffff', color: 'black', marginTop: '10px' }} variant='contained'
-          onClick={handleTutorialDone}
-        >
-          Start Study Tasks
-        </Button>
+        
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
         </div>
         <div className='flex'>
@@ -34,6 +30,5 @@ const Welcome = () => {
     </div>
   );
 };
-
 
 export default Welcome;

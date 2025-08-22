@@ -13,9 +13,9 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
   const [satisfyDialog, setSatisfyDialog] = useState(false);
   const [hasChanged, setHasChanged] = useState(false); // track if slider was moved
   const [yourDoneDialog, setYourDoneDialog] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(true); // track if feedback was submitted
-  const [isSatisfied, setIsSatisfied] = useState(false); // track if satisfied button was pressed
-  const [isAddRatings, setIsAddRatings] = useState(true); // track if add ratings button was pressed
+  const [hasSubmitted, setHasSubmitted] = useState(true);
+  const [isSatisfied, setIsSatisfied] = useState(false);
+  const [isAddRatings, setIsAddRatings] = useState(true);
 
   useEffect(() => {
     if (hasChanged) {
@@ -137,7 +137,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
           }
         }}
         disabled={false}
-        tutorial={tutorial} 
+        tutorial={tutorial}
       />
       <DoneDialog
         open={yourDoneDialog}
