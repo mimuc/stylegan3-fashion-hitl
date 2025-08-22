@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { getInitialImageForTaskId } from "./utils";
 import { Box, CircularProgress, Typography } from "@mui/material";
-import {textTargetDress} from "../../locales/en";
+import { textTargetDress } from "../../locales/en";
 
-const ImageDisplayTarget = ({uuid, taskId, tutorial}) => {
+const ImageDisplayTarget = ({ uuid, taskId }) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
@@ -12,17 +12,9 @@ const ImageDisplayTarget = ({uuid, taskId, tutorial}) => {
 
   useEffect(() => {
     if (uuid && taskId > -1) {
-      let newSrc;
-      
-      // For tutorial mode, still use the server path but with tutorial-uuid
-      if (tutorial || uuid === "tutorial-uuid") {
-        newSrc = getInitialImageForTaskId("tutorial-uuid", taskId);
-      } else {
-        newSrc = getInitialImageForTaskId(uuid, taskId);
-      }
+      const newSrc = getInitialImageForTaskId(uuid, taskId);
 
       console.debug("[ImageDisplayTarget] taskId:", taskId);
-      console.debug("[ImageDisplayTarget] tutorial mode:", tutorial);
       console.debug("[ImageDisplayTarget] generated src:", newSrc);
 
       setLoaded(false);
@@ -49,7 +41,7 @@ const ImageDisplayTarget = ({uuid, taskId, tutorial}) => {
       setError(false);
       setSrc("");
     }
-  }, [uuid, taskId, tutorial]);
+  }, [uuid, taskId]);
 
   return (
     <Box className="targetImageContainer">
@@ -83,3 +75,4 @@ const ImageDisplayTarget = ({uuid, taskId, tutorial}) => {
 };
 
 export default ImageDisplayTarget;
+

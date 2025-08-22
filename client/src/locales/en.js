@@ -13,12 +13,11 @@ export const taskSteps = [
 ];
 
 export const tutorialText = [
-  `Welcome to the Tutorial - first we would like you to read the instructions carefully. Please provide feedback about AI-designed dresses using a slider to tell how similar the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
+  `Welcome to the Tutorial - first we would like you to read the instructions carefully. Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
 ];
 
 export const ratingText =[`
-Please provide feedback about AI-designed dresses using a slider to tell how good the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.
-Don't rush, take your time to provide your preference feedback using the slider at your own pace.You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
+Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
 
 ]
 export const welcomeText = [
