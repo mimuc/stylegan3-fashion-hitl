@@ -13,8 +13,7 @@ export const taskSteps = [
 ];
 
 export const tutorialText = [
-  `Welcome to the Tutorial - first we would like you to read the instructions carefully. Please provide feedback about AI-designed dresses using a slider to tell how similar the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.
-Don't rush, take your time to provide your preference feedback using the slider at your own pace. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
+  `Welcome to the Tutorial - first we would like you to read the instructions carefully. Please provide feedback about AI-designed dresses using a slider to tell how similar the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
 ];
 
 export const ratingText =[`
@@ -23,9 +22,7 @@ Don't rush, take your time to provide your preference feedback using the slider 
 
 ]
 export const welcomeText = [
-  `Welcome to our user study of our project 'AI-Dress Designer: Couture rêvée '👋. An AI dress designer will be your creative partner in crafting unique dresses, like the examples shown below 👗. Starting from an original dress, the AI will imagine a range of enhanced designs. Your role is to guide its creativity by using a slider to rate how good each enhanced design is compared to the original, helping the AI refine its ideas step by step.
-  The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress is similar the original one.
-  In total you will be designing 12 different dresses.`
+  `An AI dress designer will be your creative partner in crafting unique dresses, like the examples shown below 👗. Starting from an original dress, the AI will imagine a range of enhanced designs.Your role is to guide its creativity by using a slider to rate how good each enhanced design is compared to the original, helping the AI refine its ideas step by step. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress is similar the original one. In total you will be designing 12 different dresses.`
 ];
 
 export const welcomeThanks = [

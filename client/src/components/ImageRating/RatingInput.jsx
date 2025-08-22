@@ -1,4 +1,4 @@
-import React, { useState, useImperativeHandle, forwardRef } from 'react';
+import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
 import { Button, Typography } from '@mui/material';
 import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
@@ -13,9 +13,18 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
   const [satisfyDialog, setSatisfyDialog] = useState(false);
   const [hasChanged, setHasChanged] = useState(false); // track if slider was moved
   const [yourDoneDialog, setYourDoneDialog] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false); // track if feedback was submitted
+  const [hasSubmitted, setHasSubmitted] = useState(true); // track if feedback was submitted
   const [isSatisfied, setIsSatisfied] = useState(false); // track if satisfied button was pressed
+  const [isAddRatings, setIsAddRatings] = useState(true); // track if add ratings button was pressed
 
+  useEffect(() => {
+    if (hasChanged) {
+      setIsAddRatings(false);
+    }
+    else if (hasSubmitted) {
+      setIsAddRatings(true);
+    }
+  }, [hasChanged]);
 
   useImperativeHandle(ref, () => ({
     resetSliderPositionToDefault() {
@@ -27,10 +36,10 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
       }
       setHasChanged(false);
       setTimeout(() => {
-        if(tutorial) {
+        if (tutorial) {
           setHasChanged(false);
         }
-        setHasSubmitted(false);
+        //setHasSubmitted(false);
         setIsSatisfied(false);
       }, 350);
     }
@@ -48,7 +57,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
         {textTaskStatement}
       </Typography>
       {tutorial &&
-        <div className="speech-bubble speech-bubble-down" style={{ borderColor: hasChanged ? '#33a08fff' : '#ffffff', color: hasChanged ? 'white' : 'black' }}>
+        <div className="speech-bubble speech-bubble-down" style={{ borderColor: isAddRatings ? '#33a08fff' : '#ffffff', color: hasChanged ? 'white' : 'black' }}>
           <p> Please add your ratings here.</p>
         </div>
       }
@@ -96,7 +105,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', gap: '20px' }}>
         {tutorial &&
           <div className="speech-bubble speech-bubble-up-right" style={{
-            borderColor: hasSubmitted ? '#33a08fff' : '#ffffff',
+            borderColor: hasChanged ? '#33a08fff' : '#ffffff',
 
           }}>
             <p> Confirm your rating to iterate the dress design.</p>
@@ -104,7 +113,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
         }
         {tutorial &&
           <div className="speech-bubble speech-bubble-up-left" style={{
-            borderColor: isSatisfied ? '#33a08fff' : '#ffffff',
+            borderColor: hasSubmitted ? '#f1b018ff' : '#ffffff',
           }}>
             <p>Submit if you are happy with the similarity to the target dress.</p>
           </div>

@@ -36,16 +36,16 @@ const Welcome = ({ debugging }) => {
 
   return (
     <div className='main welcome-page'>
-      <h1>{messageRef.current}</h1>
+      <h3>{messageRef.current}</h3>
       <div className='text-container'>
-        <Typography style={{ whiteSpace: "pre-line" }} variant="body1" component="p" sx={{ mb: 2 }}>
+        <Typography style={{ whiteSpace: "pre-line", lineHeight: 1.2 }} variant="body1" component="p" sx={{ mb: 2 }}>
           {welcomeText}
         </Typography>
         <Typography variant="body1" component="p" sx={{ mb: 2 }}>
           {welcomeThanks}
         </Typography>
       </div>
-      
+
       <div className='rowFlex'>
 
         <div className='flex-container-welcome'>
@@ -64,10 +64,10 @@ const Welcome = ({ debugging }) => {
             />
           </div>
         </div>
-        
+
 
       </div>
-      <Button style={{marginTop: '40px'}} variant="contained" color="white" onClick={handleStart}>{buttonStartText}</Button>
+      <Button style={{ marginTop: '40px' }} variant="contained" color="white" onClick={handleStart}>{buttonStartText}</Button>
       {debugging && <Box className="debugBox" sx={{ marginTop: '10rem' }}>
         <Typography variant="body1" component="p" sx={{ mb: 2 }}>
           Debugging Enabled

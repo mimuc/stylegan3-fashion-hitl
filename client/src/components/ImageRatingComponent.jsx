@@ -7,6 +7,7 @@ import { textTaskStatementTarget, textTaskStatementFree } from '../locales/en';
 import { useFooter } from './FooterContext';
 import IterateController from './ImageRating/IterateController';
 import { ratingText } from '../locales/en'
+import { Typography } from '@mui/material';
 
 import {
     createTask,
@@ -100,7 +101,9 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <h3>Study Tasks {taskId + 1}/13</h3>
                     <div className='text-container'>
-                        {ratingText}
+                    <Typography style={{ whiteSpace: "pre-line" }} variant="body1" component="p" sx={{ mb: 2 }}>
+                            {ratingText}
+                        </Typography>
                     </div>
                 </div>
             )}

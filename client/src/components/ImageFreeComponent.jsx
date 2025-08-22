@@ -4,7 +4,7 @@ import useTaskData from './ImageRating/useTaskData';
 import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
 import { textTaskStatementTarget, textTaskStatementFree, textTask  } from '../locales/en';
 import { useFooter } from './FooterContext';
-
+import { Typography } from '@mui/material';
 
 import IterateController from './ImageRating/IterateController';
 import TextInput from './ImageRating/TextInput';
@@ -96,7 +96,9 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
         <div className='main rating-page'>
             <h3>Study Tasks 13/13</h3>
             <div className='text-container-free-task'>
-                {textTask}
+                <Typography style={{ whiteSpace: "pre-line", lineHeight: 1.2 }} variant="body1" component="p" sx={{ mb: 2 }}>
+                    {textTask}
+                </Typography>
             </div>
             {debugging &&
                 <TaskControls

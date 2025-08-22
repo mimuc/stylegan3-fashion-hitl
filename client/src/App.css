@@ -371,8 +371,9 @@ body {
   text-justify: inter-word;
   hyphens: auto;
   padding: 0 20px;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   box-sizing: border-box;
+  font-size: 14px;
 }
 
 .text-container-free-task {
