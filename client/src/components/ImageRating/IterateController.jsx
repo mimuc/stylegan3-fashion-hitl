@@ -379,6 +379,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 textTaskStatement={textTaskStatement}
                 isTransition={isTransition}
                 textSaved={textSaved}
+                uuid={uuid}
             />
         </div>
     );

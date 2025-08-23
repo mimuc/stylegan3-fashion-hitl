@@ -10,6 +10,7 @@ import WelcomeComponent from './components/WelcomeComponent';
 import TutorialComponent from './components/TutorialComponent';
 import { getUUID } from './components/ImageRating/api';
 import TaskCompleted from './components/TaskCompleted';
+
 // Timer importieren
 import createTimer from './components/ImageRating/Timer';
 
@@ -75,9 +76,9 @@ function App() {
             <Route path="/free" element={
               <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} />
             } />
-          </Routes>
-          <Routes>
-            <Route path="/completed" element={<TaskCompleted />} />
+            <Route path="/completed" element={
+              <TaskCompleted uuid={uuid} debugging={debugging} />
+            } />
           </Routes>
         </Router>
         <Footer debugging={debugging} />

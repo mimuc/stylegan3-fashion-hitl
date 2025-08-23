@@ -4,7 +4,7 @@ import ImageRatingComponent from './ImageRatingComponent';
 import { useNavigate } from "react-router-dom";
 import { tutorialText } from '../locales/en';
 
-const Welcome = () => {
+const Tutorial = () => {
   // const navigate = useNavigate();
 
   // const handleTutorialDone = () => {
@@ -31,4 +31,4 @@ const Welcome = () => {
   );
 };
 
-export default Welcome;
+export default Tutorial;

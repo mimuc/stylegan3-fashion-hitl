@@ -9,11 +9,14 @@ import { useNavigate } from 'react-router-dom';
 
 export function ConfirmDialog(props) {
   const { tutorial } = props;
-  const navigate = useNavigate(); // Move this to the top level
+  const { uuid } = props;
+  const navigate = useNavigate(); 
 
   const handleTutorialDone = () => {
     navigate('/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0');
   };
+
+  //window.location.href = '/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0';
 
   const handleConfirm = () => {
     if (tutorial) {
@@ -44,11 +47,11 @@ export function ConfirmDialog(props) {
 }
 
 export function DoneDialog(props) {
+  const { uuid, taskid, iteration } = props;
   const navigate = useNavigate();
 
   const handleStudyDone = () => {
-    // DON'T call props.confirm() - just navigate directly
-    navigate('/completed');
+    navigate(`/completed?uuid=${uuid}&taskid=${taskid}&iteration=${iteration}`)
   };
 
   return (

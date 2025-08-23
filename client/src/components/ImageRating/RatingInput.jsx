@@ -7,7 +7,14 @@ import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
 
-const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, free, isTransition, textSaved }, ref) => {
+const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, free, isTransition, textSaved }, ref) => {
+
+  console.log('RatingInput received uuid:', uuid); // Debug log
+
+  // Get URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const taskid = urlParams.get('taskid') || '0';
+  const iteration = urlParams.get('iteration') || '0';
 
   const [sliderValue, setSliderValue] = useState(DEFAULT_SLIDER_VALUE);
   const [satisfyDialog, setSatisfyDialog] = useState(false);
@@ -138,6 +145,7 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
         }}
         disabled={false}
         tutorial={tutorial}
+        uuid={uuid}
       />
       <DoneDialog
         open={yourDoneDialog}
@@ -146,6 +154,9 @@ const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChan
           setYourDoneDialog(false);
         }}
         disabled={false}
+        uuid={uuid}
+        taskid={taskid}
+        iteration={iteration}
       />
     </div>
   );
