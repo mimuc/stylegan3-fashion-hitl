@@ -6,7 +6,7 @@ import { YourDone } from '../locales/en';
 
 const TaskCompleted = ({ uuid }) => {
 
-    
+    const surveyUrlHardCoded = `https://migroup.qualtrics.com/jfe/form/SV_bHt4P2w4NvrhZ0a?uuid=${uuid}`;
     const surveyUrl = `${process.env.REACT_APP_QUALTRICS_SURVEY_URL}?uuid=${uuid}`;
 
     return (

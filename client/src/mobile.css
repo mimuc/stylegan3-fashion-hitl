@@ -245,10 +245,33 @@
     }
 }
 
-/* Large screens - 1025px to 1440px */
+/* Large screens - 1025px to 1440px (MacBook Pro, etc.) */
 @media (min-width: 1025px) and (max-width: 1440px) {
     .main {
         max-width: 900px;
+    }
+
+    .textContainerBox {
+        width: 32rem;
+        height: 30rem;
+        min-height: 30rem;
+    }
+
+    .ratingImageBox {
+        width: 32rem;
+        height: 32rem;
+    }
+
+    #iterateController {
+        width: 32rem;
+    }
+
+    .ratingInputContainer {
+        margin-top: 2.5rem;
+    }
+
+    .rowFlex {
+        gap: 2rem;
     }
 }
 
