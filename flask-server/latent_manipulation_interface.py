@@ -9,7 +9,6 @@ from utils import ensure_directories, load_task_vectors, save_task_vectors, get_
 import re
 import bo
 
-# Result : True
 import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -187,4 +186,4 @@ def generate_initial_images_batch(num_images=13):
             np.save(f"{vec_dir}/{i}_img_vec_{i}.npy", z_received)
             
 
-generate_initial_images_batch(13)  # Generate 12 initial images
+#generate_initial_images_batch(13)  # Generate 12 initial images

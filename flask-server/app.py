@@ -256,6 +256,10 @@ def ratings():
     # Flag für Navigation zur höchsten Iteration
     go_highest_iteration = False
 
+    task_ratings[iteration_key]["decision_time"] = decision_times
+    save_task_ratings(uuid, task_id, task_ratings)
+    print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert. Ratings count: {len(indices)}")
+
     # Nur neue Iteration starten, wenn man sich gerade in der höchsten Iteration befindet
     if iteration == max_iteration and len(indices) >= 4:
         next_iteration = iteration + 1
@@ -263,6 +267,7 @@ def ratings():
 
         if next_iteration_key not in task_ratings:
             print(f"4 Bewertungen erreicht in Iteration {iteration} – starte Iteration {next_iteration}")
+            
             new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, next_iteration)
  
             task_ratings[next_iteration_key] = {
@@ -278,6 +283,9 @@ def ratings():
                 "newImagesAvailable": True,
                 "images": new_images_info["filenames"]
             })
+            
+            # Save again after adding the new iteration
+            save_task_ratings(uuid, task_id, task_ratings)
     
     # Prüfen, ob zur höchsten Iteration navigiert werden soll
     # (wenn aktuelle Iteration nicht die höchste ist und gerade 4 Bewertungen erreicht wurden)
@@ -294,13 +302,7 @@ def ratings():
             print(f"Navigation zur höchsten Iteration {max_iteration} nach 4 Bewertungen in niedrigerer Iteration {iteration}")
         else:
             print(f"Bleibe in Iteration {iteration}, bisher {len(indices)} von 4 Bewertungen")
-
-    # Speichern
-    # Persist possibly updated decision_time
-    task_ratings[iteration_key]["decision_time"] = decision_times
-    save_task_ratings(uuid, task_id, task_ratings)
    
-    print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert.")
     return jsonify(response_data)
 
 def convert_rating(value):

@@ -34,11 +34,9 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
         setTimeout(() => tryLoadImage(url, attempt + 1), RETRY_DELAY_MS);
       } else {
         // Sorry for this super dirty fix - I had no other idea anymore but it works
-        setTimeout(() => {
-          if (currentIteration === 0)
-          window.location.reload();
-        }, 350);
-       
+        console.log(`RELOADDDDDD - currentIteration: ${currentIteration}`);
+        window.location.reload();
+
         //console.error(`[ImageDisplay] Giving up after ${MAX_RETRIES} attempts`);
         setError(true);
       }

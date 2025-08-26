@@ -69,10 +69,13 @@ def optimize(uuid, taskId, z_dim, num_return: int = 4):
             tvec = torch.tensor(vec, dtype=torch.double)
             lstVectorsTensor.append(tvec)
 
-    #Check for the amount of existing vectors
+    #Check for the amount of existing vectors - minimum 2 ratings needed for optimization
     if len(lstVectorsTensor) < 2:
-        logger.warning(f"Not enough samples for optimization: {len(lstVectorsTensor)}")
+        logger.warning(f"Not enough samples for optimization: {len(lstVectorsTensor)} (need at least 2 ratings)")
         return []
+
+    # Log how many samples we're using for optimization
+    logger.info(f"Starting optimization with {len(lstVectorsTensor)} rated samples")
 
     train_x = torch.stack(lstVectorsTensor)
     train_y = torch.tensor(task_ratings, dtype=torch.double).unsqueeze(-1)
@@ -85,9 +88,9 @@ def optimize(uuid, taskId, z_dim, num_return: int = 4):
     elif best_rating >= 5.0:
         std_factor = 4
     elif best_rating >= 2.5:
-        std_factor = 7.0
-    else:
         std_factor = 9.0
+    else:
+        std_factor = 12.0
 
     x_std = train_x.std(dim=0, unbiased=False)
     x_std[x_std == 0] = 2.0

@@ -39,7 +39,6 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         setCurrentIteration(prev => {
             const next = prev + 1;
             console.log(next)
-            setTaskAndIteration(taskId, next, currentImageIndex);
             return next;
         });
     };
@@ -47,7 +46,6 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const addIndex = () => {
         setCurrentImageIndex(prev => {
             const next = prev + 1;
-            setTaskAndIteration(taskId, currentIteration, next);
             return next;
         });
     };
@@ -55,10 +53,16 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const resetIndex = () => {
         setCurrentImageIndex(prev => {
             const next = 0;
-            setTaskAndIteration(taskId, currentIteration, next);
             return next;
         });
     };
+
+    // Separate useEffect to handle URL updates when state changes
+    useEffect(() => {
+        if (taskId !== undefined && currentIteration !== undefined && currentImageIndex !== undefined) {
+            setTaskAndIteration(taskId, currentIteration, currentImageIndex);
+        }
+    }, [taskId, currentIteration, currentImageIndex, setTaskAndIteration]);
 
 
     const sliderObjectRef = useRef();
@@ -158,8 +162,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                         setGaveFeedback(false);
                         sliderObjectRef.current?.resetSliderPositionToDefault();
 
-                        // Update URL 
-                        setTaskAndIteration(taskId, newIteration, 0);
+                        // URL will be updated by useEffect when newIteration state changes
                     }, 1500);
 
                 } else {
@@ -312,7 +315,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         setGaveFeedback(false);
         sliderObjectRef.current?.resetSliderPositionToDefault();
 
-        setTaskAndIteration(taskId, 0);
+        // URL will be updated by useEffect when states change
 
         // Load the new images after setting states
         await loadTaskData(uuid, taskId);
