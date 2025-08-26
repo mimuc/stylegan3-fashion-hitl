@@ -61,16 +61,16 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
   return (
     <Box sx={{
       display: 'block',
-      marginTop: '3rem',
+      marginTop: { xs: '2rem', sm: '2rem', lg: '3rem' },
       textAlign: 'center',
       fontSize: 'small',
       padding: 0,
       width: '100%',
-      maxWidth: { xs: '90vw', sm: '400px', lg: '35rem' }
+      maxWidth: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' }
     }}>
       <Typography variant="body1" sx={{
-        mb: 2,
-        fontSize: { xs: '0.9rem', sm: '1rem' },
+        mb: { xs: 1, sm: 1.5, lg: 2 },
+        fontSize: { xs: '0.8rem', sm: '0.85rem', md: '0.9rem', lg: '1rem' },
         lineHeight: 1.4,
         textAlign: 'justify'
       }}>

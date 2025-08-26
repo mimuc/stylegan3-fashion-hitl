@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { textNewDress } from "../../locales/en";
 
-const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageReady }) => {
+const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageReady, currentIteration }) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
@@ -34,7 +34,11 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
         setTimeout(() => tryLoadImage(url, attempt + 1), RETRY_DELAY_MS);
       } else {
         // Sorry for this super dirty fix - I had no other idea anymore but it works
-        window.location.reload()
+        setTimeout(() => {
+          if (currentIteration === 0)
+          window.location.reload();
+        }, 350);
+       
         //console.error(`[ImageDisplay] Giving up after ${MAX_RETRIES} attempts`);
         setError(true);
       }
@@ -82,24 +86,26 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
 
   return (
     <Box sx={{
-      width: { xs: '90vw', sm: '400px', lg: '35rem' },
+      width: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
       maxWidth: '500px',
       fontSize: 'small',
       display: 'flex',
       flexDirection: 'column',
-      alignItems: 'center'
+      // alignItems: 'center'
     }}>
-      <Typography variant="h6" sx={{ 
-        mb: 1,
-        fontSize: { xs: '1rem', sm: '1.1rem', lg: '1.25rem' },
-        textAlign: 'center'
+      <Typography variant="h6" sx={{
+        mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 },
+        fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
+        textAlign: 'left',
+        fontFamily: 'Arial, sans-serif',
+        fontWeight: 'bold'
       }}>
         {textNewDress}
       </Typography>
 
       <Box sx={{
-        width: { xs: '90vw', sm: '400px', lg: '35rem' },
-        height: { xs: '90vw', sm: '400px', lg: '35rem' },
+        width: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
+        height: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
         maxWidth: '500px',
         maxHeight: '500px',
         borderRadius: '0.5rem',

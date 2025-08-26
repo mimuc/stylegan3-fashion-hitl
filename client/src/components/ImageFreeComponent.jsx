@@ -93,7 +93,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
 
     return (
         <Box sx={{
-            marginTop: '4rem',
+            marginTop: { xs: '2rem', sm: '2rem', lg: '4rem' },
             marginLeft: 0,
             marginRight: 0,
             display: 'flex',
@@ -104,31 +104,34 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
             width: '100%',
             maxWidth: '960px',
             textAlign: 'left',
-            minHeight: 'calc(100vh - 4rem)',
-            padding: { xs: '10px', sm: '20px', lg: '0' }
+            minHeight: { xs: 'auto', sm: 'auto', lg: 'calc(100vh - 4rem)' },
+            padding: { xs: '8px', sm: '10px', lg: '0' },
+            paddingTop: { xs: '3.5rem', sm: '3.5rem', lg: '3.5rem' }
         }}>
-            <Typography variant="h5" component="h3" sx={{
-                marginBottom: '16px',
-                fontSize: { xs: '1.2rem', sm: '1.5rem' },
-                textAlign: 'center'
+            <Typography variant="h3" component="h3" sx={{
+                marginBottom: { xs: '8px', sm: '10px', lg: '16px' },
+                fontSize: { xs: '1rem', sm: '1.1rem', lg: '1.5rem' },
+                textAlign: 'center',
+                fontFamily: 'Arial, sans-serif',
+                fontWeight: 'bold'
             }}>
                 Study Tasks 13/13
             </Typography>
 
             <Box sx={{
-                width: { xs: '100%', sm: '90%', lg: '77rem' },
-                maxWidth: '77rem',
+                width: { xs: '100%', sm: '87%', lg: '115%' },
                 textAlign: 'justify',
-                marginBottom: { xs: '20px', lg: '20px' },
-                padding: { xs: '0', lg: '0' }
+                marginBottom: { xs: '15px', sm: '15px', lg: '20px' },
+                padding: { xs: '0', sm: '0', lg: '0' },
+                paddingRight: { sm: '1%' }
             }}>
                 <Typography
                     style={{ whiteSpace: "pre-line", lineHeight: 1.2 }}
                     variant="body1"
                     component="p"
                     sx={{
-                        mb: 2,
-                        fontSize: { xs: '0.9rem', sm: '1rem' }
+                        mb: { xs: 1, sm: 1.5, lg: 2 },
+                        fontSize: { xs: '0.8rem', sm: '0.9rem', lg: '1rem' }
                     }}
                 >
                     {textTask}
@@ -148,19 +151,22 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
 
             <Box sx={{
                 display: 'flex',
-                flexDirection: { xs: 'column', lg: 'row' },
-                alignItems: { xs: 'center', lg: 'flex-start' },
+                flexDirection: { xs: 'column', sm: 'row', md: 'row', lg: 'row' },
+                alignItems: { xs: 'center', sm: 'flex-start', md: 'flex-start', lg: 'flex-start' },
                 justifyContent: 'center',
-                gap: { xs: '20px', lg: '20px' },
-                width: '100%',
-                maxWidth: { xs: '100%', lg: 'none' }
-            }}>
-                <TextInput
-                    uuid={uuid}
-                    taskId={taskId}
-                    onSavedChange={setTextSaved}
-                />
+                gap: { xs: '15px', sm: '30px', md: '20px', lg: '25px' },
+                width: { xs: '100%', sm: '95%', md:'77rem', lg: '77rem' },
+                maxWidth: '77rem',
 
+            }}>
+                <Box sx={{ paddingRight: { xs: '0', sm: '3%' } }}>
+                    <TextInput
+                        uuid={uuid}
+                        taskId={taskId}
+                        onSavedChange={setTextSaved}
+                    />
+
+                </Box>
                 <IterateController
                     uuid={uuid}
                     free={true}

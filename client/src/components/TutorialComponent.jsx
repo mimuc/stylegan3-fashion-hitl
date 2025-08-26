@@ -1,4 +1,4 @@
-import { Button, Typography } from '@mui/material';
+import { Button, Typography, Box } from '@mui/material';
 import ImageRatingComponent from './ImageRatingComponent';
 import { tutorialText } from '../locales/en';
 
@@ -7,14 +7,22 @@ const Tutorial = () => {
   return (
     <div className='main rating-page'>
       <h3 >Tutorial</h3>
-      <div className='text-container-tutorial'>
+      <Box sx={{
+        width: { xs: '100%', sm: '68%', md: '77%', lg: '83%' },
+        maxWidth: { xs: '100%', sm: '700px', md: '800px', lg: '83%' },
+        margin: '0 auto',
+        padding: { xs: '0 10px', sm: '0', md: '0', lg: '0' },
+        fontSize: { xs: '14px', sm: '16px', md: '18px', lg: '18px' },
+        lineHeight: { xs: 1.4, sm: 1.5, md: 1.6, lg: 1.6 },
+        textAlign: 'justify',
+      }}>
         <Typography style={{ whiteSpace: "pre-line", lineHeight: 1.2 }} variant="body1" component="p" sx={{ mb: 2 }}>
           {tutorialText}
         </Typography>
-      </div>
-      <div style={{ marginTop: '-50px' }}>
+      </Box>
+      <Box sx={{ marginTop: {sm:'-50px', lg:'-160px'} }}>
         <ImageRatingComponent uuid="tutorial-uuid" timer={false} debugging={false} tutorial={true} />
-      </div>
+      </Box>
     </div>
   );
 };

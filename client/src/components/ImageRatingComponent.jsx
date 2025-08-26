@@ -97,7 +97,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
 
     return (
         <Box sx={{
-            marginTop: '4rem',
+            marginTop: { xs: '2rem', sm: '2rem', lg: '4rem' },
             marginLeft: 0,
             marginRight: 0,
             display: 'flex',
@@ -108,33 +108,37 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
             width: '100%',
             maxWidth: '960px',
             textAlign: 'left',
-            minHeight: 'calc(100vh - 4rem)',
-            padding: { xs: '10px', sm: '20px', lg: '0' }
+            minHeight: { xs: 'auto', sm: 'auto', lg: 'calc(100vh - 4rem)' },
+            padding: { xs: '8px', sm: '10px', lg: '0' },
+            paddingTop: { xs: '3.5rem', sm: '3.5rem', lg: '2rem' }
         }}>
             {!tutorial && (
                 <Box sx={{
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    marginBottom: { xs: '20px', lg: '0' }
+                    marginBottom: { xs: '15px', sm: '15px', lg: '20px' }
                 }}>
-                    <Typography variant="h5" component="h3" sx={{
-                        marginBottom: '16px',
-                        fontSize: { xs: '1.2rem', sm: '1.5rem' }
+                    <Typography variant="h3" component="h3" sx={{
+                        marginBottom: { xs: '8px', sm: '10px', lg: '16px' },
+                        fontSize: { xs: '1rem', sm: '1.2rem', lg: '1.5rem' },
+                        fontFamily: 'Arial, sans-serif',
+                        fontWeight: 'bold'
                     }}>
                         Study Task: {taskId + 1}/13
                     </Typography>
                     <Box sx={{
-                        width: { xs: '100%', sm: '80%', lg: '100%' },
-                        textAlign: 'center'
+                        width: {
+                            xs: '100%', sm: '68%', md:'77%', lg: '83%' },
+                        textAlign: 'justify'
                     }}>
                         <Typography
                             style={{ whiteSpace: "pre-line", lineHeight: 1.2 }}
                             variant="body1"
                             component="p"
                             sx={{
-                                mb: 2,
-                                fontSize: { xs: '0.9rem', sm: '1rem' }
+                                mb: { xs: 1, sm: 1.5, lg: 2 },
+                                fontSize: { xs: '0.8rem', sm: '0.9rem', lg: '1rem' }
                             }}
                         >
                             {ratingText}
@@ -154,12 +158,12 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
             )}
             <Box sx={{
                 display: 'flex',
-                flexDirection: { xs: 'column', lg: 'row' },
-                alignItems: { xs: 'center', lg: 'flex-start' },
+                flexDirection: { xs: 'column', sm: 'row', md: 'row', lg: 'row' },
+                alignItems: { xs: 'center', sm: 'flex-start', md: 'flex-start', lg: 'flex-start' },
                 justifyContent: 'center',
-                gap: { xs: '20px', lg: '20px' },
-                width: '100%',
-                maxWidth: { xs: '100%', lg: 'none' }
+                gap: { xs: '20px', sm: '15px', md: '15px', lg: '20px' },
+                width: { xs: '100%', sm: '90%', lg: '100%' },
+                maxWidth: { xs: '100%', sm: 'none', md: 'none', lg: 'none' }
             }}>
                 <ImageDisplayTarget
                     uuid={uuid}

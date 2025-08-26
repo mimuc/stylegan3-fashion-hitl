@@ -71,25 +71,26 @@ const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
 
     return (
         <Box sx={{
-            width: { xs: '90vw', sm: '400px', lg: '35rem' },
-            maxWidth: '500px',
+            width: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
+            maxWidth: { xs: '100%', sm: '20rem', md: '28rem', lg: '35rem' },
             fontSize: 'small',
             marginBottom: 2,
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center'
         }}>
             <Typography variant="h6" sx={{
-                mb: 1,
-                fontSize: { xs: '1rem', sm: '1.1rem', lg: '1.25rem' },
-                textAlign: 'center'
+                mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 },
+                fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
+                textAlign: 'left',
+                fontFamily: 'Arial, sans-serif',
+                fontWeight: 'bold'
             }}>
                 Your Design Vision
             </Typography>
             <Box sx={{
-                width: { xs: '90vw', sm: '400px', lg: '35rem' },
-                height: { xs: 'auto', lg: '35rem' },
-                maxWidth: '500px',
+                width: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
+                height: { xs: 'auto', sm: '20rem', md: '28rem', lg: '35rem' },
+                maxWidth: { xs: '100%', sm: '20rem', md: '28rem', lg: '35rem' },
                 borderRadius: '0.5rem',
                 border: '1px solid #eeeeef',
                 boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',

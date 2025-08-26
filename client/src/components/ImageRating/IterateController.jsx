@@ -364,7 +364,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
     return (
         <Box sx={{
-            width: { xs: '90vw', sm: '400px', lg: '35rem' },
+            width: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
             maxWidth: '500px',
             display: 'flex',
             flexDirection: 'column',
@@ -375,6 +375,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 currentImageIndex={currentImageIndex}
                 isTransition={isTransition}
                 onImageReady={handleImageReady}
+                currentIteration={currentIteration}
             />
             <RatingInput
                 ref={sliderObjectRef}

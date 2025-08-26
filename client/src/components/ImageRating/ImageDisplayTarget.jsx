@@ -45,7 +45,7 @@ const ImageDisplayTarget = ({ uuid, taskId }) => {
 
   return (
     <Box sx={{
-      width: { xs: '90vw', sm: '350px', lg: '17rem' },
+      width: { xs: '90vw', sm: '12rem', md: '14rem', lg: '17rem' },
       maxWidth: '400px',
       justifyContent: 'flex-start',
       position: 'relative',
@@ -54,17 +54,19 @@ const ImageDisplayTarget = ({ uuid, taskId }) => {
       display: 'flex',
       flexDirection: 'column'
     }}>
-      <Typography variant="h6" sx={{ 
-        mb: 1,
-        fontSize: { xs: '1rem', sm: '1.1rem', lg: '1.25rem' },
-        textAlign: 'center'
+      <Typography variant="h6" sx={{
+        mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 },
+        fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
+        textAlign: 'center',
+        fontFamily: 'Arial, sans-serif',
+        fontWeight: 'bold'
       }}>
         {textTargetDress}
       </Typography>
 
       <Box sx={{
-        width: { xs: '90vw', sm: '350px', lg: '17rem' },
-        height: { xs: '90vw', sm: '350px', lg: '17rem' },
+        width: { xs: '90vw', sm: '12rem', md: '14rem', lg: '17rem' },
+        height: { xs: '90vw', sm: '12rem', md: '14rem', lg: '17rem' },
         maxWidth: '400px',
         maxHeight: '400px',
         borderRadius: '0.5rem',

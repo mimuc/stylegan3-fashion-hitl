@@ -42,44 +42,46 @@ const Welcome = ({ debugging }) => {
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'flex-start',
-      fontSize: 'medium',
+      fontSize: 'small',
       width: '100%',
       maxWidth: '960px',
       textAlign: 'left',
-      minHeight: 'calc(100vh - 4rem)',
-      padding: { xs: '20px', sm: '30px', lg: '0' },
-      paddingTop: '2rem'
+      minHeight: { xs: 'auto', sm: 'auto', lg: 'calc(100vh - 4rem)' },
+      padding: { xs: '15px', sm: '20px', lg: '0' },
+      paddingTop: { xs: '3.5rem', sm: '3.5rem', lg: '3.5rem' }
     }}>
-      <Typography variant="h4" component="h3" sx={{
-        marginBottom: '2rem',
+      <Typography variant="h3" component="h3" sx={{
+        marginBottom: { xs: '1rem', sm: '1.5rem', lg: '2rem' },
         textAlign: 'center',
-        fontSize: { xs: '1.5rem', sm: '2rem', lg: '2.125rem' }
+        fontSize: { xs: '1.2rem', sm: '1.5rem', lg: '2.125rem' },
+        fontFamily: 'Arial, sans-serif',
+        fontWeight: 'bold'
       }}>
-        {messageRef.current}
+        Welcome to AI-Dress Designer!
       </Typography>
-      
+
       <Box sx={{
-        width: '100%',
+        width: { xs: '100%', sm: '90%', lg: '97%' },
         maxWidth: '960px',
         margin: '0 auto',
         textAlign: 'justify',
-        marginBottom: { xs: '20px', lg: '10px' },
-        padding: { xs: '0', lg: '0 20px' }
+        marginBottom: { xs: '15px', sm: '15px', lg: '20px' },
+        padding: { xs: '0', sm: '0', lg: '0 20px' }
       }}>
-        <Typography 
-          style={{ whiteSpace: "pre-line", lineHeight: 1.2 }} 
-          variant="body1" 
-          component="p" 
-          sx={{ 
-            mb: 2,
-            fontSize: { xs: '0.9rem', sm: '1rem', lg: '14px' }
+        <Typography
+          style={{ whiteSpace: "pre-line", lineHeight: 1.2 }}
+          variant="body1"
+          component="p"
+          sx={{
+            mb: { xs: 1, sm: 1.5, lg: 2 },
+            fontSize: { xs: '0.8rem', sm: '0.9rem', lg: '1rem' }
           }}
         >
           {welcomeText}
         </Typography>
-        <Typography variant="body1" component="p" sx={{ 
-          mb: 2,
-          fontSize: { xs: '0.9rem', sm: '1rem', lg: '14px' }
+        <Typography variant="body1" component="p" sx={{
+          mb: { xs: 1, sm: 1.5, lg: 2 },
+          fontSize: { xs: '0.8rem', sm: '0.9rem', lg: '1rem' }
         }}>
           {welcomeThanks}
         </Typography>
@@ -87,17 +89,17 @@ const Welcome = ({ debugging }) => {
 
       <Box sx={{
         display: 'flex',
-        flexDirection: { xs: 'column', lg: 'row' },
-        gap: { xs: '15px', lg: '20px' },
+        flexDirection: { xs: 'column', sm: 'row', md: 'row', lg: 'row' },
+        gap: { xs: '12px', sm: '15px', lg: '20px' },
         justifyContent: 'center',
-        alignItems: { xs: 'center', lg: 'flex-start' },
-        maxWidth: '100%',
-        margin: { xs: '20px auto', lg: '10px auto' },
-        width: '100%'
+        alignItems: { xs: 'center', sm: 'flex-start', lg: 'flex-start' },
+        maxWidth: '960px',
+        margin: { xs: '15px auto', sm: '15px auto', lg: '20px auto' },
+        width: { xs: '100%', sm: '90%', lg: '100%' }
       }}>
         <Box sx={{
-          width: { xs: '80vw', sm: '350px', lg: '28rem' },
-          height: { xs: '80vw', sm: '350px', lg: '28rem' },
+          width: { xs: 'calc(100% - 12px)', sm: 'calc(45% - 7.5px)', lg: '450px' },
+          height: { xs: 'calc(100vw - 12px)', sm: 'calc(45% - 7.5px)', lg: '450px' },
           maxWidth: '450px',
           maxHeight: '450px',
           border: '1px solid #eeeeef',
@@ -120,10 +122,10 @@ const Welcome = ({ debugging }) => {
             }}
           />
         </Box>
-        
+
         <Box sx={{
-          width: { xs: '80vw', sm: '350px', lg: '28rem' },
-          height: { xs: '80vw', sm: '350px', lg: '28rem' },
+          width: { xs: 'calc(100% - 12px)', sm: 'calc(45% - 7.5px)', lg: '450px' },
+          height: { xs: 'calc(100vw - 12px)', sm: 'calc(45% - 7.5px)', lg: '450px' },
           maxWidth: '450px',
           maxHeight: '450px',
           border: '1px solid #eeeeef',
@@ -147,36 +149,36 @@ const Welcome = ({ debugging }) => {
           />
         </Box>
       </Box>
-      
-      <Button 
-        variant="contained" 
-        color="white" 
+
+      <Button
+        variant="contained"
+        color="white"
         onClick={handleStart}
-        sx={{ 
-          marginTop: { xs: '30px', lg: '40px' },
-          fontSize: { xs: '0.9rem', sm: '1rem' },
-          padding: { xs: '10px 20px', sm: '8px 16px' }
+        sx={{
+          marginTop: { xs: '20px', sm: '25px', lg: '40px' },
+          fontSize: { xs: '0.8rem', sm: '0.9rem', lg: '1rem' },
+          padding: { xs: '8px 16px', sm: '10px 20px', lg: '8px 16px' }
         }}
       >
         {buttonStartText}
       </Button>
-      
+
       {debugging && (
-        <Box 
-          className="debugBox" 
-          sx={{ 
-            marginTop: { xs: '3rem', lg: '10rem' },
-            padding: { xs: '15px', lg: '20px' },
-            width: { xs: '100%', lg: 'auto' },
+        <Box
+          className="debugBox"
+          sx={{
+            marginTop: { xs: '2rem', sm: '2.5rem', lg: '10rem' },
+            padding: { xs: '12px', sm: '15px', lg: '20px' },
+            width: { xs: '100%', sm: 'auto', lg: 'auto' },
             maxWidth: '400px'
           }}
         >
           <Typography variant="body1" component="p" sx={{ mb: 2 }}>
             Debugging Enabled
           </Typography>
-          <Box sx={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
+          <Box sx={{
+            display: 'flex',
+            flexDirection: 'column',
             gap: '10px',
             '& button': {
               fontSize: { xs: '0.8rem', sm: '0.875rem' }
