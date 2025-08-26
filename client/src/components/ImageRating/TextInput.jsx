@@ -70,23 +70,35 @@ const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
     const hasUnsavedChanges = text !== savedText;
 
     return (
-        <Box className="ratingImageContainer" sx={{ mb: 2
-            
-         }}>
-            <Typography variant="h6" sx={{ mb: 1 }}>
+        <Box sx={{
+            width: { xs: '90vw', sm: '400px', lg: '35rem' },
+            maxWidth: '500px',
+            fontSize: 'small',
+            marginBottom: 2,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center'
+        }}>
+            <Typography variant="h6" sx={{
+                mb: 1,
+                fontSize: { xs: '1rem', sm: '1.1rem', lg: '1.25rem' },
+                textAlign: 'center'
+            }}>
                 Your Design Vision
             </Typography>
-            <Box
-                className="textContainerBox"
-                sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 2,
-                    p: 2,
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 1
-                }}
-            >
+            <Box sx={{
+                width: { xs: '90vw', sm: '400px', lg: '35rem' },
+                height: { xs: 'auto', lg: '35rem' },
+                maxWidth: '500px',
+                borderRadius: '0.5rem',
+                border: '1px solid #eeeeef',
+                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+                backgroundColor: '#ffffff',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 2,
+                p: 2
+            }}>
                 <TextField
                     multiline
                     rows={8}
@@ -102,23 +114,35 @@ const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
                                 borderColor: hasUnsavedChanges ? '#ff9800' : '#ccc',
                             },
                         },
+                        '& .MuiInputBase-input': {
+                            fontSize: { xs: '0.9rem', sm: '1rem' }
+                        }
                     }}
                 />
 
                 {saveStatus === 'success' && (
-                    <Alert severity="success" sx={{ py: 0.5 }}>
+                    <Alert severity="success" sx={{
+                        py: 0.5,
+                        fontSize: { xs: '0.8rem', sm: '0.875rem' }
+                    }}>
                         Text saved successfully!
                     </Alert>
                 )}
 
                 {saveStatus === 'error' && (
-                    <Alert severity="error" sx={{ py: 0.5 }}>
+                    <Alert severity="error" sx={{
+                        py: 0.5,
+                        fontSize: { xs: '0.8rem', sm: '0.875rem' }
+                    }}>
                         Error saving text.
                     </Alert>
                 )}
 
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-
+                <Box sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center'
+                }}>
                     <Button
                         variant="contained"
                         startIcon={<SaveIcon />}
@@ -129,6 +153,8 @@ const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
                             '&:hover': {
                                 backgroundColor: hasUnsavedChanges ? '#2e8f7f' : '#757578ff',
                             },
+                            fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                            padding: { xs: '8px 16px', sm: '6px 16px' }
                         }}
                     >
                         {isSaving ? 'Saving.....' : 'Save'}

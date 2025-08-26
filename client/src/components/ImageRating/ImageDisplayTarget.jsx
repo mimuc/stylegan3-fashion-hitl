@@ -44,28 +44,60 @@ const ImageDisplayTarget = ({ uuid, taskId }) => {
   }, [uuid, taskId]);
 
   return (
-    <Box className="targetImageContainer">
-      <Typography variant="h6" sx={{ mb: 1 }}>
+    <Box sx={{
+      width: { xs: '90vw', sm: '350px', lg: '17rem' },
+      maxWidth: '400px',
+      justifyContent: 'flex-start',
+      position: 'relative',
+      fontSize: 'small',
+      alignItems: 'self-start',
+      display: 'flex',
+      flexDirection: 'column'
+    }}>
+      <Typography variant="h6" sx={{ 
+        mb: 1,
+        fontSize: { xs: '1rem', sm: '1.1rem', lg: '1.25rem' },
+        textAlign: 'center'
+      }}>
         {textTargetDress}
       </Typography>
 
-      <Box className="targetImageBox">
+      <Box sx={{
+        width: { xs: '90vw', sm: '350px', lg: '17rem' },
+        height: { xs: '90vw', sm: '350px', lg: '17rem' },
+        maxWidth: '400px',
+        maxHeight: '400px',
+        borderRadius: '0.5rem',
+        border: '1px solid #eeeeef',
+        boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+        backgroundColor: '#ffffff',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}>
         {/* Spinner while loading */}
-        {!loaded && !error && <CircularProgress className="targetImage" />}
+        {!loaded && !error && <CircularProgress />}
 
         {/* Show image once loaded */}
         {loaded && !error && (
           <Box
-            className="targetImage"
             component="img"
             src={src}
             alt={`Target Image for Task ${taskId}`}
+            sx={{
+              maxHeight: '100%',
+              maxWidth: '100%',
+              objectFit: 'contain',
+              borderRadius: '0.5rem'
+            }}
           />
         )}
 
         {/* Show error message if loading fails */}
         {error && (
-          <Typography color="error" variant="body2">
+          <Typography color="error" variant="body2" sx={{
+            fontSize: { xs: '0.8rem', sm: '0.875rem' }
+          }}>
             Failed to load image.
           </Typography>
         )}

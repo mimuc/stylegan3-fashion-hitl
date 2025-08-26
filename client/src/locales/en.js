@@ -16,8 +16,8 @@ export const tutorialText = [
   `Welcome to the Tutorial - first we would like you to read the instructions carefully. Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
 ];
 
-export const ratingText =[`
-Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses is, compared to the original. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
+export const ratingText = [`
+Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses is, compared to the original 👗. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
 
 ]
 export const welcomeText = [
@@ -29,7 +29,7 @@ export const welcomeThanks = [
 ];
 
 export const YourDone = [
-  `Congratulations on your creativity 🎨 🖼️ - you're done with the tasks! At the end of the study, we ask you to complete the following questionnaire about the tool 📝. Great thanks for taking part! 😊`
+  `Congratulations on your creativity 🎨 🖼️ - you're done with the tasks! At the end of the study, we ask you to complete the second part of the questionnaire 📝. Great thanks for taking part! 😊`
 ];
 
 export const navigateToCompletedText = `You have completed all tasks 🎉!`;

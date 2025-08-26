@@ -232,6 +232,7 @@ body {
 }
 
 /* ############## speech bubble ########## */
+/* Speech bubble responsive adjustments */
 .speech-bubble {
   position: relative;
   background: #ffffff;
@@ -245,6 +246,44 @@ body {
   overflow-wrap: break-word;
   box-sizing: border-box;
   font-size: 13px;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 600px) {
+  .speech-bubble {
+    max-width: 200px;
+    padding: 8px 12px;
+    font-size: 12px;
+    margin: 5px;
+  }
+
+  .App-Header {
+    padding: 10px;
+    font-size: 14px;
+    height: 1.5rem;
+  }
+
+  .main {
+    margin-top: 3rem;
+    padding: 10px;
+  }
+
+  /* Ensure mobile content doesn't overflow */
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Tablet adjustments */
+@media (min-width: 601px) and (max-width: 960px) {
+  .speech-bubble {
+    max-width: 220px;
+    font-size: 12px;
+  }
+
+  .main {
+    padding: 15px;
+  }
 }
 
 /* Speech bubble pointing down (above slider) */

@@ -14,7 +14,7 @@ const TaskCompleted = ({ uuid }) => {
             <div style={{ alignContent: 'center' }}>
                 <h2>Final Step of the Study</h2>
                 <p>{YourDone}</p>
-                <div>
+                {/* <div>
                     <iframe
                         src={surveyUrlHardCoded}
                         title="Qualtrics Survey"
@@ -22,7 +22,7 @@ const TaskCompleted = ({ uuid }) => {
                         height="600px"
                         frameBorder="0"
                     ></iframe>
-                </div>
+                </div> */}
             </div>
         </div>
     );

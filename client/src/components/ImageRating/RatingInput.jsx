@@ -1,5 +1,5 @@
 import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
-import { Button, Typography } from '@mui/material';
+import { Button, Typography, Box } from '@mui/material';
 import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
 import { ConfirmDialog, DoneDialog } from './Dialogs';
@@ -59,8 +59,21 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
   };
 
   return (
-    <div className='ratingInputContainer'>
-      <Typography variant="body1" sx={{ mb: 2 }}>
+    <Box sx={{
+      display: 'block',
+      marginTop: '3rem',
+      textAlign: 'center',
+      fontSize: 'small',
+      padding: 0,
+      width: '100%',
+      maxWidth: { xs: '90vw', sm: '400px', lg: '35rem' }
+    }}>
+      <Typography variant="body1" sx={{
+        mb: 2,
+        fontSize: { xs: '0.9rem', sm: '1rem' },
+        lineHeight: 1.4,
+        textAlign: 'justify'
+      }}>
         {textTaskStatement}
       </Typography>
       {tutorial &&
@@ -68,15 +81,22 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
           <p> Please add your ratings here.</p>
         </div>
       }
-      <div style={{ width: '100%' }}>
+      <Box sx={{ width: '100%' }}>
         <DiscreteSlider
           value={sliderValue}
           onChange={handleSliderChange}
           disabled={isTransition}
         />
-      </div>
+      </Box>
 
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
+      <Box sx={{
+        display: 'flex',
+        justifyContent: 'center',
+        gap: { xs: '8px', sm: '10px' },
+        marginTop: '10px',
+        flexDirection: { xs: 'column', sm: 'row' },
+        alignItems: 'center'
+      }}>
         <Button
           style={{ backgroundColor: !hasChanged || isTransition || (free && !textSaved) ? '#757578ff' : '#33a08fff', color: 'white' }}
           onClick={() => {
@@ -89,6 +109,12 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
           }}
           variant="contained"
           disabled={!hasChanged || isTransition || (free && !textSaved)}
+          sx={{
+            fontSize: { xs: '0.8rem', sm: '0.875rem' },
+            padding: { xs: '8px 16px', sm: '6px 16px' },
+            width: { xs: '100%', sm: 'auto' },
+            maxWidth: { xs: '250px', sm: 'none' }
+          }}
         >
           {buttonSubmitFeedback}
         </Button>
@@ -102,14 +128,26 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
           }}
           variant="contained"
           startIcon={<CheckroomIcon />}
-          disabled={free && !textSaved}
+          disabled={(free && !textSaved) || (isTransition)}
+          sx={{
+            fontSize: { xs: '0.8rem', sm: '0.875rem' },
+            padding: { xs: '8px 16px', sm: '6px 16px' },
+            width: { xs: '100%', sm: 'auto' },
+            maxWidth: { xs: '250px', sm: 'none' }
+          }}
         >
           {buttonConfirmSatisfied}
         </Button>
-      </div>
+      </Box>
 
       {/* Speech bubbles for tutorial mode */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', gap: '20px' }}>
+      <Box sx={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        marginTop: '10px',
+        gap: '20px',
+        flexDirection: { xs: 'column', sm: 'row' }
+      }}>
         {tutorial &&
           <div className="speech-bubble speech-bubble-up-right" style={{
             borderColor: hasChanged ? '#33a08fff' : '#ffffff',
@@ -125,7 +163,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
             <p>Submit if you are happy with the similarity to the target dress.</p>
           </div>
         }
-      </div>
+      </Box>
 
       <ConfirmDialog
         open={satisfyDialog}
@@ -158,7 +196,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         taskid={taskid}
         iteration={iteration}
       />
-    </div>
+    </Box>
   );
 });
 

@@ -7,7 +7,7 @@ import { textTaskStatementTarget, textTaskStatementFree } from '../locales/en';
 import { useFooter } from './FooterContext';
 import IterateController from './ImageRating/IterateController';
 import { ratingText } from '../locales/en'
-import { Typography } from '@mui/material';
+import { Typography, Box } from '@mui/material';
 
 import {
     createTask,
@@ -96,16 +96,51 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
     };
 
     return (
-        <div className='main rating-page'>
+        <Box sx={{
+            marginTop: '4rem',
+            marginLeft: 0,
+            marginRight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: { xs: 'flex-start', lg: 'center' },
+            fontSize: 'medium',
+            width: '100%',
+            maxWidth: '960px',
+            textAlign: 'left',
+            minHeight: 'calc(100vh - 4rem)',
+            padding: { xs: '10px', sm: '20px', lg: '0' }
+        }}>
             {!tutorial && (
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <h3>Study Task: {taskId + 1}/13</h3>
-                    <div className='text-container'>
-                        <Typography style={{ whiteSpace: "pre-line" }} variant="body1" component="p" sx={{ mb: 2 }}>
+                <Box sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    marginBottom: { xs: '20px', lg: '0' }
+                }}>
+                    <Typography variant="h5" component="h3" sx={{
+                        marginBottom: '16px',
+                        fontSize: { xs: '1.2rem', sm: '1.5rem' }
+                    }}>
+                        Study Task: {taskId + 1}/13
+                    </Typography>
+                    <Box sx={{
+                        width: { xs: '100%', sm: '80%', lg: '100%' },
+                        textAlign: 'center'
+                    }}>
+                        <Typography
+                            style={{ whiteSpace: "pre-line", lineHeight: 1.2 }}
+                            variant="body1"
+                            component="p"
+                            sx={{
+                                mb: 2,
+                                fontSize: { xs: '0.9rem', sm: '1rem' }
+                            }}
+                        >
                             {ratingText}
                         </Typography>
-                    </div>
-                </div>
+                    </Box>
+                </Box>
             )}
             {debugging && (
                 <TaskControls
@@ -117,7 +152,15 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     debugging={debugging}
                 />
             )}
-            <div className='rowFlex'>
+            <Box sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', lg: 'row' },
+                alignItems: { xs: 'center', lg: 'flex-start' },
+                justifyContent: 'center',
+                gap: { xs: '20px', lg: '20px' },
+                width: '100%',
+                maxWidth: { xs: '100%', lg: 'none' }
+            }}>
                 <ImageDisplayTarget
                     uuid={uuid}
                     taskId={taskId}
@@ -133,8 +176,8 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     onSatisfyChange={handleSatisfyChange}
                     textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget}
                 />
-            </div>
-        </div>
+            </Box>
+        </Box>
 
     );
 }

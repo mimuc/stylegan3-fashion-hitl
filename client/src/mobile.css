@@ -1,361 +1,295 @@
-/* MOBILE */
-
-/* Mobile devices - up to 768px like phones */
-@media (max-width: 768px) {
-    .App-Header {
-        font-size: 11px;
+/*
+@media screen and (max-width: 600px) {
+    .App {
         padding: 10px;
-        height: 2.5rem;
+        font-size: 14px;
+    }
+
+    .App-Header {
+        font-size: 1.5rem;
+        padding: 15px 10px;
+        text-align: center;
     }
 
     .main {
-        margin-top: 2.5rem;
-        padding: 5px;
+        padding: 15px 10px;
         max-width: 100%;
-        min-height: calc(100vh - 2.5rem);
-        display: grid;
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto auto auto auto;
-        gap: 10px;
-        justify-items: center;
-        align-content: start;
     }
+
+    .Content-Container {
+        flex-direction: column;
+        gap: 20px;
+    }
+
 
     .rowFlex {
-        display: grid;
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto auto;
-        gap: 35px 10px;
-        justify-items: center;
-        width: 100%;
-        grid-row-gap: 35px;
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
     }
 
-    .targetImageContainer {
-        width: min(280px, 80vw);
-        height: min(280px, 80vw);
-        position: relative;
-        z-index: 1;
-        grid-row: 1;
-        margin-bottom: 40px;
-        justify-self: center;
-    }
-
-    .targetImageBox {
-        width: 100%;
-        height: 100%;
-        position: relative;
-        z-index: 1;
-    }
-
+    .targetImageContainer,
     .ratingImageContainer {
-        width: min(280px, 80vw);
-        position: relative;
-        z-index: 2;
-        grid-row: 2;
-        justify-self: center;
-    }
-
-    .ratingImageBox {
         width: 100%;
-        height: min(280px, 80vw);
-        position: relative;
-        z-index: 2;
+        max-width: 300px;
     }
 
-    .textContainerBox {
-        width: min(280px, 80vw);
-        height: min(280px, 80vw);
-        min-height: min(280px, 80vw);
-        position: relative;
-        z-index: 2;
-        justify-self: center;
+    .targetImage,
+    .ratingImage {
+        max-width: 200px;
+        max-height: 200px;
+        width: 90%;
+        height: auto;
     }
 
-    .text-container-free-task {
-        width: min(280px, 80vw);
-        max-width: min(280px, 80vw);
-        padding: 10px 15px;
+    .text-container,
+    .text-container-tutorial {
+        width: 100%;
+        padding: 0 10px;
         font-size: 14px;
-        margin-bottom: 15px;
-        line-height: 1.5;
-        justify-self: center;
-        box-sizing: border-box;
-        text-align: left;
-    }
-
-    #iterateController {
-        width: min(280px, 80vw);
-        position: relative;
-        z-index: 3;
-        grid-row: 3;
-        justify-self: center;
-        margin-top: 10px;
-    }
-
-    .text-container {
-        width: min(280px, 80vw);
-        max-width: min(280px, 80vw);
-        padding: 15px 15px;
-        font-size: 14px;
-        margin-bottom: 15px;
-        line-height: 1.5;
-        justify-self: center;
-        box-sizing: border-box;
-    }
-
-    .ratingInputContainer {
-        margin-top: 1rem;
-        padding: 10px 12px;
-        position: relative;
-        z-index: 4;
-        justify-self: center;
-        width: min(280px, 80vw);
-    }
-
-    /* Ensure Typography titles are properly positioned */
-    .targetImageContainer .MuiTypography-h6,
-    .ratingImageContainer .MuiTypography-h6 {
-        font-size: 14px !important;
-        position: relative;
-        z-index: 5;
-        margin-bottom: 10px !important;
-        background-color: rgba(245, 245, 245, 0.9);
-        padding: 8px 12px;
-        border-radius: 6px;
         line-height: 1.4;
     }
 
-    /* button sizes for mobile */
-    .MuiButton-root {
-        font-size: 12px !important;
-        padding: 8px 16px !important;
-    }
-}
-
-/* Very small phones - up to 480px */
-@media (max-width: 480px) {
-    .App-Header {
-        font-size: 10px;
-        padding: 8px;
-        height: 2rem;
+    button {
+        min-height: 44px;
+        padding: 12px 16px;
+        font-size: 16px;
+        margin: 8px 4px;
     }
 
-    .main {
-        margin-top: 2rem;
-        padding: 3px;
-        grid-template-rows: auto auto auto auto auto;
-        gap: 8px;
-    }
 
-    .rowFlex {
-        grid-template-rows: auto auto auto;
-        gap: 20px 8px;
-        grid-row-gap: 20px;
-    }
-
-    .targetImageContainer {
-        width: min(240px, 75vw);
-        height: min(240px, 75vw);
-        margin-bottom: 18px;
-        justify-self: center;
-    }
-
-    .ratingImageContainer {
-        width: min(240px, 75vw);
-        justify-self: center;
-    }
-
-    .ratingImageBox {
-        height: min(240px, 75vw);
-    }
-
-    #iterateController {
-        width: min(240px, 75vw);
-        justify-self: center;
-    }
-
-    .text-container {
-        width: min(240px, 75vw);
-        max-width: min(240px, 75vw);
-        padding: 12px 12px;
-        font-size: 13px;
-        margin-bottom: 12px;
-        line-height: 1.4;
-        justify-self: center;
-        box-sizing: border-box;
-    }
-
-    .MuiButton-root {
-        font-size: 11px !important;
-        padding: 6px 12px !important;
-    }
-
-    .ratingInputContainer {
-        margin-top: 0.8rem;
-        padding: 8px 12px;
-        justify-self: center;
-        width: min(240px, 75vw);
-    }
-
-    .rowFlex {
-        gap: 8px;
-    }
-}
-
-/* Tablet devices - 769px to 1024px */
-@media (min-width: 769px) and (max-width: 1024px) {
-    .App-Header {
-        font-size: 14px;
-        padding: 18px;
-    }
-
-    .main {
+    .ratingSliderContainer {
+        width: 100%;
         padding: 15px;
     }
 
-    .targetImageContainer {
-        width: 15rem;
-        height: 15rem;
+    .slider {
+        width: 100%;
+        height: 8px;
     }
 
-    .targetImageBox {
-        width: 15rem;
-        height: 15rem;
+
+    input,
+    textarea {
+        font-size: 16px;
+
+        padding: 12px;
+        width: 100%;
+        box-sizing: border-box;
     }
 
-    .ratingImageContainer {
-        width: 30rem;
-    }
 
-    .ratingImageBox {
-        width: 30rem;
-        height: 30rem;
-    }
-
-    #iterateController {
-        width: 30rem;
-    }
-
-    .text-container {
-        max-width: 90%;
-        padding: 12px 20px;
-        margin-bottom: 18px;
-        line-height: 1.5;
+    .nav-buttons {
+        flex-direction: column;
+        gap: 10px;
     }
 }
 
-/* Large screens - 1025px to 1440px (MacBook Pro, etc.) */
-@media (min-width: 1025px) and (max-width: 1440px) {
+
+@media screen and (min-width: 601px) and (max-width: 1024px) {
+    .App {
+        padding: 20px;
+        font-size: 16px;
+    }
+
+    .App-Header {
+        font-size: 2rem;
+        padding: 20px;
+    }
+
     .main {
+        padding: 25px 20px;
         max-width: 900px;
-    }
-
-    .textContainerBox {
-        width: 32rem;
-        height: 30rem;
-        min-height: 30rem;
-    }
-
-    .ratingImageBox {
-        width: 32rem;
-        height: 32rem;
-    }
-
-    #iterateController {
-        width: 32rem;
-    }
-
-    .ratingInputContainer {
-        margin-top: 2.5rem;
+        margin: 0 auto;
     }
 
     .rowFlex {
-        gap: 2rem;
+        gap: 25px;
+        justify-content: center;
+    }
+
+    .targetImageContainer,
+    .ratingImageContainer {
+        flex: 0 0 auto;
+    }
+
+    .targetImage,
+    .ratingImage {
+        max-width: 280px;
+        max-height: 280px;
+    }
+
+    .text-container,
+    .text-container-tutorial {
+        max-width: 700px;
+        margin: 0 auto;
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    button {
+        min-height: 40px;
+        padding: 10px 20px;
+        font-size: 16px;
+    }
+
+    .ratingSliderContainer {
+        padding: 20px;
     }
 }
 
-/* Extra large screens - above 1440px */
-@media (min-width: 1441px) {
+
+@media screen and (min-width: 1025px) and (max-width: 1440px) {
+    .App {
+        padding: 30px;
+        font-size: 18px;
+    }
+
+    .App-Header {
+        font-size: 2.2rem;
+        padding: 25px;
+    }
+
     .main {
-        max-width: 960px;
+        padding: 40px 30px;
+        max-width: 1200px;
+        margin: 0 auto;
     }
 
-    .targetImageContainer {
-        width: 18rem;
-        height: 18rem;
+    .rowFlex {
+        gap: 40px;
+        justify-content: center;
     }
 
-    .targetImageBox {
-        width: 18rem;
-        height: 18rem;
+    .targetImage,
+    .ratingImage {
+        max-width: 350px;
+        max-height: 350px;
     }
 
-    .ratingImageContainer {
-        width: 38rem;
+    .text-container,
+    .text-container-tutorial {
+        max-width: 800px;
+        margin: 0 auto;
+        font-size: 18px;
+        line-height: 1.6;
     }
 
-    .ratingImageBox {
-        width: 38rem;
-        height: 38rem;
+    button {
+        padding: 12px 24px;
+        font-size: 16px;
+        transition: all 0.2s ease;
     }
 
-    #iterateController {
-        width: 38rem;
+    button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .ratingSliderContainer {
+        padding: 25px;
     }
 }
 
-/* Short screens - height less than 700px */
-@media (max-height: 700px) {
-    .main.rating-page {
-        justify-content: flex-start;
-        padding-top: 1rem;
+
+@media screen and (min-width: 1441px) {
+    .App {
+        padding: 40px;
+        font-size: 18px;
     }
 
-    .ratingInputContainer {
-        margin-top: 1.5rem;
+    .App-Header {
+        font-size: 2.5rem;
+        padding: 30px;
+    }
+
+    .main {
+        padding: 50px 40px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .rowFlex {
+        gap: 50px;
+    }
+
+    .targetImage,
+    .ratingImage {
+        max-width: 400px;
+        max-height: 400px;
+    }
+
+    .text-container,
+    .text-container-tutorial {
+        max-width: 900px;
+        margin: 0 auto;
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+    h1 {
+        font-size: 2.5rem;
+    }
+
+    h2 {
+        font-size: 2rem;
+    }
+
+    h3 {
+        font-size: 1.5rem;
     }
 }
 
-/* Very short screens - height less than 600px */
-@media (max-height: 600px) {
-    .targetImageContainer {
-        width: 12rem;
-        height: 12rem;
+
+@media screen and (max-height: 500px) and (orientation: landscape) {
+    .App-Header {
+        padding: 10px;
+        font-size: 1.2rem;
     }
 
-    .targetImageBox {
-        width: 12rem;
-        height: 12rem;
+    .main {
+        padding: 10px;
     }
 
-    .ratingImageContainer {
-        width: 25rem;
+    .rowFlex {
+        flex-direction: row;
+        gap: 20px;
     }
 
-    .ratingImageBox {
-        width: 25rem;
-        height: 25rem;
+    .targetImage,
+    .ratingImage {
+        max-height: 150px;
+        max-width: 150px;
     }
 
-    .textContainerBox {
-        width: 25rem;
-        height: 25rem;
-        min-height: 400px;
-    }
-
-    .text-container-free-task {
-        width: min(50rem, 90vw);
-        max-width: 90vw;
-        padding: 0 10px;
-        text-align: left;
-    }
-
-    #iterateController {
-        width: 25rem;
-    }
-
-    .ratingInputContainer {
-        margin-top: 1rem;
+    .text-container,
+    .text-container-tutorial {
+        font-size: 14px;
+        line-height: 1.3;
     }
 }
+
+@media (-webkit-min-device-pixel-ratio: 2),
+(min-resolution: 192dpi) {
+
+    .targetImage,
+    .ratingImage {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+
+@media print {
+
+    .App-Header,
+    button,
+    .nav-buttons {
+        display: none;
+    }
+
+    .main {
+        padding: 0;
+        max-width: 100%;
+    }
+} */

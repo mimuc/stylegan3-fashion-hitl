@@ -20,7 +20,7 @@ export const createTask = async (uuid) => {
     return result;
 };
 
-export const saveTextFile = async (uuid, taskId, text) => { 
+export const saveTextFile = async (uuid, taskId, text) => {
     const response = await fetch(`${API_ENTRY_POINT}save_text`, {
         method: "POST",
         headers: {

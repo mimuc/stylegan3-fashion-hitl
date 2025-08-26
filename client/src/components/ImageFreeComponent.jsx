@@ -2,10 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import TaskControls from './ImageRating/TaskControls';
 import useTaskData from './ImageRating/useTaskData';
 import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
-import { textTaskStatementTarget, textTaskStatementFree, textTask  } from '../locales/en';
+import { textTaskStatementTarget, textTaskStatementFree, textTask } from '../locales/en';
 import { useFooter } from './FooterContext';
-import { Typography } from '@mui/material';
-
+import { Typography, Box } from '@mui/material';
 import IterateController from './ImageRating/IterateController';
 import TextInput from './ImageRating/TextInput';
 
@@ -93,13 +92,49 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
     };
 
     return (
-        <div className='main rating-page'>
-            <h3>Study Tasks 13/13</h3>
-            <div className='text-container-free-task'>
-                <Typography style={{ whiteSpace: "pre-line", lineHeight: 1.2 }} variant="body1" component="p" sx={{ mb: 2 }}>
+        <Box sx={{
+            marginTop: '4rem',
+            marginLeft: 0,
+            marginRight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: { xs: 'flex-start', lg: 'center' },
+            fontSize: 'medium',
+            width: '100%',
+            maxWidth: '960px',
+            textAlign: 'left',
+            minHeight: 'calc(100vh - 4rem)',
+            padding: { xs: '10px', sm: '20px', lg: '0' }
+        }}>
+            <Typography variant="h5" component="h3" sx={{
+                marginBottom: '16px',
+                fontSize: { xs: '1.2rem', sm: '1.5rem' },
+                textAlign: 'center'
+            }}>
+                Study Tasks 13/13
+            </Typography>
+
+            <Box sx={{
+                width: { xs: '100%', sm: '90%', lg: '77rem' },
+                maxWidth: '77rem',
+                textAlign: 'justify',
+                marginBottom: { xs: '20px', lg: '20px' },
+                padding: { xs: '0', lg: '0' }
+            }}>
+                <Typography
+                    style={{ whiteSpace: "pre-line", lineHeight: 1.2 }}
+                    variant="body1"
+                    component="p"
+                    sx={{
+                        mb: 2,
+                        fontSize: { xs: '0.9rem', sm: '1rem' }
+                    }}
+                >
                     {textTask}
                 </Typography>
-            </div>
+            </Box>
+
             {debugging &&
                 <TaskControls
                     uuid={uuid}
@@ -110,23 +145,34 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                     debugging={debugging}
                 />
             }
-            <div className='rowFlex'>
+
+            <Box sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', lg: 'row' },
+                alignItems: { xs: 'center', lg: 'flex-start' },
+                justifyContent: 'center',
+                gap: { xs: '20px', lg: '20px' },
+                width: '100%',
+                maxWidth: { xs: '100%', lg: 'none' }
+            }}>
                 <TextInput
                     uuid={uuid}
                     taskId={taskId}
                     onSavedChange={setTextSaved}
                 />
 
-                <IterateController uuid={uuid}
+                <IterateController
+                    uuid={uuid}
                     free={true}
                     taskId={taskId}
                     timer={timer}
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
                     textSaved={textSaved}
-                    textTaskStatement={textTaskStatementFree} />
-                
-            </div>
-        </div>
+                    textTaskStatement={textTaskStatementFree}
+                />
+
+            </Box>
+        </Box>
     );
 }

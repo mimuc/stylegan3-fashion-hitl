@@ -5,6 +5,7 @@ import RatingInput from './RatingInput';
 import { useFooter } from "../FooterContext";
 import { submitRating, getTaskData, getInitialImages, getTaskImages } from './api';
 import { useNavigate } from 'react-router-dom';
+import { Box } from '@mui/material';
 
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
@@ -362,7 +363,13 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     }, [uuid, taskId]);
 
     return (
-        <div id="iterateController">
+        <Box sx={{
+            width: { xs: '90vw', sm: '400px', lg: '35rem' },
+            maxWidth: '500px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center'
+        }}>
             <ImageDisplay
                 currentImages={currentImages}
                 currentImageIndex={currentImageIndex}
@@ -381,6 +388,6 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 textSaved={textSaved}
                 uuid={uuid}
             />
-        </div>
+        </Box>
     );
 }

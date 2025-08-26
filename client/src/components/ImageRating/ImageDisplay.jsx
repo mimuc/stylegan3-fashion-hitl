@@ -81,19 +81,47 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
   }, [currentImageIndex, currentImages, isTransition]);
 
   return (
-    <Box className="ratingImageContainer">
-      <Typography variant="h6" sx={{ mb: 1 }}>
+    <Box sx={{
+      width: { xs: '90vw', sm: '400px', lg: '35rem' },
+      maxWidth: '500px',
+      fontSize: 'small',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center'
+    }}>
+      <Typography variant="h6" sx={{ 
+        mb: 1,
+        fontSize: { xs: '1rem', sm: '1.1rem', lg: '1.25rem' },
+        textAlign: 'center'
+      }}>
         {textNewDress}
       </Typography>
 
-      <Box className="ratingImageBox">
+      <Box sx={{
+        width: { xs: '90vw', sm: '400px', lg: '35rem' },
+        height: { xs: '90vw', sm: '400px', lg: '35rem' },
+        maxWidth: '500px',
+        maxHeight: '500px',
+        borderRadius: '0.5rem',
+        border: '1px solid #eeeeef',
+        boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+        backgroundColor: '#ffffff',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}>
         {((!loaded && !error) || isTransition) && <CircularProgress />}
         {loaded && !error && !isTransition && (
           <Box
-            className="ratingImage"
             component="img"
             src={src}
             alt={`Rating Image ${currentImageIndex + 1}`}
+            sx={{
+              maxHeight: '100%',
+              maxWidth: '100%',
+              objectFit: 'contain',
+              borderRadius: '0.5rem'
+            }}
           />
         )}
       </Box>

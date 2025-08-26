@@ -9,6 +9,7 @@ from utils import ensure_directories, load_task_vectors, save_task_vectors, get_
 import re
 import bo
 
+# Result : True
 import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
