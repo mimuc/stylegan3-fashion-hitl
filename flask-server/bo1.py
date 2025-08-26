@@ -121,7 +121,7 @@ def optimize(uuid, taskId, z_dim, num_return: int = 4, decay_rate=None):
         weights = torch.exp(-decay_rate * ages)      # newer ~ 1.0, older ~ 0
         min_var, max_var = 1e-6, 1e-1         # tune to your y-scale
         train_Yvar = (min_var + (1 - weights) * (max_var - min_var)).unsqueeze(-1)
-         Normalize for: 1e-6  (effectively noiseless)   … up to maybe 0.1–0.5 for very noisy/old points
+        # Normalize for: 1e-6  (effectively noiseless)   … up to maybe 0.1–0.5 for very noisy/old points
         train_Yvar = train_Yvar - train_Yvar.min()
         train_Yvar = train_Yvar + 1e-6 
 
