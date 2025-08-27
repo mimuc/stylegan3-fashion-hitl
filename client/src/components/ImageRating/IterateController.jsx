@@ -62,7 +62,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         if (taskId !== undefined && currentIteration !== undefined && currentImageIndex !== undefined) {
             setTaskAndIteration(taskId, currentIteration, currentImageIndex);
         }
-    }, [taskId, currentIteration, currentImageIndex, setTaskAndIteration]);
+    }, [taskId, currentIteration, currentImageIndex]);
 
 
     const sliderObjectRef = useRef();

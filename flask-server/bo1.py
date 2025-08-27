@@ -124,6 +124,8 @@ def optimize(uuid, taskId, z_dim, num_return: int = 4, decay_rate=None):
         # Normalize for: 1e-6  (effectively noiseless)   … up to maybe 0.1–0.5 for very noisy/old points
         train_Yvar = train_Yvar - train_Yvar.min()
         train_Yvar = train_Yvar + 1e-6 
+        # Fix dtype mismatch - ensure all tensors are float64
+        train_Yvar = train_Yvar.double()
 
         model = SingleTaskGP(train_x,
                              train_y,
