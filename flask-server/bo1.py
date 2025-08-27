@@ -83,17 +83,20 @@ def optimize(uuid, taskId, z_dim, num_return: int = 4, decay_rate=None):
     # Dynamic bounds 
     # Find highest rating 
     best_rating = float(torch.max(train_y))
-    if best_rating >= 7.5:
-        std_factor = 0.5
+    if best_rating >= 9.0:
+        std_factor = 2.0     
+    elif best_rating >= 7.5:
+        std_factor = 6.0     
     elif best_rating >= 5.0:
-        std_factor = 4
+        std_factor = 12.0     
     elif best_rating >= 2.5:
-        std_factor = 7.0
+        std_factor = 18.0    
     else:
-        std_factor = 9.0
+        std_factor = 25.0    
 
     x_std = train_x.std(dim=0, unbiased=False)
-    x_std[x_std == 0] = 2.0
+    adaptive_fallback = std_factor * 0.8  # increased to 0.8 for more aggresive exploration
+    x_std[x_std == 0] = adaptive_fallback
     x_min = torch.clamp(train_x.min(dim=0)[0] - std_factor * x_std, min=-4.0)
     x_max = torch.clamp(train_x.max(dim=0)[0] + std_factor * x_std, max=4.0)
     bounds = torch.stack([x_min, x_max])
@@ -155,7 +158,9 @@ def optimize(uuid, taskId, z_dim, num_return: int = 4, decay_rate=None):
     # ca every 3rd iteration insert a random vector, for controlled increase ef exploration 
     if random.random() < 0.30:
         rnd = (torch.rand(z_dim) * (x_max - x_min) + x_min).to(train_x.dtype)
-        candidates[-1] = rnd
+        # Replace a random candidate instead of the potentially best one
+        random_idx = random.randint(0, len(candidates)-2)  # Don't replace the last (potentially best) one
+        candidates[random_idx] = rnd
 
 
     result = [c.detach().numpy()[np.newaxis, :] for c in candidates]

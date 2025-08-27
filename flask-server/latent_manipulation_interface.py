@@ -54,7 +54,7 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
     else:
         logging.info(f"Debug: Starte Bayesian Optimization für task {task_id} (Typ: {type(task_id)}), Iteration {iteration}")
         
-        z_optimized_list = bo1.optimize(uuid, task_id, z_dim=z_dim, num_return=num_images, decay_rate=0.7)
+        z_optimized_list = bo1.optimize(uuid, task_id, z_dim=z_dim, num_return=num_images, decay_rate=0.2)
         logging.info(f"Optimierte Vektoren erfolgreich generiert für task {task_id}, Iteration {iteration}")
 
         if len(z_optimized_list) != num_images:
