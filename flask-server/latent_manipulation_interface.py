@@ -8,7 +8,7 @@ from io import BytesIO
 from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id
 import re
 import bo
-import bo1
+
 
 import logging
 logging.basicConfig(level=logging.INFO)
@@ -53,8 +53,8 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
             z_optimized_list.append(np.random.randn(1, z_dim))
     else:
         logging.info(f"Debug: Starte Bayesian Optimization für task {task_id} (Typ: {type(task_id)}), Iteration {iteration}")
-        
-        z_optimized_list = bo1.optimize(uuid, task_id, z_dim=z_dim, num_return=num_images, decay_rate=0.2)
+
+        z_optimized_list = bo.optimize(uuid, task_id, z_dim=z_dim, num_return=num_images, decay_rate=0.2)
         logging.info(f"Optimierte Vektoren erfolgreich generiert für task {task_id}, Iteration {iteration}")
 
         if len(z_optimized_list) != num_images:

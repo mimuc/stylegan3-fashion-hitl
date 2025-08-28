@@ -18,7 +18,7 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-def optimize(uuid, taskId, z_dim, num_return: int = 4):
+def optimize(uuid, taskId, z_dim, num_return: int = 4, decay_rate=None):
     """
     Optimize the latent space for a given task.
 
@@ -69,38 +69,76 @@ def optimize(uuid, taskId, z_dim, num_return: int = 4):
             tvec = torch.tensor(vec, dtype=torch.double)
             lstVectorsTensor.append(tvec)
 
-    #Check for the amount of existing vectors - minimum 2 ratings needed for optimization
-    if len(lstVectorsTensor) < 2:
-        logger.warning(f"Not enough samples for optimization: {len(lstVectorsTensor)} (need at least 2 ratings)")
+    #Check for the amount of existing vectors - ensure all 4 ratings are present for robust optimization
+    if len(lstVectorsTensor) < 4:
+        logger.warning(f"Not enough samples for optimization: {len(lstVectorsTensor)} (need 4 for complete iteration)")
         return []
 
-    # Log how many samples we're using for optimization
+  
     logger.info(f"Starting optimization with {len(lstVectorsTensor)} rated samples")
 
     train_x = torch.stack(lstVectorsTensor)
     train_y = torch.tensor(task_ratings, dtype=torch.double).unsqueeze(-1)
 
-    # Dynamic bounds 
-    # Find highest rating 
-    best_rating = float(torch.max(train_y))
-    if best_rating >= 7.5:
-        std_factor = 0.5
+    #### Dynamic bounds - with good ratings search controlled/conservative, with bad ratings very explorative ####
+    best_rating = float(torch.max(train_y)) # Find highest rating 
+    if best_rating >= 9.0:
+        std_factor = 1.0     
+    elif best_rating >= 7.5:
+        std_factor = 4.0     
     elif best_rating >= 5.0:
-        std_factor = 4
+        std_factor = 18.0     
     elif best_rating >= 2.5:
-        std_factor = 9.0
+        std_factor = 35.0    
     else:
-        std_factor = 12.0
+        std_factor = 40.0    
 
     x_std = train_x.std(dim=0, unbiased=False)
-    x_std[x_std == 0] = 2.0
-    x_min = torch.clamp(train_x.min(dim=0)[0] - std_factor * x_std, min=-4.0)
-    x_max = torch.clamp(train_x.max(dim=0)[0] + std_factor * x_std, max=4.0)
+    adaptive_fallback = std_factor * 0.8  # increased to 0.8 for more exploration
+    x_std[x_std == 0] = adaptive_fallback
+    x_min = train_x.min(dim=0)[0] - std_factor * x_std
+    x_max = train_x.max(dim=0)[0] + std_factor * x_std
     bounds = torch.stack([x_min, x_max])
 
     logger.info(f"train_x: {train_x.shape}, train_y: {train_y.shape}")
-    # GP Model
-    model = SingleTaskGP(train_x, train_y, input_transform=Normalize(d=train_x.shape[1]), outcome_transform=Standardize(m=1))
+
+
+    #### Decay - for weighting newer samples higher, to adapt to changing user preferences ####
+    if (decay_rate == None):
+        model = SingleTaskGP(train_x, train_y, input_transform=Normalize(d=train_x.shape[1]), outcome_transform=Standardize(m=1))
+    else:
+        max_iterration = train_x.shape[0] // 4
+        iterrations = []
+        for i in range(max_iterration):
+            for j in range(4):
+                iterrations.append(i)
+
+        iterrations = np.array(iterrations)
+
+        ages = max_iterration - iterrations
+        ages = torch.Tensor(ages)
+
+    
+        decay_rate = np.clip(decay_rate, min=0)
+        decay_rate
+
+        weights = torch.exp(-decay_rate * ages)      # newer ~ 1.0, older ~ 0
+        min_var, max_var = 1e-6, 1e-1         # tune to your y-scale
+        train_Yvar = (min_var + (1 - weights) * (max_var - min_var)).unsqueeze(-1)
+        # Normalize for: 1e-6  (effectively noiseless)   … up to maybe 0.1–0.5 for very noisy/old points
+        train_Yvar = train_Yvar - train_Yvar.min()
+        train_Yvar = train_Yvar + 1e-6 
+        # Fix dtype mismatch - ensure all tensors are float64
+        train_Yvar = train_Yvar.double()
+
+        model = SingleTaskGP(train_x,
+                             train_y,
+                             train_Yvar=train_Yvar, 
+                             input_transform=Normalize(d=train_x.shape[1]),
+                             outcome_transform=Standardize(m=1))
+       
+
+    # fit
     mll = ExactMarginalLogLikelihood(model.likelihood, model)
     fit_gpytorch_mll(mll)
 
@@ -120,10 +158,13 @@ def optimize(uuid, taskId, z_dim, num_return: int = 4):
     )
     
     # ca every 3rd iteration insert a random vector, for controlled increase ef exploration 
-    if random.random() < 0.30:
+    injection_prob = 0.50 if best_rating < 3.0 else 0.30
+    if random.random() < injection_prob:
         rnd = (torch.rand(z_dim) * (x_max - x_min) + x_min).to(train_x.dtype)
-        candidates[-1] = rnd
+        # Replace random candidate instead of the potentially best one
+        random_idx = random.randint(0, len(candidates)-2)  
+        candidates[random_idx] = rnd
 
-
+    # return best candidates for next iteration
     result = [c.detach().numpy()[np.newaxis, :] for c in candidates]
     return result
