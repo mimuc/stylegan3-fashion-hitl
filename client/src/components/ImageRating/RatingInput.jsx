@@ -7,9 +7,10 @@ import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
 
-const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, free, isTransition, textSaved }, ref) => {
+const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, free, isTransition, textSaved, currentIteration }, ref) => {
 
   console.log('RatingInput received uuid:', uuid); // Debug log
+  console.log('RatingInput currentIteration:', currentIteration); // Debug log
 
   // Get URL parameters
   const urlParams = new URLSearchParams(window.location.search);
@@ -23,6 +24,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
   const [hasSubmitted, setHasSubmitted] = useState(true);
   const [isSatisfied, setIsSatisfied] = useState(false);
   const [isAddRatings, setIsAddRatings] = useState(true);
+  const [hasProvidedFeedback, setHasProvidedFeedback] = useState(false); // Track if user has provided any feedback
 
   useEffect(() => {
     if (hasChanged) {
@@ -112,6 +114,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
             if (tutorial) {
               setHasSubmitted(true);
             }
+            setHasProvidedFeedback(true); // User has now provided feedback
             if (onSubmitRating) {
               onSubmitRating();
             }
@@ -137,7 +140,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
           }}
           variant="contained"
           startIcon={<CheckroomIcon />}
-          disabled={(free && !textSaved) || (isTransition)}
+          disabled={(free && !textSaved) || (isTransition) || (currentIteration === 0)}
           sx={{
             fontSize: { xs: '0.8rem', sm: '0.875rem' },
             padding: { xs: '8px 16px', sm: '6px 16px' },
@@ -200,6 +203,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         disabled={false}
         tutorial={tutorial}
         uuid={uuid}
+        currentIteration={currentIteration}
       />
       <DoneDialog
         open={yourDoneDialog}

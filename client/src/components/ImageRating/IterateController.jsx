@@ -391,6 +391,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 isTransition={isTransition}
                 textSaved={textSaved}
                 uuid={uuid}
+                currentIteration={currentIteration}
             />
         </Box>
     );

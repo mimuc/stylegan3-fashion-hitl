@@ -37,7 +37,7 @@ export const navigateToCompletedText = `You have completed all tasks 🎉!`;
 export const buttonStartText = "Start";
 
 export const textTargetDress = "Target Dress";
-export const textNewDress = "Dress Design Based on Your Feedback";
+export const textNewDress = "Latest Generated Dress Design";
 
 export const confirmSatisfiedQuesion = "Are you sure you are satisfied with the current results?";
 export const confirmSatisfiedButtonCancel = "Cancel";

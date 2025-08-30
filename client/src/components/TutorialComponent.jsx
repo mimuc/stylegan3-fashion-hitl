@@ -6,7 +6,7 @@ const Tutorial = () => {
 
   return (
     <div className='main rating-page'>
-      <h3 >Tutorial</h3>
+      <h2>Tutorial</h2>
       <Box sx={{
         width: { xs: '100%', sm: '68%', md: '77%', lg: '83%' },
         maxWidth: { xs: '100%', sm: '700px', md: '800px', lg: '83%' },
