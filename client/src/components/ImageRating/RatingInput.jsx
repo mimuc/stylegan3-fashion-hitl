@@ -89,7 +89,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
             '--arrow-color': isAddRatings ? '#33a08fff' : '#ffffff'
           }}
         >
-          <p> Here you can add your rating.</p>
+          <p>Add your rating here please.</p>
         </div>
       }
       <Box sx={{ width: '100%' }}>

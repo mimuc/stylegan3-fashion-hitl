@@ -35,6 +35,9 @@ export default function DiscreteSlider({
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <TinyText>{textRatingDisagree}</TinyText>
         <TinyText>{textRatingAgree}</TinyText>
+        <TinyText>{textRatingDisagree}</TinyText>
+        <TinyText>{textRatingDisagree}</TinyText>
+        <TinyText>{textRatingAgree}</TinyText>
       </Box>
     </Box>
   );

@@ -387,11 +387,11 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 onSatisfyChange={handleSatisfyChange}
                 tutorial={tutorial}
                 free={free}
+                currentIteration={currentIteration}
                 textTaskStatement={textTaskStatement}
                 isTransition={isTransition}
                 textSaved={textSaved}
                 uuid={uuid}
-                currentIteration={currentIteration}
             />
         </Box>
     );

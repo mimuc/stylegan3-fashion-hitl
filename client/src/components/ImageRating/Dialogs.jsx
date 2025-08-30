@@ -10,8 +10,7 @@ import { useNavigate } from 'react-router-dom';
 export function ConfirmDialog(props) {
   const { tutorial } = props;
   const { uuid } = props;
-  const { currentIteration } = props;
-  const navigate = useNavigate();
+  const navigate = useNavigate(); 
 
   const handleTutorialDone = () => {
     navigate('/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0');
@@ -31,8 +30,8 @@ export function ConfirmDialog(props) {
     <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
       <DialogContent>
         {confirmSatisfiedQuesion}
-        {tutorial && currentIteration >= 38 && (
-          <p>TUTORIAL FINISHED! 🥳 You got it  - The study tasks will follow on the next page! 😊</p>
+        {tutorial && (
+          <p>Then you're done with the tutorial task. You got it 🥳 - feel free to start the actual study tasks now. 😊</p>
         )}
       </DialogContent>
       <DialogActions>
