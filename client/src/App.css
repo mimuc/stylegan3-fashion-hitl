@@ -290,14 +290,14 @@ body {
 .speech-bubble-down::after {
   content: '';
   position: absolute;
-  bottom: -10px;
+  bottom: -9px;
   left: 50%;
   transform: translateX(-50%);
   width: 0;
   height: 0;
-  border-left: 12px solid transparent;
-  border-right: 12px solid transparent;
-  border-top: 12px solid #ffffff;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 11px solid white;
 }
 
 .speech-bubble-down::before {
@@ -308,22 +308,22 @@ body {
   transform: translateX(-50%);
   width: 0;
   height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-top: 14px solid #ffffff;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 13px solid var(--arrow-color, #ffffff);
 }
 
 /* Speech bubble for submit button */
 .speech-bubble-up-left::after {
   content: '';
   position: absolute;
-  top: -10px;
-  left: 20px;
+  top: -9px;
+  left: 21px;
   width: 0;
   height: 0;
-  border-left: 12px solid transparent;
-  border-right: 12px solid transparent;
-  border-bottom: 12px solid #ffffff;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-bottom: 11px solid white;
 }
 
 .speech-bubble-up-left::before {
@@ -333,22 +333,22 @@ body {
   left: 19px;
   width: 0;
   height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-bottom: 14px solid #ffffff;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-bottom: 13px solid var(--arrow-color, #ffffff);
 }
 
 /* Speech bubble for satisfied button */
 .speech-bubble-up-right::after {
   content: '';
   position: absolute;
-  top: -10px;
-  right: 20px;
+  top: -9px;
+  right: 21px;
   width: 0;
   height: 0;
-  border-left: 12px solid transparent;
-  border-right: 12px solid transparent;
-  border-bottom: 12px solid #ffffff;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-bottom: 11px solid white;
 }
 
 .speech-bubble-up-right::before {
@@ -358,9 +358,9 @@ body {
   right: 19px;
   width: 0;
   height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-bottom: 14px solid #ffffff;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-bottom: 13px solid var(--arrow-color, #ffffff);
 }
 
 .speech-bubble p {

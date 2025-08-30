@@ -1,8 +1,23 @@
+import React, { useEffect } from 'react';
 import { Button, Typography, Box } from '@mui/material';
 import ImageRatingComponent from './ImageRatingComponent';
 import { tutorialText } from '../locales/en';
 
 const Tutorial = () => {
+
+  useEffect(() => {
+    // Ensure tutorial always starts at iteration 0
+    const currentUrl = new URL(window.location);
+    const urlParams = currentUrl.searchParams;
+    
+    // Force tutorial to start at iteration 0
+    urlParams.set('taskid', '0');
+    urlParams.set('iteration', '0');
+    
+    // Update URL without triggering a page reload
+    const newUrl = `${currentUrl.pathname}?${urlParams.toString()}`;
+    window.history.replaceState(null, '', newUrl);
+  }, []);
 
   return (
     <div className='main rating-page'>

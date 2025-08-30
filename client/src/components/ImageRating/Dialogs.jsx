@@ -31,7 +31,7 @@ export function ConfirmDialog(props) {
       <DialogContent>
         {confirmSatisfiedQuesion}
         {tutorial && (
-          <p>Then you're done with the tutorial task. You got it 🥳 - feel free to start the actual study tasks now. 😊</p>
+          <p>TUTORIAL FINISHED! 🥳 You got it  - The actual study tasks will start! 😊</p>
         )}
       </DialogContent>
       <DialogActions>

@@ -20,7 +20,7 @@ const Welcome = ({ debugging }) => {
   };
 
   const handleDebugTutorial = () => {
-    window.location.href = '/tutorial?uuid=' + new URLSearchParams(window.location.search).get('uuid');
+    window.location.href = '/tutorial?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0';
   };
 
   const handleDebugRating = () => {

@@ -58,6 +58,8 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
     setHasChanged(true);
   };
 
+
+
   return (
     <Box sx={{
       display: 'block',
@@ -77,8 +79,15 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         {textTaskStatement}
       </Typography>
       {tutorial &&
-        <div className="speech-bubble speech-bubble-down" style={{ borderColor: isAddRatings ? '#33a08fff' : '#ffffff', color: hasChanged ? 'white' : 'black' }}>
-          <p> Please add your ratings here.</p>
+        <div 
+          className="speech-bubble speech-bubble-down" 
+          style={{ 
+            borderColor: isAddRatings ? '#33a08fff' : '#ffffff', 
+            color: hasChanged ? 'white' : 'black',
+            '--arrow-color': isAddRatings ? '#33a08fff' : '#ffffff'
+          }}
+        >
+          <p> Here you can add your rating.</p>
         </div>
       }
       <Box sx={{ width: '100%' }}>
@@ -149,17 +158,24 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         flexDirection: { xs: 'column', sm: 'row' }
       }}>
         {tutorial &&
-          <div className="speech-bubble speech-bubble-up-right" style={{
-            borderColor: hasChanged ? '#33a08fff' : '#ffffff',
-
-          }}>
+          <div 
+            className="speech-bubble speech-bubble-up-right" 
+            style={{
+              borderColor: hasChanged ? '#33a08fff' : '#ffffff',
+              '--arrow-color': hasChanged ? '#33a08fff' : '#ffffff'
+            }}
+          >
             <p> Confirm your rating to iterate the dress design.</p>
           </div>
         }
         {tutorial &&
-          <div className="speech-bubble speech-bubble-up-left" style={{
-            borderColor: hasSubmitted ? '#f1b018ff' : '#ffffff',
-          }}>
+          <div 
+            className="speech-bubble speech-bubble-up-left" 
+            style={{
+              borderColor: hasSubmitted ? '#f1b018ff' : '#ffffff',
+              '--arrow-color': hasSubmitted ? '#f1b018ff' : '#ffffff'
+            }}
+          >
             <p>Submit if you are happy with the similarity to the target dress.</p>
           </div>
         }

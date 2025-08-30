@@ -17,7 +17,7 @@ export const tutorialText = [
 ];
 
 export const ratingText = [`
-Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses is, compared to the original 👗. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
+Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses are, compared to the original 👗. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
 
 ]
 export const welcomeText = [
@@ -37,7 +37,7 @@ export const navigateToCompletedText = `You have completed all tasks 🎉!`;
 export const buttonStartText = "Start";
 
 export const textTargetDress = "Target Dress";
-export const textNewDress = "New Designed Dress";
+export const textNewDress = "Dress Design Based on Your Feedback";
 
 export const confirmSatisfiedQuesion = "Are you sure you are satisfied with the current results?";
 export const confirmSatisfiedButtonCancel = "Cancel";
