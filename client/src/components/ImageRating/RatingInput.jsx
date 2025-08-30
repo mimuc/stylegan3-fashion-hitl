@@ -79,10 +79,10 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         {textTaskStatement}
       </Typography>
       {tutorial &&
-        <div 
-          className="speech-bubble speech-bubble-down" 
-          style={{ 
-            borderColor: isAddRatings ? '#33a08fff' : '#ffffff', 
+        <div
+          className="speech-bubble speech-bubble-down"
+          style={{
+            borderColor: isAddRatings ? '#33a08fff' : '#ffffff',
             color: hasChanged ? 'white' : 'black',
             '--arrow-color': isAddRatings ? '#33a08fff' : '#ffffff'
           }}
@@ -158,8 +158,8 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         flexDirection: { xs: 'column', sm: 'row' }
       }}>
         {tutorial &&
-          <div 
-            className="speech-bubble speech-bubble-up-right" 
+          <div
+            className="speech-bubble speech-bubble-up-right"
             style={{
               borderColor: hasChanged ? '#33a08fff' : '#ffffff',
               '--arrow-color': hasChanged ? '#33a08fff' : '#ffffff'
@@ -169,8 +169,8 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
           </div>
         }
         {tutorial &&
-          <div 
-            className="speech-bubble speech-bubble-up-left" 
+          <div
+            className="speech-bubble speech-bubble-up-left"
             style={{
               borderColor: hasSubmitted ? '#f1b018ff' : '#ffffff',
               '--arrow-color': hasSubmitted ? '#f1b018ff' : '#ffffff'
