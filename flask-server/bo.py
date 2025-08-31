@@ -88,8 +88,8 @@ def optimize(uuid, taskId, z_dim, num_return: int = 4, decay_rate=None):
         std_factor = 4.0     
     elif best_rating >= 5.0:
         std_factor = 18.0     
-    elif best_rating >= 2.5:
-        std_factor = 35.0    
+    # elif best_rating >= 2.5:
+    #     std_factor = 35.0    
     else:
         std_factor = 40.0    
 

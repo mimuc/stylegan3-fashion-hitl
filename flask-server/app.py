@@ -146,7 +146,7 @@ def create_task():
     return jsonify({
         "status": "success",
         "taskId": task_id, 
-        "images": [] #Leer, weil die ersten Bilder aus dem Frontend kommen aktuell
+        "images": [] 
     })
     
 @app.route("/api/ratings/set", methods=["POST"])

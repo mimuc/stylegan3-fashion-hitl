@@ -10,7 +10,8 @@ import { useNavigate } from 'react-router-dom';
 export function ConfirmDialog(props) {
   const { tutorial } = props;
   const { uuid } = props;
-  const navigate = useNavigate(); 
+  const { currentIteration } = props;
+  const navigate = useNavigate();
 
   const handleTutorialDone = () => {
     navigate('/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0');
@@ -29,9 +30,11 @@ export function ConfirmDialog(props) {
   return (
     <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
       <DialogContent>
-        {confirmSatisfiedQuesion}
+        {!tutorial &&
+          { confirmSatisfiedQuesion }
+        }
         {tutorial && (
-          <p>Then you're done with the tutorial task. You got it 🥳 - feel free to start the actual study tasks now. 😊</p>
+          <p>TUTORIAL FINISHED! 🥳 You got it  - The study tasks will follow on the next page! 😊</p>
         )}
       </DialogContent>
       <DialogActions>
@@ -62,6 +65,27 @@ export function DoneDialog(props) {
       <DialogActions>
         <Button onClick={handleStudyDone} style={{ fontWeight: "bold" }}>
           Close
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
+
+export function ClickIamSatisfiedDialog(props) {
+  const { uuid, taskid, iteration, tutorial } = props;
+
+  const handleConfirm = () => {
+    props.cancel(); // Close the dialog
+  };
+
+  return (
+    <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
+      <DialogContent>
+        <p> Next click the I am satisfied button to finish the example task. Exit this dialog by clicking the cancel button.</p>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={() => props.cancel()} style={{ fontWeight: "bold", color: "#757578ff" }}>
+          {confirmSatisfiedButtonCancel}
         </Button>
       </DialogActions>
     </Dialog>

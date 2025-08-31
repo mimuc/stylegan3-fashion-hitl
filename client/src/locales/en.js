@@ -17,7 +17,7 @@ export const tutorialText = [
 ];
 
 export const ratingText = [`
-Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses is, compared to the original 👗. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
+Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses are, compared to the original 👗. The AI running in the background will improve the enhanced dresses iteratively according to your feedback. You can click the "I'm satisfied" button to terminate if you think the dress fits the original one.`
 
 ]
 export const welcomeText = [
@@ -37,23 +37,29 @@ export const navigateToCompletedText = `You have completed all tasks 🎉!`;
 export const buttonStartText = "Start";
 
 export const textTargetDress = "Target Dress";
-export const textNewDress = "New Designed Dress";
+export const textNewDress = "Latest Generated Dress";
 
 export const confirmSatisfiedQuesion = "Are you sure you are satisfied with the current results?";
 export const confirmSatisfiedButtonCancel = "Cancel";
 export const confirmSatisfiedButtonConfirm = "Confirm";
 
-export const textTaskStatementTarget = "The new designed dress is exactly the same as the target dress.";
-export const textTaskStatementFree = "The dress is exactly the same than the imagined dress described in text form.";
+export const textTaskStatementTarget = "I am satisfied with the similarity of the latest generated dress to the target dress.";
+export const textTaskStatementFree = "I am satisfied with the similarity to the envisioned dress described in text form.";
 
 
-export const textRatingAgree = "Strongly Agree"
+export const textRatingAgree = "Strongly Agree";
 export const textRatingDisagree = "Strongly Disagree";
+
+export const diverse = "Explorative";
+export const attribute = "Attribute matches";
+export const strict = "Strict";
+export const veryStrict = "Narrow";
+
 export const buttonSubmitFeedback = "Submit Feedback";
 export const buttonConfirmSatisfied = "I am Satisfied";
 export const describeDress = "Example dress description: A green dress with short sleeves, a V-neckline, a flowy knee-length skirt, and a light floral pattern.";
 
 export const pleaseRateImage = "Rate the similarity of the new designed dress to the target dress";
-export const textTask = "Please envision a dress. Describe it here in a few sentences, then hit the save button. Next, rate the images with the slider until you are satisfied with how closely the newly designed dress matches your envisioned dress. When you are satisfied, hit the 'I am satisfied' button. You are then done with all study tasks and continue with the questionnaire 👏.";
+export const textTask = "Please envision a dress. Describe it here in a few sentences, then hit the save button. Next, rate the images with the slider until you are satisfied with how closely the newly designed dress matches your envisioned dress. When you are satisfied, hit the 'I am satisfied' button.";
 
-export const freeTaskSliderText = "The new designed dress is exactly the same as the imagined dress described in text form.";
+export const freeTaskSliderText = "The new designed dress is exactly the same as the envisioned dress described in text form.";

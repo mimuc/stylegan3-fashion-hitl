@@ -2,7 +2,7 @@ import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'rea
 import { Button, Typography, Box } from '@mui/material';
 import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
-import { ConfirmDialog, DoneDialog } from './Dialogs';
+import { ConfirmDialog, DoneDialog, ClickIamSatisfiedDialog } from './Dialogs';
 import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
@@ -25,6 +25,18 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
   const [isSatisfied, setIsSatisfied] = useState(false);
   const [isAddRatings, setIsAddRatings] = useState(true);
   const [hasProvidedFeedback, setHasProvidedFeedback] = useState(false); // Track if user has provided any feedback
+  const [finishTutorialCount, setFinishTutorialCount] = useState(0);
+  const [clickIamSatisfiedDialog, setClickIamSatisfiedDialog] = useState(false);
+  const [tutorialCompleted, setTutorialCompleted] = useState(false);
+
+  const maxTutorialCount = 8;
+
+  useEffect(() => {
+    if (!tutorial) {
+      setFinishTutorialCount(0);
+
+    }
+  }, [tutorial]);
 
   useEffect(() => {
     if (hasChanged) {
@@ -109,18 +121,25 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         alignItems: 'center'
       }}>
         <Button
-          style={{ backgroundColor: !hasChanged || isTransition || (free && !textSaved) ? '#757578ff' : '#33a08fff', color: 'white' }}
+          style={{ backgroundColor: !hasChanged || isTransition || (free && !textSaved) || (hasChanged && tutorial && tutorialCompleted) ? '#757578ff' : '#33a08fff', color: 'white' }}
           onClick={() => {
             if (tutorial) {
               setHasSubmitted(true);
-            }
-            setHasProvidedFeedback(true); // User has now provided feedback
-            if (onSubmitRating) {
-              onSubmitRating();
+              setFinishTutorialCount(finishTutorialCount + 1);
+              if (finishTutorialCount >= maxTutorialCount - 1) {
+                setClickIamSatisfiedDialog(true);
+                setTutorialCompleted(true);
+
+              }
+              setHasProvidedFeedback(true);
+              if (onSubmitRating) {
+                onSubmitRating();
+
+              }
             }
           }}
           variant="contained"
-          disabled={!hasChanged || isTransition || (free && !textSaved)}
+          disabled={!hasChanged || isTransition || (free && !textSaved) ||   (hasChanged && tutorial && tutorialCompleted)}
           sx={{
             fontSize: { xs: '0.8rem', sm: '0.875rem' },
             padding: { xs: '8px 16px', sm: '6px 16px' },
@@ -135,6 +154,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
           onClick={() => {
             if (tutorial) {
               setIsSatisfied(true);
+
             }
             setSatisfyDialog(true);
           }}
@@ -212,6 +232,17 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
           setYourDoneDialog(false);
         }}
         disabled={false}
+        uuid={uuid}
+        taskid={taskid}
+        iteration={iteration}
+      />
+      <ClickIamSatisfiedDialog
+        open={clickIamSatisfiedDialog}
+        cancel={() => {
+          setClickIamSatisfiedDialog(false);
+          setFinishTutorialCount(0); // Tutorial count zurücksetzen
+        }}
+        tutorial={tutorial}
         uuid={uuid}
         taskid={taskid}
         iteration={iteration}

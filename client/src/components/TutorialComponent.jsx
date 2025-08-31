@@ -1,12 +1,16 @@
+import React, { useEffect, useState } from 'react';
 import { Button, Typography, Box } from '@mui/material';
 import ImageRatingComponent from './ImageRatingComponent';
 import { tutorialText } from '../locales/en';
 
 const Tutorial = () => {
 
+
+  
+
   return (
     <div className='main rating-page'>
-      <h3 >Tutorial</h3>
+      <h2>Tutorial</h2>
       <Box sx={{
         width: { xs: '100%', sm: '68%', md: '77%', lg: '83%' },
         maxWidth: { xs: '100%', sm: '700px', md: '800px', lg: '83%' },
@@ -20,8 +24,8 @@ const Tutorial = () => {
           {tutorialText}
         </Typography>
       </Box>
-      <Box sx={{ marginTop: {sm:'-50px', lg:'-100px'} }}>
-        <ImageRatingComponent uuid="tutorial-uuid" timer={false} debugging={false} tutorial={true} />
+      <Box sx={{ marginTop: { sm: '-50px', lg: '-100px' } }}>
+        <ImageRatingComponent uuid={"tutorial-uuid"} timer={false} debugging={false} tutorial={true} />
       </Box>
     </div>
   );

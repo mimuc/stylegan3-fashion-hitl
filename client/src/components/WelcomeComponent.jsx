@@ -13,8 +13,6 @@ const Welcome = ({ debugging }) => {
     messageRef.current = message;
   }, [message]);
 
-  const navigate = useNavigate();
-
   const handleStart = () => {
     handleDebugTutorial();
   };
