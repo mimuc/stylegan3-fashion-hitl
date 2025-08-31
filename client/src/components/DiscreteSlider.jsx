@@ -3,7 +3,7 @@ import Slider from '@mui/material/Slider';
 import Box from '@mui/material/Box';
 import { Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { textRatingAgree, textRatingDisagree } from '../locales/en';
+import { textRatingAgree, textRatingDisagree, diverse, strict, veryStrict, attribute } from '../locales/en';
 
 export const TinyText = styled(Typography)({
   fontSize: '0.8rem',
@@ -33,11 +33,8 @@ export default function DiscreteSlider({
         {...rest}
       />
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <TinyText>{textRatingDisagree}</TinyText>
-        <TinyText>{textRatingAgree}</TinyText>
-        <TinyText>{textRatingDisagree}</TinyText>
-        <TinyText>{textRatingDisagree}</TinyText>
-        <TinyText>{textRatingAgree}</TinyText>
+        <TinyText>{diverse}</TinyText>
+        <TinyText>{veryStrict}</TinyText>
       </Box>
     </Box>
   );

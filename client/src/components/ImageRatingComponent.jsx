@@ -8,6 +8,7 @@ import { useFooter } from './FooterContext';
 import IterateController from './ImageRating/IterateController';
 import { ratingText } from '../locales/en'
 import { Typography, Box } from '@mui/material';
+import ResetAndNotworkInput from './ImageRating/ResetAndNotworkInput';
 
 import {
     createTask,
@@ -129,7 +130,8 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     </Typography>
                     <Box sx={{
                         width: {
-                            xs: '100%', sm: '68%', md:'77%', lg: '83%' },
+                            xs: '100%', sm: '68%', md: '77%', lg: '83%'
+                        },
                         textAlign: 'justify'
                     }}>
                         <Typography
@@ -165,11 +167,26 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                 width: { xs: '100%', sm: '90%', lg: '100%' },
                 maxWidth: { xs: '100%', sm: 'none', md: 'none', lg: 'none' }
             }}>
-                <ImageDisplayTarget
-                    uuid={uuid}
-                    taskId={taskId}
-                    tutorial={tutorial}
-                />
+                <Box sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    marginBottom: { xs: '15px', sm: '15px', lg: '20px' }
+                }}>
+                    <ImageDisplayTarget
+                        uuid={uuid}
+                        taskId={taskId}
+                        tutorial={tutorial}
+                    />
+                    <ResetAndNotworkInput
+                        uuid={uuid}
+                        taskId={taskId}
+                        tutorial={tutorial}
+                        free={free}
+                        saveTaskDuration={saveTaskDuration}
+                        onSatisfyChange={handleSatisfyChange}
+                    />
+                </Box>
                 <IterateController
                     uuid={uuid}
                     taskId={taskId}

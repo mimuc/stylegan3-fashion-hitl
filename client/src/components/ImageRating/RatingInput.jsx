@@ -139,7 +139,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
             }
           }}
           variant="contained"
-          disabled={!hasChanged || isTransition || (free && !textSaved) ||   (hasChanged && tutorial && tutorialCompleted)}
+          disabled={!hasChanged || isTransition || (free && !textSaved) || (hasChanged && tutorial && tutorialCompleted)}
           sx={{
             fontSize: { xs: '0.8rem', sm: '0.875rem' },
             padding: { xs: '8px 16px', sm: '6px 16px' },

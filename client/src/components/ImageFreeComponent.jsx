@@ -73,7 +73,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
             // await deleteAllTasks();
 
             const taskData = await createTask(uuid);
-
+            // const
             // Set new task ID first, before loading data
             setTaskId(taskData.taskId);
             localStorage.setItem('currentTaskId', taskData.taskId.toString());
