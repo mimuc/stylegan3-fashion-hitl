@@ -32,6 +32,32 @@ export const saveTextFile = async (uuid, taskId, text) => {
     return response.json();
 };
 
+export const skipTask = async (uuid, taskId) => {
+    try {
+        const response = await fetch(`${API_ENTRY_POINT}skip_task`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ "uuid": uuid, "taskId": taskId }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (result.status === 'error') {
+            throw new Error(result.message);
+        }
+
+        return result;
+    } catch (error) {
+        console.error('Error in skipTask:', error);
+        throw error;
+    }
+};
 
 export const getTaskData = async (uuid, taskId) => {
     const response = await fetch(`${API_ENTRY_POINT}ratings/get`, {

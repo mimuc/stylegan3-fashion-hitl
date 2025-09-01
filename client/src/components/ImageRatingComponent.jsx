@@ -13,7 +13,8 @@ import ResetAndNotworkInput from './ImageRating/ResetAndNotworkInput';
 import {
     createTask,
     saveTaskDuration,
-    deleteAllTasks
+    deleteAllTasks,
+    skipTask
 } from './ImageRating/api';
 
 
@@ -58,6 +59,27 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
 
     };
 
+    const handleSkip = async () => {
+        try {
+            // First, skip the current task (adds the discontinued flag)
+            await skipTask(uuid, taskId);
+
+            // Then create a new task (just like handleSatisfyChange)
+            const data = await createTask(uuid);
+            const newTaskId = data.taskId;
+
+            setTaskId(newTaskId);
+            localStorage.setItem('currentTaskId', newTaskId.toString());
+
+            setTaskAndIteration(newTaskId, 0);
+
+            showMessage("Task Skipped", `Task ${taskId} was skipped and marked as discontinued. New task ${newTaskId} created.`, "info");
+
+        } catch (error) {
+            console.error('Error skipping task:', error);
+            showMessage("Error", "Failed to skip task", "error");
+        }
+    };
 
     const resetTaskId = async () => {
         if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
@@ -185,6 +207,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                         free={free}
                         saveTaskDuration={saveTaskDuration}
                         onSatisfyChange={handleSatisfyChange}
+                        handleSkip={handleSkip}
                     />
                 </Box>
                 <IterateController

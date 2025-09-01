@@ -136,6 +136,13 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
                 onSubmitRating();
 
               }
+            } else {
+              // Non-tutorial mode (rating component)
+              setHasSubmitted(true);
+              setHasProvidedFeedback(true);
+              if (onSubmitRating) {
+                onSubmitRating();
+              }
             }
           }}
           variant="contained"

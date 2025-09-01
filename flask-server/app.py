@@ -796,7 +796,54 @@ def generate():
             return jsonify({"status": "error", "message": "Failed to unload model on generation server", "details": response.json()}), response.status_code
     except requests.RequestException as e:
         return jsonify({"status": "error", "message": str(e)}), 500
+@app.route("/api/skip_task", methods=["POST", "OPTIONS"])
+def skip_task():
+    """Skips a task and adds a discontinued flag"""
+    # CORS preflight request
+    if request.method == "OPTIONS":
+        response = app.make_default_options_response()
+        response.headers.add('Access-Control-Allow-Headers', 'Content-Type')
+        return response
     
+    try:
+        data = request.json
+        uuid = data.get('uuid')
+        task_id = data.get('taskId')
+      
+
+        if not uuid or task_id is None:
+            response = jsonify({"status": "error", "message": "Invalid input: uuid and taskId are required"})
+            response.headers.add('Access-Control-Allow-Origin', '*')
+            return response, 400
+
+        # Use proper UUID folder path
+        user_data_dir = get_user_data_dir(uuid)
+        json_path = os.path.join(user_data_dir, f'task{task_id}.json')
+
+        if os.path.exists(json_path):
+            with open(json_path, 'r') as f:
+                task_data = json.load(f)
+        else:
+            response = jsonify({"status": "error", "message": f"Task {task_id} not found"})
+            response.headers.add('Access-Control-Allow-Origin', '*')
+            return response, 404
+        
+        # Add the correct discontinued flag
+        task_data["problematic_task_file"] = "discontinued"
+
+        with open(json_path, 'w') as f:
+            json.dump(task_data, f, indent=2)
+
+        response = jsonify({"status": "success", "message": f"Task {task_id} marked as discontinued"})
+        response.headers.add('Access-Control-Allow-Origin', '*')
+        return response
+
+    except Exception as e:
+        print(f"Error in skip_task: {str(e)}")  # Add logging
+        response = jsonify({"status": "error", "message": f"Error skipping task: {e}"})
+        response.headers.add('Access-Control-Allow-Origin', '*')
+        return response, 500
+
 @app.route('/api/duration/set', methods=['POST'])
 def save_task_duration():
     """ 
@@ -807,7 +854,7 @@ def save_task_duration():
     flask.Response
         A JSON response containing the status of the duration saving process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
     """
-    try:
+    try:  
         data = request.json
         uuid = data.get('uuid', -1)
         task_id = data.get('taskId', -1)
@@ -816,15 +863,16 @@ def save_task_duration():
         if uuid == -1 or task_id == -1 or duration == -1:
             return jsonify({"status": "error", "message": "Invalid input required values: uuid, taskId, duration"}), 200
 
-        json_path = os.path.join(os.path.dirname(__file__), 'task-data', f'task{task_id}.json')
-
+        # Use proper UUID folder path like the skip_task function
+        user_data_dir = get_user_data_dir(uuid)
+        json_path = os.path.join(user_data_dir, f'task{task_id}.json')
 
         if os.path.exists(json_path):
             with open(json_path, 'r') as f:
                 task_data = json.load(f)
         else:
             return jsonify({"status": "error", "message": f"Task {task_id} not found"}), 200
-
+        
         # Add duration to json
         task_data["duration"] = duration
         
@@ -835,34 +883,34 @@ def save_task_duration():
 
     except Exception as e:
         return jsonify({"status": "error", "message": f"Error saving timer duration: {e}"}), 500
-
-# Download Task-Data as Zip when delete button was hit
-@app.route('/api/download_task_data', methods=['GET'])
-def download_task_data():
-    try:
-        # Task-Data-Verzeichnis in eine ZIP-Datei packen
-        import shutil
-        import tempfile
-        from datetime import datetime
+    
+# # Download Task-Data as Zip when delete button was hit
+# @app.route('/api/download_task_data', methods=['GET'])
+# def download_task_data():
+#     try:
+#         # Task-Data-Verzeichnis in eine ZIP-Datei packen
+#         import shutil
+#         import tempfile
+#         from datetime import datetime
         
-        # Temporäre ZIP-Datei erstellen mit Zeitstempel
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        zip_filename = f"task_data_backup_{timestamp}.zip"
-        zip_filepath = os.path.join(tempfile.gettempdir(), zip_filename)
+#         # Temporäre ZIP-Datei erstellen mit Zeitstempel
+#         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+#         zip_filename = f"task_data_backup_{timestamp}.zip"
+#         zip_filepath = os.path.join(tempfile.gettempdir(), zip_filename)
         
-        # Task-Data-Verzeichnis komprimieren
-        task_data_dir = os.path.join(os.getcwd(), 'task-data')
-        shutil.make_archive(zip_filepath[:-4], 'zip', task_data_dir)
+#         # Task-Data-Verzeichnis komprimieren
+#         task_data_dir = os.path.join(os.getcwd(), 'task-data')
+#         shutil.make_archive(zip_filepath[:-4], 'zip', task_data_dir)
         
-        # ZIP-Datei zum Download anbieten
-        return send_file(
-            zip_filepath, 
-            mimetype='application/zip',
-            as_attachment=True, 
-            download_name=zip_filename
-        )
-    except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
+#         # ZIP-Datei zum Download anbieten
+#         return send_file(
+#             zip_filepath, 
+#             mimetype='application/zip',
+#             as_attachment=True, 
+#             download_name=zip_filename
+#         )
+#     except Exception as e:
+#         return jsonify({"status": "error", "message": str(e)}), 500
 
 if __name__ == "__main__":
     app.run(port=5000, debug=True)
