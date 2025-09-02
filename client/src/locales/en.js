@@ -29,7 +29,7 @@ export const welcomeThanks = [
 ];
 
 export const YourDone = [
-  `Congratulations on your creativity 🎨 🖼️ - you're done with the study tasks! Please complete the second part of the questionnaire 📝 😊!`
+  `Congratulations on your creativity 🎨 🖼️ - you're done with the tool test! Please complete the second part of the questionnaire 📝 😊!`
 ];
 
 export const navigateToCompletedText = `You have completed all tasks 🎉!`;

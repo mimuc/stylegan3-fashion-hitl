@@ -4,12 +4,34 @@ import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
 import { ConfirmDialog, DoneDialog, ClickIamSatisfiedDialog } from './Dialogs';
 import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
+import { useNavigate } from "react-router-dom";
+
+const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, tutorial, free, currentIteration, textTaskStatement, isTransition, textSaved, handleSkip, taskId }, ref) => {
+
+    // Get current iteration from URL if not provided as prop
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlIteration = parseInt(urlParams.get('iteration'), 10) || 0;
+    const effectiveIteration = currentIteration !== undefined ? currentIteration : urlIteration;
+    const [isMaxIteration, setIsMaxIteration] = useState(false);
+    const navigate = useNavigate();
+
+    console.log('[ResetAndNotworkInput] currentIteration prop:', currentIteration);
+    console.log('[ResetAndNotworkInput] URL iteration:', urlIteration);
+    console.log('[ResetAndNotworkInput] effective iteration:', effectiveIteration);
 
 
-const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, tutorial, free, currentIteration, textTaskStatement, isTransition, textSaved, handleSkip }, ref) => {
-
-    console.log('ResetAndNotworkInput received uuid:', uuid); // Debug log
-    console.log('ResetAndNotworkInput currentIteration:', currentIteration); // Debug log
+    const navigateOrSkip = () => {
+        if (taskId === 11) {
+            setIsMaxIteration(true);
+            const currentUuid = new URLSearchParams(window.location.search).get('uuid');
+            navigate(`/free?uuid=${currentUuid}&taskid=99&iteration=0`);
+            return;
+        }
+        else {
+            handleSkip();
+            setIsMaxIteration(false);
+        }
+    }
 
     return (
         <Box sx={{
@@ -22,7 +44,7 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
             maxWidth: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' }
 
         }}>
-            <Button
+            {/* <Button
                 variant="contained"
                 color="white"
                 sx={{
@@ -31,13 +53,14 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
             >
                 Reset
 
-            </Button>
+            </Button> */}
             <Button
                 variant="contained"
                 color="white"
-                onClick={handleSkip}
+                onClick={navigateOrSkip}
+                disabled={isTransition || (effectiveIteration <= 3 && tutorial) || tutorial}
             >
-                Skip
+                Skip and go to next task.
             </Button>
         </Box>
     );

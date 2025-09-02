@@ -1,5 +1,6 @@
 
 import * as React from 'react';
+import { useState } from 'react';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -12,12 +13,11 @@ export function ConfirmDialog(props) {
   const { uuid } = props;
   const { currentIteration } = props;
   const navigate = useNavigate();
+  const maxIterationTutorial = 2;
 
   const handleTutorialDone = () => {
-    navigate('/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0');
+    navigate('/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=1&iteration=0');
   };
-
-  //window.location.href = '/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0';
 
   const handleConfirm = () => {
     if (tutorial) {
@@ -30,17 +30,19 @@ export function ConfirmDialog(props) {
   return (
     <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
       <DialogContent>
-        {!tutorial &&
-          { confirmSatisfiedQuesion }
-        }
+        {!tutorial && (
+          <p>{confirmSatisfiedQuesion}</p>
+        )}
         {tutorial && (
           <p>TUTORIAL FINISHED! 🥳 You got it  - The study tasks will follow on the next page! 😊</p>
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => props.cancel()} style={{ fontWeight: "bold", color: "#757578ff" }}>
-          {confirmSatisfiedButtonCancel}
-        </Button>
+        {!tutorial &&
+          <Button onClick={() => props.cancel()} style={{ fontWeight: "bold", color: "#757578ff" }}>
+            {confirmSatisfiedButtonCancel}
+          </Button>
+        }
         <Button onClick={handleConfirm} style={{ fontWeight: "bold", color: "#3a08fff" }}>
           {confirmSatisfiedButtonConfirm}
         </Button>
@@ -71,23 +73,26 @@ export function DoneDialog(props) {
   )
 }
 
-export function ClickIamSatisfiedDialog(props) {
-  const { uuid, taskid, iteration, tutorial } = props;
+export function ClickIamSatisfiedButtoDialog(props) {
 
-  const handleConfirm = () => {
-    props.cancel(); // Close the dialog
+  const handleClose = () => {
+    props.cancel();
+    if (props.onEnoughTrials) {
+      props.onEnoughTrials(true);
+    }
   };
 
   return (
     <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
       <DialogContent>
-        <p> Next click the I am satisfied button to finish the example task. Exit this dialog by clicking the cancel button.</p>
+        <p> Nice, you got it! 😊 Now click the I am satisfied button to finish a task. Exit this dialog by clicking the close button.</p>
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => props.cancel()} style={{ fontWeight: "bold", color: "#757578ff" }}>
-          {confirmSatisfiedButtonCancel}
+        <Button onClick={handleClose} style={{ fontWeight: "bold" }}>
+          Close
         </Button>
       </DialogActions>
     </Dialog>
   )
 }
+

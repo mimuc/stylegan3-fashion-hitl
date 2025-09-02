@@ -2,7 +2,7 @@ import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'rea
 import { Button, Typography, Box } from '@mui/material';
 import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
-import { ConfirmDialog, DoneDialog, ClickIamSatisfiedDialog } from './Dialogs';
+import { ConfirmDialog, DoneDialog, ClickIamSatisfiedButtoDialog } from './Dialogs';
 import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
@@ -24,19 +24,14 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
   const [hasSubmitted, setHasSubmitted] = useState(true);
   const [isSatisfied, setIsSatisfied] = useState(false);
   const [isAddRatings, setIsAddRatings] = useState(true);
-  const [hasProvidedFeedback, setHasProvidedFeedback] = useState(false); // Track if user has provided any feedback
-  const [finishTutorialCount, setFinishTutorialCount] = useState(0);
+  const [hasProvidedFeedback, setHasProvidedFeedback] = useState(false); // Track if user has provided any feedbac
   const [clickIamSatisfiedDialog, setClickIamSatisfiedDialog] = useState(false);
   const [tutorialCompleted, setTutorialCompleted] = useState(false);
+  const [isEnoughTrials, setIsEnoughTrials] = useState(false); // Track if enough trials in tutorial
 
-  const maxTutorialCount = 8;
 
-  useEffect(() => {
-    if (!tutorial) {
-      setFinishTutorialCount(0);
 
-    }
-  }, [tutorial]);
+
 
   useEffect(() => {
     if (hasChanged) {
@@ -46,6 +41,13 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
       setIsAddRatings(true);
     }
   }, [hasChanged]);
+
+  
+  useEffect(() => {
+    if (tutorial && currentIteration >= 2 && !isEnoughTrials) {
+      setClickIamSatisfiedDialog(true);
+    }
+  }, [tutorial, currentIteration, isEnoughTrials]);
 
   useImperativeHandle(ref, () => ({
     resetSliderPositionToDefault() {
@@ -121,32 +123,17 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         alignItems: 'center'
       }}>
         <Button
-          style={{ backgroundColor: !hasChanged || isTransition || (free && !textSaved) || (hasChanged && tutorial && tutorialCompleted) ? '#757578ff' : '#33a08fff', color: 'white' }}
+          style={{ backgroundColor: !hasChanged || isTransition || (free && !textSaved) || (tutorial && isEnoughTrials) ? '#757578ff' : '#33a08fff', color: 'white' }}
           onClick={() => {
-            if (tutorial) {
-              setHasSubmitted(true);
-              setFinishTutorialCount(finishTutorialCount + 1);
-              if (finishTutorialCount >= maxTutorialCount - 1) {
-                setClickIamSatisfiedDialog(true);
-                setTutorialCompleted(true);
-
-              }
-              setHasProvidedFeedback(true);
-              if (onSubmitRating) {
-                onSubmitRating();
-
-              }
-            } else {
-              // Non-tutorial mode (rating component)
-              setHasSubmitted(true);
-              setHasProvidedFeedback(true);
-              if (onSubmitRating) {
-                onSubmitRating();
-              }
+            setHasSubmitted(true);
+            setHasProvidedFeedback(true);
+            if (onSubmitRating) {
+              onSubmitRating();
             }
-          }}
+          }
+          }
           variant="contained"
-          disabled={!hasChanged || isTransition || (free && !textSaved) || (hasChanged && tutorial && tutorialCompleted)}
+          disabled={!hasChanged || isTransition || (free && !textSaved) || (tutorial && isEnoughTrials)}
           sx={{
             fontSize: { xs: '0.8rem', sm: '0.875rem' },
             padding: { xs: '8px 16px', sm: '6px 16px' },
@@ -216,7 +203,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         cancel={() => {
           setSatisfyDialog(false);
           if (tutorial) {
-            setIsSatisfied(false); // Reset tutorial state if cancelled
+            setIsSatisfied(false);
           }
         }}
         confirm={() => {
@@ -243,12 +230,12 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         taskid={taskid}
         iteration={iteration}
       />
-      <ClickIamSatisfiedDialog
+      <ClickIamSatisfiedButtoDialog
         open={clickIamSatisfiedDialog}
         cancel={() => {
           setClickIamSatisfiedDialog(false);
-          setFinishTutorialCount(0); // Tutorial count zurücksetzen
         }}
+        onEnoughTrials={setIsEnoughTrials}
         tutorial={tutorial}
         uuid={uuid}
         taskid={taskid}

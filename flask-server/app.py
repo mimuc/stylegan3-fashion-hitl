@@ -7,11 +7,12 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit
 import uuid
+from config import IMAGES_PER_ITERATION
 
 import latent_manipulation_interface
 # import eeg_ratings
 
-from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir
+from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy
 
 app = Flask(__name__)
 
@@ -94,7 +95,8 @@ def create_task():
     if not uuid:
         return jsonify({"status": "error", "message": "UUID is required"}), 200
 
-    user_data_dir = get_user_data_dir(uuid)
+    # For create_task, use legacy approach as we don't know the task_id yet
+    user_data_dir = get_user_data_dir_legacy(uuid)
     app.logger.info(f"Task file directory: {user_data_dir}")
     all_task_files = [f for f in os.listdir(user_data_dir) if f.startswith(task_RATINGS_PREFIX) and f.endswith(task_RATINGS_SUFFIX)]
     app.logger.info(f"Available task files: {all_task_files}")
@@ -261,12 +263,12 @@ def ratings():
     print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert. Ratings count: {len(indices)}")
 
     # Nur neue Iteration starten, wenn man sich gerade in der höchsten Iteration befindet
-    if iteration == max_iteration and len(indices) >= 4:
+    if iteration == max_iteration and len(indices) >= IMAGES_PER_ITERATION:
         next_iteration = iteration + 1
         next_iteration_key = f"it{next_iteration}"
 
         if next_iteration_key not in task_ratings:
-            print(f"4 Bewertungen erreicht in Iteration {iteration} – starte Iteration {next_iteration}")
+            print(f"{IMAGES_PER_ITERATION} Bewertungen erreicht in Iteration {iteration} – starte Iteration {next_iteration}")
             
             new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, next_iteration)
  
@@ -288,8 +290,8 @@ def ratings():
             save_task_ratings(uuid, task_id, task_ratings)
     
     # Prüfen, ob zur höchsten Iteration navigiert werden soll
-    # (wenn aktuelle Iteration nicht die höchste ist und gerade 4 Bewertungen erreicht wurden)
-    if iteration < max_iteration and len(indices) >= 4 and previous_ratings_count < 4:
+    # (wenn aktuelle Iteration nicht die höchste ist und gerade alle Bewertungen erreicht wurden)
+    if iteration < max_iteration and len(indices) >= IMAGES_PER_ITERATION and previous_ratings_count < IMAGES_PER_ITERATION:
         go_highest_iteration = True
     
     # Navigations-Antwort hinzufügen, wenn nötig
@@ -299,9 +301,9 @@ def ratings():
                 "navigateToHighest": True,
                 "highestIteration": max_iteration
             })
-            print(f"Navigation zur höchsten Iteration {max_iteration} nach 4 Bewertungen in niedrigerer Iteration {iteration}")
+            print(f"Navigation zur höchsten Iteration {max_iteration} nach {IMAGES_PER_ITERATION} Bewertungen in niedrigerer Iteration {iteration}")
         else:
-            print(f"Bleibe in Iteration {iteration}, bisher {len(indices)} von 4 Bewertungen")
+            print(f"Bleibe in Iteration {iteration}, bisher {len(indices)} von {IMAGES_PER_ITERATION} Bewertungen")
    
     return jsonify(response_data)
 

@@ -1,0 +1,42 @@
+{
+  "it0": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      60,
+      63,
+      61,
+      66
+    ],
+    "images": [
+      "task0_it0_img0.png",
+      "task0_it0_img1.png",
+      "task0_it0_img2.png",
+      "task0_it0_img3.png"
+    ],
+    "vectors_file": "task0_vectors.npy",
+    "error": "",
+    "decision_time": [
+      1731,
+      797.0000000000005,
+      596,
+      762
+    ]
+  },
+  "it1": {
+    "index": [],
+    "rating": [],
+    "decision_time": [],
+    "images": [
+      "task0_it1_img0.png",
+      "task0_it1_img1.png",
+      "task0_it1_img2.png",
+      "task0_it1_img3.png"
+    ],
+    "vectors_file": "task0_vectors.npy"
+  }
+}

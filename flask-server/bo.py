@@ -5,166 +5,143 @@ from botorch.models import SingleTaskGP
 from botorch.fit import fit_gpytorch_mll
 from gpytorch.mlls import ExactMarginalLogLikelihood
 from botorch.optim import optimize_acqf
-
-#from botorch.acquisition.monte_carlo import qNoisyExpectedImprovement
-# qNoisyExpectedImprovement has known numerical issues that lead to suboptimal optimization performance. It is strongly recommended to simply replace qNoisyExpectedImprovement --> qLogNoisyExpectedImprovement instead, which fixes the issues and has the same API. See https://arxiv.org/abs/2310.20708 for details.
 from botorch.acquisition.logei import qLogNoisyExpectedImprovement
-
 from botorch.sampling import SobolQMCNormalSampler
 from botorch.models.transforms import Normalize, Standardize
 from utils import get_vectors_and_ratings
+from config import IMAGES_PER_ITERATION, WORK_IN_W_SPACE, W_DIM, Z_DIM
 
 import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-def optimize(uuid, taskId, z_dim, num_return: int = 4, decay_rate=None):
+def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATION, decay_rate=None):
     """
     Optimize the latent space for a given task.
-
-    Parameters
-    ----------
-    uuid: str
-        The UUID of the user.
-    taskId: int
-        The ID of the task to optimize.
-    z_dim: int
-        The dimensionality of the latent space.
-    num_return: int
-        The number of optimized latent vectors to return.
-
-    Returns:
-    -------
-        A list of optimized latent vectors.
+    Ratings werden automatisch auf [0,1] normalisiert.
+    
+    Args:
+        uuid: User identifier
+        taskId: Task identifier
+        latent_dim: Latent dimension (W_DIM for w-space, Z_DIM for z-space)
+        num_return: Number of latent vectors to return
+        decay_rate: Decay rate for temporal weighting
     """
-
-    # load data 
+    
+    # Use appropriate latent dimension
+    if latent_dim is None:
+        latent_dim = W_DIM if WORK_IN_W_SPACE else Z_DIM
+    
+    # --- Load data ---
     task_data = get_vectors_and_ratings(uuid, taskId)
+    if task_data is None:
+        logger.error(f"Task data is None for uuid {uuid}, taskId {taskId}")
+        return []
+    
     lstVectors = task_data.get("vectors")
     task_ratings = task_data.get("rating")
 
-    logger.info(f"Len Vectors: {len(lstVectors) if lstVectors is not None else 0}, Len Ratings: {len(task_ratings) if task_ratings is not None else 0}")
-
-    if task_ratings is None or lstVectors is None:
-        logger.error(f"Task ratings or lstVectors are None")
+    if lstVectors is None or task_ratings is None:
+        logger.error("Task ratings or vectors are None")
         return []
 
     if len(lstVectors) != len(task_ratings):
-        logger.error(f"lstVectors and ratings length mismatch: {len(lstVectors)} vs {len(task_ratings)}")
+        logger.error(f"Length mismatch: {len(lstVectors)} vectors vs {len(task_ratings)} ratings")
         return []
 
-    # fit form (N,1,D)->(N,D), code is expecting it to not have one dummy dimension
-    if hasattr(lstVectors, 'shape') and len(lstVectors.shape) == 3 and lstVectors.shape[1] == 1:
-        lstVectors = lstVectors.reshape(lstVectors.shape[0], lstVectors.shape[2])
+    # --- Clean vectors and ratings ---
+    vectors_clean = []
+    ratings_clean = []
+    for vec, rating in zip(lstVectors, task_ratings):
+        try:
+            val = float(rating)
+            vec_np = np.array(vec).flatten()
+            if vec_np.shape[-1] != latent_dim:
+                logger.error(f"Vector shape mismatch: {vec_np.shape[-1]} vs {latent_dim}")
+                continue
+            vectors_clean.append(torch.tensor(vec_np, dtype=torch.double))
+            ratings_clean.append(val)
+        except:
+            continue
 
-    # new pairs to avoid duplicates and errors
-    lstVectorsTensor = []
-    for idx, rating_value in enumerate(task_ratings):
-        if rating_value is not None and rating_value != "NaN":
-            vec = np.array(lstVectors[idx]).flatten()
-            if vec.shape[-1] != z_dim:
-                logger.error(f"Vector shape mismatch: {vec.shape[-1]} vs {z_dim}")
-                return []
-            
-            tvec = torch.tensor(vec, dtype=torch.double)
-            lstVectorsTensor.append(tvec)
-
-    #Check for the amount of existing vectors - ensure all 4 ratings are present for robust optimization
-    if len(lstVectorsTensor) < 4:
-        logger.warning(f"Not enough samples for optimization: {len(lstVectorsTensor)} (need 4 for complete iteration)")
+    if len(vectors_clean) < IMAGES_PER_ITERATION:
+        logger.warning(f"Not enough valid samples for optimization: {len(vectors_clean)}")
         return []
 
-  
-    logger.info(f"Starting optimization with {len(lstVectorsTensor)} rated samples")
-
-    train_x = torch.stack(lstVectorsTensor)
-    train_y = torch.tensor(task_ratings, dtype=torch.double).unsqueeze(-1)
-
-    #### Dynamic bounds - with good ratings search controlled/conservative, with bad ratings very explorative ####
-    best_rating = float(torch.max(train_y)) # Find highest rating 
-    if best_rating >= 9.0:
-        std_factor = 1.0     
-    elif best_rating >= 7.5:
-        std_factor = 4.0     
-    elif best_rating >= 5.0:
-        std_factor = 18.0     
-    # elif best_rating >= 2.5:
-    #     std_factor = 35.0    
+    train_x = torch.stack(vectors_clean)
+    
+    # --- Ratings Normalisierung auf [0,1] ---
+    y_min, y_max = min(ratings_clean), max(ratings_clean)
+    if y_max == y_min:
+        normalized_y = [0.5 for _ in ratings_clean]
     else:
-        std_factor = 40.0    
+        normalized_y = [(r - y_min) / (y_max - y_min) for r in ratings_clean]
+    train_y = torch.tensor(normalized_y, dtype=torch.double).unsqueeze(-1)
+
+    logger.info(f"Starting optimization with {len(train_x)} samples, ratings normalized [0,1]")
+
+    # --- Dynamic bounds ---
+    best_rating = max(normalized_y)
+    if best_rating >= 0.9:
+        std_factor = 1.0
+    elif best_rating >= 0.75:
+        std_factor = 4.0
+    elif best_rating >= 0.5:
+        std_factor = 18.0
+    else:
+        std_factor = 40.0
 
     x_std = train_x.std(dim=0, unbiased=False)
-    adaptive_fallback = std_factor * 0.8  # increased to 0.8 for more exploration
+    adaptive_fallback = std_factor * 0.8
     x_std[x_std == 0] = adaptive_fallback
     x_min = train_x.min(dim=0)[0] - std_factor * x_std
     x_max = train_x.max(dim=0)[0] + std_factor * x_std
     bounds = torch.stack([x_min, x_max])
 
-    logger.info(f"train_x: {train_x.shape}, train_y: {train_y.shape}")
-
-
-    #### Decay - for weighting newer samples higher, to adapt to changing user preferences ####
-    if (decay_rate == None):
-        model = SingleTaskGP(train_x, train_y, input_transform=Normalize(d=train_x.shape[1]), outcome_transform=Standardize(m=1))
-    else:
-        max_iterration = train_x.shape[0] // 4
-        iterrations = []
-        for i in range(max_iterration):
-            for j in range(4):
-                iterrations.append(i)
-
-        iterrations = np.array(iterrations)
-
-        ages = max_iterration - iterrations
-        ages = torch.Tensor(ages)
-
-    
-        decay_rate = np.clip(decay_rate, min=0)
-        decay_rate
-
-        weights = torch.exp(-decay_rate * ages)      # newer ~ 1.0, older ~ 0
-        min_var, max_var = 1e-6, 1e-1         # tune to your y-scale
-        train_Yvar = (min_var + (1 - weights) * (max_var - min_var)).unsqueeze(-1)
-        # Normalize for: 1e-6  (effectively noiseless)   … up to maybe 0.1–0.5 for very noisy/old points
-        train_Yvar = train_Yvar - train_Yvar.min()
-        train_Yvar = train_Yvar + 1e-6 
-        # Fix dtype mismatch - ensure all tensors are float64
-        train_Yvar = train_Yvar.double()
-
-        model = SingleTaskGP(train_x,
-                             train_y,
-                             train_Yvar=train_Yvar, 
+    # --- Build GP model ---
+    if decay_rate is None:
+        model = SingleTaskGP(train_x, train_y,
                              input_transform=Normalize(d=train_x.shape[1]),
                              outcome_transform=Standardize(m=1))
-       
+    else:
+        # Optional: decay weighting older samples
+        max_iter = train_x.shape[0] // IMAGES_PER_ITERATION
+        iters = np.repeat(np.arange(max_iter), IMAGES_PER_ITERATION)
+        ages = max_iter - torch.tensor(iters, dtype=torch.double)
+        weights = torch.exp(-decay_rate * ages)
+        min_var, max_var = 1e-6, 1e-1
+        train_Yvar = (min_var + (1 - weights) * (max_var - min_var)).unsqueeze(-1).double()
+        model = SingleTaskGP(train_x, train_y, train_Yvar=train_Yvar,
+                             input_transform=Normalize(d=train_x.shape[1]),
+                             outcome_transform=Standardize(m=1))
 
-    # fit
+    # --- Fit GP ---
     mll = ExactMarginalLogLikelihood(model.likelihood, model)
-    fit_gpytorch_mll(mll)
+    try:
+        fit_gpytorch_mll(mll)
+    except Exception as e:
+        logger.error(f"GP fitting failed: {e}")
+        return []
 
-    # Acquisition Function
+    # --- Acquisition function ---
     sampler = SobolQMCNormalSampler(torch.Size([128]))
     acq_function = qLogNoisyExpectedImprovement(model=model, X_baseline=train_x, sampler=sampler)
 
-    # Optimierung
-    candidates, _ = optimize_acqf(
-        acq_function=acq_function,
-        bounds=bounds,
-        q=num_return,
-        num_restarts=10,
-        raw_samples=96,
-        options={"maxiter": 300},
-        sequential=True,
-    )
-    
-    # ca every 3rd iteration insert a random vector, for controlled increase ef exploration 
-    injection_prob = 0.50 if best_rating < 3.0 else 0.30
-    if random.random() < injection_prob:
-        rnd = (torch.rand(z_dim) * (x_max - x_min) + x_min).to(train_x.dtype)
-        # Replace random candidate instead of the potentially best one
-        random_idx = random.randint(0, len(candidates)-2)  
-        candidates[random_idx] = rnd
+    # --- Optimize acquisition ---
+    candidates, _ = optimize_acqf(acq_function=acq_function,
+                                  bounds=bounds,
+                                  q=num_return,
+                                  num_restarts=10,
+                                  raw_samples=96,
+                                  options={"maxiter": 300},
+                                  sequential=True)
 
-    # return best candidates for next iteration
+    # --- Random injection for exploration ---
+    best_rating = max(normalized_y)
+    injection_prob = 0.5 if best_rating < 0.3 else 0.3
+    if random.random() < injection_prob:
+        rnd = (torch.rand(latent_dim) * (x_max - x_min) + x_min).to(train_x.dtype)
+        random_idx = random.randint(0, len(candidates) - 1)
+        candidates[random_idx] = rnd    # --- Return as numpy ---
     result = [c.detach().numpy()[np.newaxis, :] for c in candidates]
     return result

@@ -1,0 +1,69 @@
+{
+  "it0": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      55,
+      60,
+      64,
+      59
+    ],
+    "images": [
+      "task0_it0_img0.png",
+      "task0_it0_img1.png",
+      "task0_it0_img2.png",
+      "task0_it0_img3.png"
+    ],
+    "vectors_file": "task0_vectors.npy",
+    "error": "",
+    "decision_time": [
+      1908.7000000029802,
+      901.7000000029802,
+      1113.7999999970198,
+      1661.8999999985099
+    ]
+  },
+  "it1": {
+    "index": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rating": [
+      30,
+      31,
+      28,
+      6
+    ],
+    "decision_time": [
+      2245.7999999970198,
+      1550.1000000014901,
+      1461.6000000014901,
+      1603
+    ],
+    "images": [
+      "task0_it1_img0.png",
+      "task0_it1_img1.png",
+      "task0_it1_img2.png",
+      "task0_it1_img3.png"
+    ],
+    "vectors_file": "task0_vectors.npy"
+  },
+  "it2": {
+    "index": [],
+    "rating": [],
+    "decision_time": [],
+    "images": [
+      "task0_it2_img0.png",
+      "task0_it2_img1.png",
+      "task0_it2_img2.png",
+      "task0_it2_img3.png"
+    ],
+    "vectors_file": "task0_vectors.npy"
+  }
+}

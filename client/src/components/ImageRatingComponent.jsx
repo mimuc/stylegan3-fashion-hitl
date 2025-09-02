@@ -29,6 +29,24 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
 
     const [showInitialImage, setShowInitialImage] = useState(true);
 
+    // Enforce correct task IDs for tutorial and rating modes
+    useEffect(() => {
+        if (!uuid) return;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentTaskId = urlParams.get('taskid');
+        const shouldUpdateTaskId = tutorial
+            ? currentTaskId !== '0'
+            : !free && (currentTaskId === '0' || currentTaskId === null);
+
+        if (shouldUpdateTaskId) {
+            const newTaskId = tutorial ? 0 : 1;
+            setTaskId(newTaskId);
+            localStorage.setItem('currentTaskId', newTaskId.toString());
+            setTaskAndIteration(newTaskId, 0);
+        }
+    }, [tutorial, free, uuid, setTaskId, setTaskAndIteration]);
+
     /** 
      * Handles changes to the "satisfied" state for the task.
      *
@@ -62,6 +80,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
     const handleSkip = async () => {
         try {
             // First, skip the current task (adds the discontinued flag)
+
             await skipTask(uuid, taskId);
 
             // Then create a new task (just like handleSatisfyChange)
@@ -89,9 +108,6 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                 // Reset frontend state first
                 resetAllTaskData();
                 console.log('Frontend state reset complete');
-
-                // Delete backend data (add await)
-                console.log('Calling deleteAllTasks...');
                 const deleteResult = await deleteAllTasks();
                 console.log('deleteAllTasks result:', deleteResult);
 

@@ -12,9 +12,9 @@ const Welcome = ({ debugging }) => {
   useEffect(() => {
     messageRef.current = message;
   }, [message]);
-
+  const navigate = useNavigate();
   const handleStart = () => {
-    handleDebugTutorial();
+    navigate('/tutorial?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=-1&iteration=0');
   };
 
   const handleDebugTutorial = () => {

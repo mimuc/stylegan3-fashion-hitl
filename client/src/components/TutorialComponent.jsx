@@ -3,10 +3,7 @@ import { Button, Typography, Box } from '@mui/material';
 import ImageRatingComponent from './ImageRatingComponent';
 import { tutorialText } from '../locales/en';
 
-const Tutorial = () => {
-
-
-  
+const Tutorial = ({ uuid, debugging }) => {
 
   return (
     <div className='main rating-page'>
@@ -25,7 +22,7 @@ const Tutorial = () => {
         </Typography>
       </Box>
       <Box sx={{ marginTop: { sm: '-50px', lg: '-100px' } }}>
-        <ImageRatingComponent uuid={"tutorial-uuid"} timer={false} debugging={false} tutorial={true} />
+        <ImageRatingComponent uuid={uuid} timer={false} debugging={debugging} tutorial={true} />
       </Box>
     </div>
   );
