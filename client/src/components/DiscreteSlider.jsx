@@ -33,8 +33,9 @@ export default function DiscreteSlider({
         {...rest}
       />
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <TinyText>{textRatingAgree}</TinyText>
-        <TinyText>{textRatingDisagree}</TinyText>
+        <TinyText>Very different</TinyText>
+        <TinyText>Pretty similar</TinyText>
+        <TinyText>Almost identical</TinyText>
       </Box>
     </Box>
   );

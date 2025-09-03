@@ -6,6 +6,7 @@ import { useFooter } from "../FooterContext";
 import { submitRating, getTaskData, getInitialImages, getTaskImages } from './api';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
+import { CONFIG } from '../../config';
 
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
@@ -113,7 +114,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 decision_time_ms: decisionTimeMs,
             };
             console.log("[handleSubmitRating]", tempRatingData);
-            if (currentImageIndex === 3) {
+            if (currentImageIndex === CONFIG.IMAGES_PER_ITERATION - 1) {
                 setIsTransition(true);
             }
 
@@ -136,7 +137,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
 
 
-            if (currentImageIndex === 3) {
+            if (currentImageIndex === CONFIG.IMAGES_PER_ITERATION - 1) {
 
                 console.log('[IterateController] Setting iteration loading to true');
                 setIsTransition(true);

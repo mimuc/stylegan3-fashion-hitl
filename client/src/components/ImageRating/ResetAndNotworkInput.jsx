@@ -58,7 +58,7 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
                 variant="contained"
                 color="white"
                 onClick={navigateOrSkip}
-                disabled={isTransition || (effectiveIteration <= 3 && tutorial) || tutorial}
+                disabled={isTransition || (effectiveIteration <= 3) || tutorial}
             >
                 Skip and go to next task.
             </Button>

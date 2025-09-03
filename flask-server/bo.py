@@ -28,11 +28,11 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
         decay_rate: Decay rate for temporal weighting
     """
     
-    # Use appropriate latent dimension
+ 
     if latent_dim is None:
         latent_dim = W_DIM if WORK_IN_W_SPACE else Z_DIM
     
-    # --- Load data ---
+
     task_data = get_vectors_and_ratings(uuid, taskId)
     if task_data is None:
         logger.error(f"Task data is None for uuid {uuid}, taskId {taskId}")
@@ -49,7 +49,7 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
         logger.error(f"Length mismatch: {len(lstVectors)} vectors vs {len(task_ratings)} ratings")
         return []
 
-    # --- Clean vectors and ratings ---
+    # Clean vectors and ratings
     vectors_clean = []
     ratings_clean = []
     for vec, rating in zip(lstVectors, task_ratings):
@@ -70,7 +70,7 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
 
     train_x = torch.stack(vectors_clean)
     
-    # --- Ratings Normalisierung auf [0,1] ---
+    # Normaize Ratings to [0,1] 
     y_min, y_max = min(ratings_clean), max(ratings_clean)
     if y_max == y_min:
         normalized_y = [0.5 for _ in ratings_clean]
@@ -80,31 +80,57 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
 
     logger.info(f"Starting optimization with {len(train_x)} samples, ratings normalized [0,1]")
 
-    # --- Dynamic bounds ---
-    best_rating = max(normalized_y)
-    if best_rating >= 0.9:
-        std_factor = 1.0
-    elif best_rating >= 0.75:
-        std_factor = 4.0
-    elif best_rating >= 0.5:
-        std_factor = 18.0
-    else:
-        std_factor = 40.0
+      
+    best_rating = max(normalized_y)  # normalized_y in [0,1]
 
+    if best_rating >= 0.9:
+        std_factor = 1.0     
+    elif best_rating >= 0.75:
+        std_factor = 4.0     
+    elif best_rating >= 0.5:
+        std_factor = 18.0     
+    # elif best_rating >= 0.25:
+    #     std_factor = 35.0    
+    else:
+        std_factor = 40.0   # max
+
+    # # (5%-95%) -> ignore outliers
+    # q_low, q_high = 5, 95
+    # x_min = torch.quantile(train_x, q_low/100, dim=0)
+    # x_max = torch.quantile(train_x, q_high/100, dim=0)
+
+    # # Use std_factor * std for exploration
+    # x_std = train_x.std(dim=0, unbiased=False)
+    # x_min = x_min - std_factor * x_std
+    # x_max = x_max + std_factor * x_std
+
+    # # Clipping auf good dim space
+    # latent_clip = 3.0
+    # x_min = torch.clamp(x_min, -latent_clip, latent_clip)
+    # x_max = torch.clamp(x_max, -latent_clip, latent_clip)
+
+    # # Stack für optimize_acqf
+    # bounds = torch.stack([x_min, x_max])
+
+    # logger.info(f"Bounds set: min {x_min[:5]}..., max {x_max[:5]}..., std_factor={std_factor}")
+    
     x_std = train_x.std(dim=0, unbiased=False)
-    adaptive_fallback = std_factor * 0.8
+    adaptive_fallback = std_factor * 0.8  # increased to 0.8 for more exploration
     x_std[x_std == 0] = adaptive_fallback
     x_min = train_x.min(dim=0)[0] - std_factor * x_std
     x_max = train_x.max(dim=0)[0] + std_factor * x_std
     bounds = torch.stack([x_min, x_max])
 
-    # --- Build GP model ---
+    logger.info(f"train_x: {train_x.shape}, train_y: {train_y.shape}")
+    
+
+    # GP model
     if decay_rate is None:
         model = SingleTaskGP(train_x, train_y,
                              input_transform=Normalize(d=train_x.shape[1]),
                              outcome_transform=Standardize(m=1))
     else:
-        # Optional: decay weighting older samples
+        # decay weighting older samples
         max_iter = train_x.shape[0] // IMAGES_PER_ITERATION
         iters = np.repeat(np.arange(max_iter), IMAGES_PER_ITERATION)
         ages = max_iter - torch.tensor(iters, dtype=torch.double)
@@ -115,7 +141,7 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
                              input_transform=Normalize(d=train_x.shape[1]),
                              outcome_transform=Standardize(m=1))
 
-    # --- Fit GP ---
+    # Fit GP 
     mll = ExactMarginalLogLikelihood(model.likelihood, model)
     try:
         fit_gpytorch_mll(mll)
@@ -123,11 +149,11 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
         logger.error(f"GP fitting failed: {e}")
         return []
 
-    # --- Acquisition function ---
+    # Acquisition function
     sampler = SobolQMCNormalSampler(torch.Size([128]))
     acq_function = qLogNoisyExpectedImprovement(model=model, X_baseline=train_x, sampler=sampler)
 
-    # --- Optimize acquisition ---
+    # Optimize acquisition
     candidates, _ = optimize_acqf(acq_function=acq_function,
                                   bounds=bounds,
                                   q=num_return,
@@ -136,12 +162,13 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
                                   options={"maxiter": 300},
                                   sequential=True)
 
-    # --- Random injection for exploration ---
+    # Random injection
     best_rating = max(normalized_y)
     injection_prob = 0.5 if best_rating < 0.3 else 0.3
     if random.random() < injection_prob:
         rnd = (torch.rand(latent_dim) * (x_max - x_min) + x_min).to(train_x.dtype)
         random_idx = random.randint(0, len(candidates) - 1)
-        candidates[random_idx] = rnd    # --- Return as numpy ---
+        candidates[random_idx] = rnd    # Return as numpy 
+        
     result = [c.detach().numpy()[np.newaxis, :] for c in candidates]
     return result
