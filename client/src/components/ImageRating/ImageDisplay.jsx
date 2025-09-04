@@ -91,9 +91,14 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
       flexDirection: 'column',
       // alignItems: 'center'
     }}>
-      <Box sx={{ position: 'relative', width: '100%' }}>
+      <Box sx={{
+        width: '100%',
+        display: 'flex',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 }
+      }}>
         <Typography variant="h6" sx={{
-          mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 },
           fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
           textAlign: 'left',
           fontFamily: 'Arial, sans-serif',
@@ -101,17 +106,15 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
         }}>
           {textNewDress}
         </Typography>
-        {!tutorial || !free && (
-          <Typography variant="body2" sx={{
-            position: 'absolute',
-            top: 0,
-            right: 0,
-            fontSize: { xs: '0.8rem', sm: '0.9rem' },
-            color: 'text.secondary',
-            fontWeight: 'bold'
-          }}>
-            You are in Loop: {currentIteration}
-          </Typography>)}
+        <Typography variant="h6" sx={{
+          fontSize: { xs: '1rem', sm: '0.9rem', md: '0.9rem', lg: '0.9rem' },
+          textAlign: 'right',
+          fontFamily: 'Arial, sans-serif',
+          fontWeight: 'bold',
+          color: 'text.secondary'
+        }}>
+          Loop: {currentIteration}
+        </Typography>
       </Box>
 
       <Box sx={{

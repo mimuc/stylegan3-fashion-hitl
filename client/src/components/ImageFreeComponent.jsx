@@ -58,9 +58,9 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
         if (!satisfied) {
             return;
         }
-    // Do not create a new task after finishing free mode (task 13 is last)
-    // Done dialog is shown by RatingInput; nothing else to do here
-    showMessage("Completed", "Free task marked as done. No further images will be generated.", "info");
+        // Do not create a new task after finishing free mode (task 13 is last)
+        // Done dialog is shown by RatingInput; nothing else to do here
+        showMessage("Completed", "Free task marked as done. No further images will be generated.", "info");
     };
 
     // Reset tasks

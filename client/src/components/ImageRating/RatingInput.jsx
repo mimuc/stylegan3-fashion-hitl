@@ -116,7 +116,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         display: 'flex',
         justifyContent: 'center',
         gap: { xs: '8px', sm: '10px' },
-        marginTop: '10px',
+        marginTop: '37px',
         flexDirection: { xs: 'column', sm: 'row' },
         alignItems: 'center'
       }}>

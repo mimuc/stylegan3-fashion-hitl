@@ -32,7 +32,7 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
     return (
         <Box sx={{
             display: 'block',
-            marginTop: { xs: '2rem', sm: '2rem', lg: '3rem' },
+            marginTop: { xs: '1rem', sm: '2rem', lg: '1rem' },
             textAlign: 'center',
             fontSize: 'small',
             padding: { xs: '10px', sm: '10px', lg: '15px' },
@@ -54,7 +54,7 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
                 variant="contained"
                 color="white"
                 onClick={navigateOrSkip}
-                // disabled={isTransition || (effectiveIteration <= 3) || tutorial}
+                disabled={isTransition || (effectiveIteration <= 3) || tutorial}
             >
                 Skip and go to next task.
             </Button>

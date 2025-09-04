@@ -71,8 +71,8 @@ export const confirmSatisfiedQuesion = "Are you sure you are satisfied with the 
 export const confirmSatisfiedButtonCancel = "Cancel";
 export const confirmSatisfiedButtonConfirm = "Confirm";
 
-export const textTaskStatementTarget = "How similar is the target dress to the newly generated dress?";
-export const textTaskStatementFree = "How similar is the generated dress to the envisioned dress described in your text?";
+export const textTaskStatementTarget = "How similar is the newly generated dress to the target dress ?";
+export const textTaskStatementFree = "How similar is the newly generated dress to the envisioned dress described in your text?";
 
 
 export const textRatingAgree = "Strongly Agree";
