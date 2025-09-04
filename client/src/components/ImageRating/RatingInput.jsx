@@ -30,9 +30,6 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
   const [isEnoughTrials, setIsEnoughTrials] = useState(false); // Track if enough trials in tutorial
 
 
-
-
-
   useEffect(() => {
     if (hasChanged) {
       setIsAddRatings(false);
@@ -42,7 +39,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
     }
   }, [hasChanged]);
 
-  
+
   useEffect(() => {
     if (tutorial && currentIteration >= 2 && !isEnoughTrials) {
       setClickIamSatisfiedDialog(true);
@@ -90,7 +87,8 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         mb: { xs: 1, sm: 1.5, lg: 2 },
         fontSize: { xs: '0.8rem', sm: '0.85rem', md: '0.9rem', lg: '1rem' },
         lineHeight: 1.4,
-        textAlign: 'justify'
+        textAlign: 'center',
+        marginBottom: 2,
       }}>
         {textTaskStatement}
       </Typography>
@@ -208,10 +206,11 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         }}
         confirm={() => {
           setSatisfyDialog(false);
+          // Always notify parent so backend can mark the task satisfied
+          onSatisfyChange(true);
+          // In free mode, also show the completion dialog
           if (free) {
             setYourDoneDialog(true);
-          } else {
-            onSatisfyChange(true);
           }
         }}
         disabled={false}

@@ -10,10 +10,20 @@ from botorch.sampling import SobolQMCNormalSampler
 from botorch.models.transforms import Normalize, Standardize
 from utils import get_vectors_and_ratings
 from config import IMAGES_PER_ITERATION, WORK_IN_W_SPACE, W_DIM, Z_DIM
+from UserScaler import UserScaler
 
 import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Globaler Dictionary um Scaler pro User zu speichern
+_user_scalers = {}
+
+def get_user_scaler(uuid):
+    """Holt oder erstellt UserScaler für einen User"""
+    if uuid not in _user_scalers:
+        _user_scalers[uuid] = UserScaler(window=40, p_low=10, p_high=90, min_span=10)
+    return _user_scalers[uuid]
 
 def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATION, decay_rate=None):
     """
@@ -49,19 +59,28 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
         logger.error(f"Length mismatch: {len(lstVectors)} vectors vs {len(task_ratings)} ratings")
         return []
 
-    # Clean vectors and ratings
+    # --- Clean vectors and normalize ratings with UserScaler ---
     vectors_clean = []
     ratings_clean = []
+    scaler = get_user_scaler(uuid)
+    
     for vec, rating in zip(lstVectors, task_ratings):
         try:
-            val = float(rating)
+            # Normalize raw slider value [0,100] to [0,1] using UserScaler
+            raw_rating = float(rating)
+            normalized_rating, (a, b) = scaler.normalize(raw_rating)
+            
             vec_np = np.array(vec).flatten()
             if vec_np.shape[-1] != latent_dim:
                 logger.error(f"Vector shape mismatch: {vec_np.shape[-1]} vs {latent_dim}")
                 continue
+                
             vectors_clean.append(torch.tensor(vec_np, dtype=torch.double))
-            ratings_clean.append(val)
-        except:
+            ratings_clean.append(normalized_rating)  # Use normalized rating
+            
+            logger.debug(f"Raw rating: {raw_rating} → Normalized: {normalized_rating:.3f} (range: [{a:.1f}, {b:.1f}])")
+        except Exception as e:
+            logger.warning(f"Error processing rating/vector: {e}")
             continue
 
     if len(vectors_clean) < IMAGES_PER_ITERATION:
@@ -70,18 +89,13 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
 
     train_x = torch.stack(vectors_clean)
     
-    # Normaize Ratings to [0,1] 
-    y_min, y_max = min(ratings_clean), max(ratings_clean)
-    if y_max == y_min:
-        normalized_y = [0.5 for _ in ratings_clean]
-    else:
-        normalized_y = [(r - y_min) / (y_max - y_min) for r in ratings_clean]
-    train_y = torch.tensor(normalized_y, dtype=torch.double).unsqueeze(-1)
+    # --- Ratings sind bereits normalisiert auf [0,1] durch UserScaler ---
+    train_y = torch.tensor(ratings_clean, dtype=torch.double).unsqueeze(-1)
 
-    logger.info(f"Starting optimization with {len(train_x)} samples, ratings normalized [0,1]")
+    logger.info(f"Starting optimization with {len(train_x)} samples, ratings normalized by UserScaler")
 
-      
-    best_rating = max(normalized_y)  # normalized_y in [0,1]
+    # --- Dynamic bounds basierend auf UserScaler-normalisierten Ratings ---
+    best_rating = max(ratings_clean)  # Bereits [0,1] durch UserScaler
 
     if best_rating >= 0.9:
         std_factor = 1.0     
@@ -89,8 +103,8 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
         std_factor = 4.0     
     elif best_rating >= 0.5:
         std_factor = 18.0     
-    # elif best_rating >= 0.25:
-    #     std_factor = 35.0    
+    elif best_rating >= 0.25:
+        std_factor = 35.0    
     else:
         std_factor = 40.0   # max
 
@@ -162,8 +176,8 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
                                   options={"maxiter": 300},
                                   sequential=True)
 
-    # Random injection
-    best_rating = max(normalized_y)
+    # Random injection for exploration
+    best_rating = max(ratings_clean)  # Verwende ratings_clean statt normalized_y
     injection_prob = 0.5 if best_rating < 0.3 else 0.3
     if random.random() < injection_prob:
         rnd = (torch.rand(latent_dim) * (x_max - x_min) + x_min).to(train_x.dtype)

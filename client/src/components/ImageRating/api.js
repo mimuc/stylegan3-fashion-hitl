@@ -98,6 +98,15 @@ export const getTaskImages = async (uuid, taskId, iterationNum) => {
     return response.json();
 };
 
+export const markSatisfied = async ({ uuid, taskId, iteration, imageIndex }) => {
+    const response = await fetch(`${API_ENTRY_POINT}task/mark_satisfied`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ uuid, taskId, iteration, imageIndex }),
+    });
+    return response.json();
+};
+
 export const deleteAllTasks = async () => {
     const response = await fetch(`${API_ENTRY_POINT}deleteTaskData`, {
         method: "POST",

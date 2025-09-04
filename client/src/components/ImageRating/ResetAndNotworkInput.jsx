@@ -1,9 +1,5 @@
 import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
 import { Button, Typography, Box } from '@mui/material';
-import DiscreteSlider from '../DiscreteSlider';
-import CheckroomIcon from '@mui/icons-material/Checkroom';
-import { ConfirmDialog, DoneDialog, ClickIamSatisfiedDialog } from './Dialogs';
-import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 import { useNavigate } from "react-router-dom";
 
 const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, tutorial, free, currentIteration, textTaskStatement, isTransition, textSaved, handleSkip, taskId }, ref) => {
@@ -58,7 +54,7 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
                 variant="contained"
                 color="white"
                 onClick={navigateOrSkip}
-                disabled={isTransition || (effectiveIteration <= 3) || tutorial}
+                // disabled={isTransition || (effectiveIteration <= 3) || tutorial}
             >
                 Skip and go to next task.
             </Button>

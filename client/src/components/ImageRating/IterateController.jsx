@@ -3,7 +3,7 @@ import { getInitialImageForTaskId } from './utils';
 import ImageDisplay from './ImageDisplay';
 import RatingInput from './RatingInput';
 import { useFooter } from "../FooterContext";
-import { submitRating, getTaskData, getInitialImages, getTaskImages } from './api';
+import { submitRating, getTaskData, getInitialImages, getTaskImages, markSatisfied } from './api';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { CONFIG } from '../../config';
@@ -26,6 +26,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const [imagesLoaded, setImagesLoaded] = useState(false);
     const [gaveFeedback, setGaveFeedback] = useState(false);
     const [isTransition, setIsTransition] = useState(false);
+    const [isSatisfied, setIsSatisfied] = useState(false);  // Track if user clicked "I am satisfied"
 
 
 
@@ -139,6 +140,13 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
             if (currentImageIndex === CONFIG.IMAGES_PER_ITERATION - 1) {
 
+                // Check if user is satisfied - if so, don't generate new images
+                if (isSatisfied) {
+                    console.log('[IterateController] User is satisfied, stopping optimization');
+                    setIsTransition(false);
+                    return;
+                }
+
                 console.log('[IterateController] Setting iteration loading to true');
                 setIsTransition(true);
                 console.log('[IterateController] isTransition set to TRUE');
@@ -246,7 +254,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
     const loadSpecificTaskIteration = async (taskId, iterationNum) => {
         try {
-            const imageData = await getTaskImages(taskId, iterationNum);
+            const imageData = await getTaskImages(uuid, taskId, iterationNum);
 
             if (imageData.error) {
                 throw new Error(imageData.error);
@@ -314,6 +322,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         resetIndex();
         setIsTransition(false);
         setGaveFeedback(false);
+        setIsSatisfied(false);  // Reset satisfied state for new task
         sliderObjectRef.current?.resetSliderPositionToDefault();
 
         // URL will be updated by useEffect when states change
@@ -344,13 +353,20 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             return;
         }
 
+        // Set satisfied state to stop further optimization
+        setIsSatisfied(true);
+
         // Move the taskId check here
         if (taskId === 11) {
             const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-            navigate(`/free?uuid=${currentUuid}&taskid=99&iteration=0`);
+            navigate(`/free?uuid=${currentUuid}&taskid=13&iteration=0`);
             return;
         }
-
+        try {
+            await markSatisfied({ uuid, taskId, iteration: currentIteration, imageIndex: currentImageIndex });
+        } catch (e) {
+            console.warn('Failed to mark satisfied on server:', e);
+        }
         onSatisfyChange(true);
     };
 

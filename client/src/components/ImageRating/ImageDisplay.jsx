@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { textNewDress } from "../../locales/en";
 
-const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageReady, currentIteration }) => {
+const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageReady, currentIteration, free, tutorial }) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
@@ -91,15 +91,28 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
       flexDirection: 'column',
       // alignItems: 'center'
     }}>
-      <Typography variant="h6" sx={{
-        mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 },
-        fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
-        textAlign: 'left',
-        fontFamily: 'Arial, sans-serif',
-        fontWeight: 'bold'
-      }}>
-        {textNewDress}
-      </Typography>
+      <Box sx={{ position: 'relative', width: '100%' }}>
+        <Typography variant="h6" sx={{
+          mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 },
+          fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
+          textAlign: 'left',
+          fontFamily: 'Arial, sans-serif',
+          fontWeight: 'bold'
+        }}>
+          {textNewDress}
+        </Typography>
+        {!tutorial || !free && (
+          <Typography variant="body2" sx={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            fontSize: { xs: '0.8rem', sm: '0.9rem' },
+            color: 'text.secondary',
+            fontWeight: 'bold'
+          }}>
+            You are in Loop: {currentIteration}
+          </Typography>)}
+      </Box>
 
       <Box sx={{
         width: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },

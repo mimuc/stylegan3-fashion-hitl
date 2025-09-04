@@ -164,7 +164,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                         fontFamily: 'Arial, sans-serif',
                         fontWeight: 'bold'
                     }}>
-                        Study Task: {taskId + 1}/13
+                        Study Task: {taskId}/13
                     </Typography>
                     <Box sx={{
                         width: {
@@ -215,6 +215,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                         uuid={uuid}
                         taskId={taskId}
                         tutorial={tutorial}
+                        free={free}
                     />
                     <ResetAndNotworkInput
                         uuid={uuid}

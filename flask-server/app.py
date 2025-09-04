@@ -12,7 +12,7 @@ from config import IMAGES_PER_ITERATION
 import latent_manipulation_interface
 # import eeg_ratings
 
-from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy
+from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy, load_task_vectors, save_task_vectors
 
 app = Flask(__name__)
 
@@ -189,6 +189,24 @@ def ratings():
     vectors_file = task_ratings[iteration_key].get("vectors_file", None)
     decision_times = task_ratings[iteration_key].get("decision_time", [])
 
+    # Block further ratings and any generation if task is marked satisfied
+    satisfied_info = task_ratings.get("_satisfied_info")
+    is_satisfied = bool(task_ratings.get("_satisfied", False))
+
+    if is_satisfied:
+        # If rating refers to an image after the satisfaction point, ignore it
+        if satisfied_info is not None:
+            sat_it = int(satisfied_info.get("iteration", -1))
+            sat_idx = int(satisfied_info.get("imageIndex", -1))
+            if iteration > sat_it or (iteration == sat_it and image_index > sat_idx):
+                return jsonify({
+                    "message": "Task already satisfied; rating ignored",
+                    "taskId": task_id,
+                    "iteration": iteration,
+                    "satisfied": True,
+                    "satisfiedInfo": satisfied_info
+                })
+
     # Überprüfen, ob die Bilder für diese Iteration existieren
     images_missing = False
     if images:
@@ -204,8 +222,8 @@ def ratings():
         # Keine Bilder in den Daten gefunden
         images_missing = True
     
-    # Falls Bilder fehlen, neu generieren
-    if images_missing:
+    # Falls Bilder fehlen, neu generieren (nur wenn nicht satisfied)
+    if images_missing and not is_satisfied:
         print(f"Fehlende Bilder für task {task_id}, Iteration {iteration} erkannt. Generiere neu...")
         try:
             images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration)
@@ -262,8 +280,8 @@ def ratings():
     save_task_ratings(uuid, task_id, task_ratings)
     print(f"Bewertung für task {task_id}, Iteration {iteration} gespeichert. Ratings count: {len(indices)}")
 
-    # Nur neue Iteration starten, wenn man sich gerade in der höchsten Iteration befindet
-    if iteration == max_iteration and len(indices) >= IMAGES_PER_ITERATION:
+    # Nur neue Iteration starten, wenn man sich gerade in der höchsten Iteration befindet und nicht satisfied
+    if (not is_satisfied) and iteration == max_iteration and len(indices) >= IMAGES_PER_ITERATION:
         next_iteration = iteration + 1
         next_iteration_key = f"it{next_iteration}"
 
@@ -495,10 +513,24 @@ def get_task_iteration_images(uuid, task_id, iteration):
     """
     task_ratings = load_task_ratings(uuid, task_id)
     iteration_key = f"it{iteration}"
+
+    # If satisfied, never generate new images; only return already existing ones
+    is_satisfied = bool(task_ratings.get("_satisfied", False))
+    satisfied_info = task_ratings.get("_satisfied_info")
     
     # Fall 1: Die Iteration existiert nicht oder hat keine Bilder
     if iteration_key not in task_ratings or "images" not in task_ratings[iteration_key] or not task_ratings[iteration_key]["images"]:
         print(f"Keine Bilder für task {task_id}, Iteration {iteration} vorhanden. Generiere neue...")
+        if is_satisfied:
+            return jsonify({
+                "status": "success",
+                "images": [],
+                "taskId": task_id,
+                "iteration": iteration,
+                "regenerated": False,
+                "satisfied": True,
+                "message": "Task satisfied; no further image generation"
+            })
         try:
             images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration)
             if images_info and "filenames" in images_info and images_info["filenames"]:
@@ -556,6 +588,16 @@ def get_task_iteration_images(uuid, task_id, iteration):
     # Falls Bilder fehlen, neu generieren
     if images_missing:
         print(f"Fehlende Bilder für task {task_id}, Iteration {iteration} erkannt. Generiere neu...")
+        if is_satisfied:
+            return jsonify({
+                "status": "success",
+                "images": images if not images_missing else [],
+                "taskId": task_id,
+                "iteration": iteration,
+                "regenerated": False,
+                "satisfied": True,
+                "message": "Task satisfied; not regenerating missing images"
+            })
         try:
             images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration)
             if images_info and "filenames" in images_info and images_info["filenames"]:
@@ -611,6 +653,7 @@ def get_initial_images():
         return jsonify({"status": "error", "message": "Request must contain uuid and taskId"}), 200
 
     task_ratings = load_task_ratings(uuid, task_id)
+    is_satisfied = bool(task_ratings.get("_satisfied", False))
     
     # Bestimme die aktuelle Iteration
     highest_iteration = 0
@@ -635,6 +678,15 @@ def get_initial_images():
     else:
         # Wenn keine Bilder vorhanden sind, neue generieren
         print(f"Keine Bilder für Benutzer {task_id}, Iteration {highest_iteration} gefunden. Generiere neue Bilder...")
+        if is_satisfied:
+            return jsonify({
+                "status": "success",
+                "taskId": task_id,
+                "images": [],
+                "iteration": highest_iteration,
+                "satisfied": True,
+                "message": "Task satisfied; initial images will not be regenerated"
+            })
         
         ####### HIER auch
         #  Bilder vom Generierungsserver 
@@ -681,6 +733,73 @@ def get_initial_images():
                 "images": "",
                 "vectors_file": ""
             })
+
+@app.route("/api/task/mark_satisfied", methods=["POST"]) 
+def mark_task_satisfied():
+    """Mark a task as satisfied, recording the iteration and imageIndex at which the user confirmed satisfaction.
+
+    Body: { uuid: str, taskId: int, iteration: int, imageIndex: int }
+    """
+    data = request.get_json() or {}
+    uuid = data.get("uuid")
+    task_id = data.get("taskId")
+    iteration = data.get("iteration")
+    image_index = data.get("imageIndex")
+
+    if uuid is None or task_id is None or iteration is None or image_index is None:
+        return jsonify({"status": "error", "message": "uuid, taskId, iteration, imageIndex are required"}), 200
+
+    task_ratings = load_task_ratings(uuid, task_id)
+    task_ratings["_satisfied"] = True
+    task_ratings["_satisfied_info"] = {
+        "iteration": int(iteration),
+        "imageIndex": int(image_index)
+    }
+
+    # Trim current iteration images to the currently shown image (provided imageIndex)
+    try:
+        it_key = f"it{int(iteration)}"
+        user_dir = get_user_data_dir(uuid, task_id)
+        images_dir = os.path.join(user_dir, "images")
+        if it_key in task_ratings and "images" in task_ratings[it_key]:
+            images_list = task_ratings[it_key]["images"]
+            # Use the currently visible image index as cutoff
+            keep_upto = int(image_index)
+            keep_upto = min(keep_upto, len(images_list) - 1) if images_list else -1
+            # Delete on-disk images beyond satisfaction index
+            for idx in range((keep_upto + 1) if keep_upto >= 0 else 0, len(images_list)):
+                fname = images_list[idx]
+                fpath = os.path.join(images_dir, fname)
+                try:
+                    if os.path.exists(fpath):
+                        os.remove(fpath)
+                except Exception:
+                    pass
+            # Trim list in metadata
+            task_ratings[it_key]["images"] = images_list[: (keep_upto + 1) if keep_upto >= 0 else 0]
+
+        # Also trim vectors file array for that iteration if present
+        try:
+            all_vectors = load_task_vectors(uuid, task_id)
+            if it_key in all_vectors and keep_upto >= 0:
+                vecs = all_vectors[it_key]
+                if hasattr(vecs, "__len__") and len(vecs) > (keep_upto + 1):
+                    all_vectors[it_key] = vecs[: (keep_upto + 1)]
+                    save_task_vectors(uuid, task_id, all_vectors)
+        except Exception:
+            pass
+    except Exception:
+        pass
+
+    save_task_ratings(uuid, task_id, task_ratings)
+
+    return jsonify({
+        "status": "success",
+        "message": "Task marked as satisfied",
+        "taskId": task_id,
+        "iteration": iteration,
+        "imageIndex": image_index
+    })
 
 @app.route("/api/save_text", methods=["POST"])
 def save_text():

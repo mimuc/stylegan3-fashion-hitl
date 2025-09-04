@@ -28,6 +28,21 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
     const [showInitialImage, setShowInitialImage] = useState(true);
     const [textSaved, setTextSaved] = useState(false);
 
+    // Enforce taskId 13 for free mode (final task)
+    useEffect(() => {
+        if (!uuid) return;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentTaskId = urlParams.get('taskid');
+
+        if (currentTaskId !== '13') {
+            console.log('[ImageFreeComponent] Enforcing taskId 13 for free mode');
+            setTaskId(13);
+            localStorage.setItem('currentTaskId', '13');
+            setTaskAndIteration(13, 0);
+        }
+    }, [uuid, setTaskId, setTaskAndIteration]);
+
     /** 
      * Handles changes to the "satisfied" state for the task.
      *
@@ -43,19 +58,9 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
         if (!satisfied) {
             return;
         }
-
-        // try {
-        const data = await createTask(uuid);
-        const newTaskId = data.taskId;
-
-        setTaskId(newTaskId);
-        localStorage.setItem('currentTaskId', newTaskId.toString());
-        // setTaskDataInitialized(true);
-
-        setTaskAndIteration(newTaskId, 0);
-
-        showMessage("New task Created", `Task ${newTaskId} was successfully created. The iteration starts again at 0.`, "info");
-
+    // Do not create a new task after finishing free mode (task 13 is last)
+    // Done dialog is shown by RatingInput; nothing else to do here
+    showMessage("Completed", "Free task marked as done. No further images will be generated.", "info");
     };
 
     // Reset tasks
@@ -155,7 +160,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                 alignItems: { xs: 'center', sm: 'flex-start', md: 'flex-start', lg: 'flex-start' },
                 justifyContent: 'center',
                 gap: { xs: '15px', sm: '30px', md: '20px', lg: '25px' },
-                width: { xs: '100%', sm: '95%', md:'77rem', lg: '77rem' },
+                width: { xs: '100%', sm: '95%', md: '77rem', lg: '77rem' },
                 maxWidth: '77rem',
 
             }}>

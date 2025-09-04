@@ -5,7 +5,7 @@ import random
 import requests
 import base64
 from io import BytesIO
-from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id
+from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id, load_task_ratings
 from config import IMAGES_PER_ITERATION, WORK_IN_W_SPACE, Z_DIM, W_DIM
 import re
 import bo
@@ -26,6 +26,23 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
     
     images_dir = ensure_directories(uuid)
     filenames = []
+
+    # Respect satisfaction flag: do not generate if task marked satisfied
+    try:
+        task_ratings = load_task_ratings(uuid, task_id)
+        if task_ratings.get("_satisfied", False):
+            return {
+                "status": "success",
+                "message": "Task marked satisfied; generation skipped",
+                "uuid": uuid,
+                "filenames": [],
+                "vectors": [],
+                "vectors_file": None,
+                "iteration": iteration,
+                "task_id": task_id
+            }
+    except Exception:
+        pass
 
     logging.info("Load model")
     # Determine the latent dimension based on the working space
