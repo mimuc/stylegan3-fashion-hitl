@@ -40,16 +40,6 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
             maxWidth: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' }
 
         }}>
-            {/* <Button
-                variant="contained"
-                color="white"
-                sx={{
-                    marginRight: { xs: '10px', sm: '10px', lg: '15px' },
-                }}
-            >
-                Reset
-
-            </Button> */}
             <Button
                 variant="contained"
                 color="white"

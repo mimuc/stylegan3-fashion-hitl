@@ -7,15 +7,16 @@ helping the AI refine its ideas in a loop until you are satisfied.`;
 export const taskSteps = [
   "Look at the original and the enhanced dress side by side.",
   "Use the slider to rate how well the enhanced design matches or improves on the original.",
-  "The AI will use your feedback, adjust the design after eight images, and present new versions.",
+  "The AI will use your feedback, adjust the design after 8 images, and present new versions.",
   "Watch the dress evolve through several iterations (loops) until it gets very close to the target dress.",
   "When you are happy with the result, click 'I'm satisfied' to finish that dress.",
-  "When you see the loading circle, the AI is scanning a massive room of dresses to pick your next 8 favorites — like a personal stylist rummaging through every rack to bring you dresses again and again based on your preferences until you find one that you like - this might take a few seconds.",
+  "When you see the loading circle, the AI is scanning a massive room of dresses to pick your next favorites — like a personal stylist rummaging through every rack to bring you dresses again and again based on your preferences until you find one that you like - this might take a few seconds.",
   "The first 8 images are randomly picked from the design room and will be very different to each other",
   "Our recommendation: At least try to do a minimum of five loops to find a good dress.",
   "The AI will continue to learn from your feedback and improve its designs over time.",
   "If you really can't find a dress that is similar, a skip and go to next task button will be enabled after a few loops.",
-  "In the last task, you will describe a vision of a dress and use the same slider process to create it."
+  "In the last task, you will describe a vision of a dress and use the same slider process to create it.",
+  "Scroll down and test it 😊 "
 ];
 
 export const taskSteps2 = [
@@ -23,13 +24,14 @@ export const taskSteps2 = [
   "Use the slider to rate how well the enhanced dress matches or improves the original.",
   "Every 8 ratings, the AI updates the design and shows new versions.",
   "Watch the dress evolve over several loops until it closely matches the target.",
-  "Click 'I'm satisfied' once you are happy with a design.",
-  "When you see the loading circle, the AI is searching through a huge room of dresses—like a stylist bringing you 8 new ones until one matches your taste. This may take a few seconds.",
-  "At first, the images are very random, but later they become more and more accurate – please don't stop too soon!",
+  "When you see the loading circle, the AI is searching through a huge room of dresses—like a stylist bringing you new ones until one matches your taste. This may take a few seconds.",
+  "First, the images are random, but later they become more and more accurate, please don't stop too soon!",
   "We recommend at least five loops to find a good dress, unless you are satisfied earlier.",
   "The AI keeps learning from your feedback and improving designs over time.",
+  "Click 'I'm satisfied' once you are happy with a design.",
   "If no suitable dress is found after five loops, a 'skip to next task' button will appear.",
-  "In the final task, describe your vision of a dress and use the same slider process to create it."
+  "In the final task, describe your vision of a dress and use the same slider process to create it.",
+  "Scroll down and test it 😊 "
 ];
 
 export const taskSteps3 = [

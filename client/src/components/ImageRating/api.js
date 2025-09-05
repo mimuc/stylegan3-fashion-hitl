@@ -98,11 +98,11 @@ export const getTaskImages = async (uuid, taskId, iterationNum) => {
     return response.json();
 };
 
-export const markSatisfied = async ({ uuid, taskId, iteration, imageIndex }) => {
+export const markSatisfied = async ({ uuid, taskId, iteration, imageIndex, duration, decisionTime }) => {
     const response = await fetch(`${API_ENTRY_POINT}task/mark_satisfied`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uuid, taskId, iteration, imageIndex }),
+        body: JSON.stringify({ uuid, taskId, iteration, imageIndex, duration, decisionTime }),
     });
     return response.json();
 };

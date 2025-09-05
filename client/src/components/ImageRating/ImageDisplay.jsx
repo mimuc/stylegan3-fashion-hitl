@@ -106,15 +106,18 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
         }}>
           {textNewDress}
         </Typography>
-        <Typography variant="h6" sx={{
-          fontSize: { xs: '1rem', sm: '0.9rem', md: '0.9rem', lg: '0.9rem' },
-          textAlign: 'right',
-          fontFamily: 'Arial, sans-serif',
-          fontWeight: 'bold',
-          color: 'text.secondary'
-        }}>
-          Loop: {currentIteration}
-        </Typography>
+        {!tutorial || !free && (
+          <Typography variant="h6" sx={{
+            fontSize: { xs: '1rem', sm: '0.9rem', md: '0.9rem', lg: '0.9rem' },
+            textAlign: 'right',
+            fontFamily: 'Arial, sans-serif',
+            fontWeight: 'bold',
+            color: 'text.secondary'
+          }}>
+            Loop: {currentIteration}
+          </Typography>
+        )}
+        
       </Box>
 
       <Box sx={{

@@ -362,8 +362,28 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             navigate(`/free?uuid=${currentUuid}&taskid=13&iteration=0`);
             return;
         }
+
+        // Capture task duration
+        let taskDuration = 0;
+        if (timer && typeof timer.stop === 'function') {
+            taskDuration = timer.stop() * 1000; // Convert to milliseconds
+            console.log(`Task duration: ${taskDuration}ms for Task ${taskId}`);
+        }
+
+        // Capture decision time (time from last image display to satisfaction)
+        const decisionTimeMs = performance.now() - (shownAtRef.current || performance.now());
+        console.log(`Decision time: ${decisionTimeMs}ms for satisfaction`);
+
         try {
-            await markSatisfied({ uuid, taskId, iteration: currentIteration, imageIndex: currentImageIndex });
+            await markSatisfied({
+                uuid,
+                taskId,
+                iteration: currentIteration,
+                imageIndex: currentImageIndex,
+                duration: taskDuration,
+                decisionTime: decisionTimeMs
+            });
+            console.log(`Satisfaction marked with duration: ${taskDuration}ms, decisionTime: ${decisionTimeMs}ms`);
         } catch (e) {
             console.warn('Failed to mark satisfied on server:', e);
         }
