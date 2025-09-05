@@ -940,7 +940,7 @@ def skip_task():
         data = request.json
         uuid = data.get('uuid')
         task_id = data.get('taskId')
-        duration = data.get('duration')  # Optional duration parameter
+        duration = data.get('duration')
       
 
         if not uuid or task_id is None:
@@ -960,10 +960,10 @@ def skip_task():
             response.headers.add('Access-Control-Allow-Origin', '*')
             return response, 404
         
-        # Add the correct discontinued flag
+        # discontinued flag to json when skip
         task_data["problematic_task_file"] = "discontinued"
         
-        # Save duration if provided
+        # Save duration 
         if duration is not None:
             task_data["duration"] = duration
 
