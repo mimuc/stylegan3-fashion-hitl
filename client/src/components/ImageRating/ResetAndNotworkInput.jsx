@@ -34,13 +34,12 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
             display: 'block',
             marginTop: { xs: '1rem', sm: '2rem', lg: '1rem' },
             textAlign: 'center',
-            fontSize: 'small',
             padding: { xs: '10px', sm: '10px', lg: '15px' },
             width: '100%',
             maxWidth: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' }
 
         }}>
-            <Button sx={{ lineHeight: 1.3, }}
+            <Button sx={{ lineHeight: 1, fontSize: '12px' }}
                 variant="contained"
                 color="white"
                 onClick={navigateOrSkip}

@@ -20,19 +20,16 @@ export const taskSteps = [
 ];
 
 export const taskSteps2 = [
-  "View the original and the enhanced dress side by side.",
-  "Use the slider to rate how well the enhanced dress matches or improves the original.",
-  "Every 8 ratings, the AI updates the design and shows new versions.",
-  "Watch the dress evolve over several loops until it closely matches the target.",
-  "When you see the loading circle, the AI is searching through a huge room of dresses—like a stylist bringing you new ones until one matches your taste. This may take a few seconds.",
-  "First, the images are random, but later they become more and more accurate, please don't stop too soon!",
-  "We recommend at least five loops to find a good dress, unless you are satisfied earlier.",
-  "The AI keeps learning from your feedback and improving designs over time.",
-  "Click 'I'm satisfied' once you are happy with a design.",
-  "If no suitable dress is found after five loops, a 'skip to next task' button will appear.",
-  "In the final task, describe your vision of a dress and use the same slider process to create it.",
-  "Scroll down and test it 😊 "
+  "Compare the target and newly designed dress. Rate with the similarity with the slider.",
+  "After 8 ratings, the AI updates and shows new design versions 👗.",
+  "At first dresses are random; later they get more accurate.",
+  "Loading circle means a new loop starts, AI stylist is searching in a big room full of dresses for 8 new ones - takes a few seconds.",
+  "We recommend to do about 5 loops. Stop early if already satisfied or skip if not, but tried a lot.",
+  "In the last task, describe your dream dress in text form and rate as before.",
+  "Scroll down and test it. On the next page the actual tool test starts 😊. "
 ];
+
+
 
 export const taskSteps3 = [
   "View the original and the enhanced dress side by side, then use the slider to rate how well the enhanced dress matches or improves the original.",
@@ -45,7 +42,7 @@ export const taskSteps3 = [
 
 
 export const tutorialText = [
-  `Welcome to the Tutorial - first, we want you to read the instructions carefully. Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses are to the original. According to your feedback, the AI running in the background will improve the enhanced dresses iteratively. You can click the "I'm satisfied" button to terminate if you think the dress is similar to the original one.`
+  `Welcome to the Tutorial - first, we want you to read the instructions dressefully. Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses are to the original. According to your feedback, the AI running in the background will improve the enhanced dresses iteratively. You can click the "I'm satisfied" button to terminate if you think the dress is similar to the original one.`
 ];
 
 export const ratingText = [`
@@ -91,5 +88,5 @@ export const describeDress = "Example dress description: A green dress with shor
 export const pleaseRateImage = "Rate the similarity of the Newly Generated Dress to the target dress";
 export const textTask = "Please envision a dress. Describe it here in a few sentences, then hit the save button. Next, rate the images with the slider until you are satisfied with how closely the newly designed dress matches your envisioned dress. When you are satisfied, hit the 'I am satisfied' button.";
 
-export const completeInstruction = [ "Thanks for clicking the button above! Please complete the second part of the questionnaire 📝 😊! To do so, scroll down and click on the black button in the lower right corner of the main window to continue with the questions about the tool." ];
+export const completeInstruction = ["Thanks for clicking the button above! Please complete the second part of the questionnaire 📝 😊!To do so, scroll down and click on the black button in the lower right corner of the main window to continue with the questions about the tool."];
 

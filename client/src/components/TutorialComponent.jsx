@@ -41,7 +41,7 @@ const Tutorial = ({ uuid, debugging }) => {
             ))}
           </Typography>
         </Box>
-        <Box sx={{ marginTop: { sm: '-4rem', lg: '-100px' } }}>
+        <Box sx={{ marginTop: { sm: '-6rem', lg: '-100px' } }}>
           <ImageRatingComponent uuid={uuid} timer={false} debugging={debugging} tutorial={true} />
         </Box>
       </Box>
