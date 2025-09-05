@@ -18,7 +18,7 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
 
 
     const navigateOrSkip = async () => {
-        if (taskId === 11) {
+        if (taskId === 12) {
             try {
                 // Capture task duration before navigating to free mode
                 let taskDuration = null;
@@ -27,11 +27,11 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
                     console.log(`Task duration: ${taskDuration}ms for skipped Task ${taskId} (navigating to free)`);
                 }
 
-                // Skip the current task with duration tracking
+                // Skip current task with duration tracking
                 await skipTask(uuid, taskId, taskDuration);
                 console.log(`Task ${taskId} marked as discontinued with duration before navigating to free mode`);
 
-                // Then navigate to free mode
+                // navigate to free mode
                 setIsMaxIteration(true);
                 const currentUuid = new URLSearchParams(window.location.search).get('uuid');
                 navigate(`/free?uuid=${currentUuid}&taskid=99&iteration=0`);
@@ -41,6 +41,32 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
                 setIsMaxIteration(true);
                 const currentUuid = new URLSearchParams(window.location.search).get('uuid');
                 navigate(`/free?uuid=${currentUuid}&taskid=99&iteration=0`);
+            }
+            return;
+        }
+        else if (taskId === 13) {
+            try {
+                // Capture task duration for task 13 
+                let taskDuration = null;
+                if (timer && typeof timer.stop === 'function') {
+                    taskDuration = timer.stop() * 1000; 
+                    console.log(`Task duration: ${taskDuration}ms for skipped Task ${taskId} (final task)`);
+                }
+
+                // Skip current task 
+                await skipTask(uuid, taskId, taskDuration);
+                console.log(`Task ${taskId} marked as discontinued with duration - navigating to completed`);
+
+                // Navigate to completed page (
+                setIsMaxIteration(true);
+                const currentUuid = new URLSearchParams(window.location.search).get('uuid');
+                navigate(`/completed?uuid=${currentUuid}`);
+            } catch (error) {
+                console.error('Error skipping task 13:', error);
+                // Still navigate to completed 
+                setIsMaxIteration(true);
+                const currentUuid = new URLSearchParams(window.location.search).get('uuid');
+                navigate(`/completed?uuid=${currentUuid}`);
             }
             return;
         }
@@ -66,7 +92,7 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
                 onClick={navigateOrSkip}
                 disabled={isTransition || (effectiveIteration <= 2) || tutorial}
             >
-                Skip and go to next task.
+                Skip task.
             </Button>
         </Box>
     );

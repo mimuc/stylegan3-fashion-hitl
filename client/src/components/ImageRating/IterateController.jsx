@@ -182,7 +182,9 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                     }, 1500);
 
                 } else {
-                    showMessage("Error", "No new images available for the next iteration but required.", "error");
+                    // Ensure transition state is cleared even on error
+                    setIsTransition(false);
+                    showMessage("Error", "No new images available for the next iteration but required. Click the skip button if this error appears.", "error");
 
                 }
             } else {
@@ -194,7 +196,9 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 sliderObjectRef.current?.resetSliderPositionToDefault();
             }
         } catch (error) {
-            showMessage("Error", `Error sending rating: ${error.message}`, "error");
+            // Ensure transition state is cleared on any error
+            setIsTransition(false);
+            showMessage("Error", `Error sending rating: ${error.message}. Click the skip button if this error appears.`, "error");
         }
         //setTaskAndIteration(taskId, currentIteration, currentImageIndex);
     };

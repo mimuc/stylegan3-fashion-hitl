@@ -4,19 +4,22 @@ import useTaskData from './ImageRating/useTaskData';
 import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
 import { textTaskStatementTarget, textTaskStatementFree, textTask } from '../locales/en';
 import { useFooter } from './FooterContext';
-import { Typography, Box } from '@mui/material';
+import { Typography, Box, Button } from '@mui/material';
 import IterateController from './ImageRating/IterateController';
 import TextInput from './ImageRating/TextInput';
+import { useNavigate } from "react-router-dom";
 
 import {
     createTask,
     saveTaskDuration,
+    skipTask
 } from './ImageRating/api';
 
 
 export default function ImageFreeComponent({ uuid, timer, debugging }) {
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
+    const navigate = useNavigate();
 
     const {
         taskId,
@@ -27,6 +30,10 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
 
     const [showInitialImage, setShowInitialImage] = useState(true);
     const [textSaved, setTextSaved] = useState(false);
+
+    // Get current iteration from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentIteration = parseInt(urlParams.get('iteration'), 10) || 0;
 
     // Enforce taskId 13 for free mode (final task)
     useEffect(() => {
@@ -61,6 +68,28 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
         // Do not create a new task after finishing free mode (task 13 is last)
         // Done dialog is shown by RatingInput; nothing else to do here
         showMessage("Completed", "Free task marked as done. No further images will be generated.", "info");
+    };
+
+    const handleSkip = async () => {
+        try {
+            // Capture task duration for task 13 (last task in free mode)
+            let taskDuration = null;
+            if (timer && typeof timer.stop === 'function') {
+                taskDuration = timer.stop() * 1000; // Convert to milliseconds
+                console.log(`Task duration: ${taskDuration}ms for skipped Task ${taskId} (final task)`);
+            }
+
+            // Skip current task with duration tracking
+            await skipTask(uuid, taskId, taskDuration);
+            console.log(`Task ${taskId} marked as discontinued with duration - navigating to completed`);
+
+            // Navigate to completed page (final task)
+            navigate(`/completed?uuid=${uuid}`);
+        } catch (error) {
+            console.error('Error skipping task 13:', error);
+            // Still navigate to completed even if skip fails
+            navigate(`/completed?uuid=${uuid}`);
+        }
     };
 
     // Reset tasks
@@ -120,7 +149,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                 fontFamily: 'Arial, sans-serif',
                 fontWeight: 'bold'
             }}>
-                Application Task 12/12
+                Application Task 13/13
             </Typography>
 
             <Box sx={{
@@ -170,7 +199,22 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                         taskId={taskId}
                         onSavedChange={setTextSaved}
                     />
-
+                    <Box sx={{
+                        display: 'block',
+                        marginTop: { xs: '1rem', sm: '2rem', lg: '1rem' },
+                        textAlign: 'center',
+                        padding: { xs: '10px', sm: '10px', lg: '15px' },
+                        width: '100%'
+                    }}>
+                        <Button sx={{ lineHeight: 1, fontSize: '12px' }}
+                            variant="contained"
+                            color="white"
+                            onClick={handleSkip}
+                            disabled={currentIteration <= 2}
+                        >
+                            Skip task.
+                        </Button>
+                    </Box>
                 </Box>
                 <IterateController
                     uuid={uuid}

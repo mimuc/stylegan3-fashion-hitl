@@ -29,13 +29,13 @@ const Tutorial = ({ uuid, debugging }) => {
               fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.85rem', lg: '0.95rem' },
               lineHeight: 1.1,
               textAlign: 'left',
-              paddingBottom: '1%',
-              paddingLeft: '1.5rem',
+              paddingBottom: '3%',
+              paddingLeft: '1rem'
             }}
           >
             {taskSteps2.map((step, index) => (
               <div key={index} style={{
-                paddingLeft: '2rem',
+                paddingLeft: '2.5rem'
               }}>
                 <strong>{index + 1}. </strong> {step}
               </div>
