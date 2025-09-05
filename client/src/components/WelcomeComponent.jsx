@@ -59,7 +59,7 @@ const Welcome = ({ debugging }) => {
       </Typography>
 
       <Box sx={{
-        width: { xs: '100%', sm: '90%', lg: '97%' },
+        width: { xs: '100%', sm: '80%', lg: '97%' },
         maxWidth: '960px',
         margin: '0 auto',
         textAlign: 'justify',

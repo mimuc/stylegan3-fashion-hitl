@@ -426,9 +426,9 @@ body {
 
 /* Force text container to exactly match rowFlex width */
 .main.rating-page .text-container {
-  width: 57rem;
+  width: 50rem;
   /* 17rem + 20px + 35rem = 52rem + 5rem for exact match */
-  max-width: 57rem;
+  max-width: 60rem;
   padding: 0;
   margin-left: auto;
   margin-right: auto;

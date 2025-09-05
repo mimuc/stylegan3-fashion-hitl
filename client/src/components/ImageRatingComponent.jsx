@@ -168,8 +168,9 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     </Typography>
                     <Box sx={{
                         width: {
-                            xs: '100%', sm: '68%', md: '77%', lg: '83%'
+                            xs: '100%', sm: '78%', md: '77%', lg: '83%'
                         },
+                        paddingLeft: { xs: '10px', sm: '1%', lg: '0' },
                         textAlign: 'justify'
                     }}>
                         <Typography
