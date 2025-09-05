@@ -940,6 +940,7 @@ def skip_task():
         data = request.json
         uuid = data.get('uuid')
         task_id = data.get('taskId')
+        duration = data.get('duration')  # Optional duration parameter
       
 
         if not uuid or task_id is None:
@@ -961,6 +962,10 @@ def skip_task():
         
         # Add the correct discontinued flag
         task_data["problematic_task_file"] = "discontinued"
+        
+        # Save duration if provided
+        if duration is not None:
+            task_data["duration"] = duration
 
         with open(json_path, 'w') as f:
             json.dump(task_data, f, indent=2)
