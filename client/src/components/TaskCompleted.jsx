@@ -1,6 +1,6 @@
 import React from 'react';
-import { Button } from '@mui/material';
-import { YourDone } from '../locales/en';
+import { Button, Box } from '@mui/material';
+import { YourDone, completeInstruction } from '../locales/en';
 
 const TaskCompleted = ({ uuid }) => {
 
@@ -13,16 +13,20 @@ const TaskCompleted = ({ uuid }) => {
 
     return (
         <div className='main completed-page'>
-            <div style={{ textAlign: 'center' }}>
+            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
                 <h2>Completed Tool Test</h2>
                 <p>{YourDone}</p>
                 <Button
                     variant="contained"
                     color="white"
                     onClick={postMessage}
+                    style={{ marginTop: '3rem', marginBottom: '3rem', color: 'black', backgroundColor: 'white' }}
                 >
-                    Please click here to continue with the Survey.
+                    Please click here to activate the survey and continue.
                 </Button>
+                <Box sx={{ lineHeight: '1.5' }} style={{ fontSize: '0.99rem', ml:'2rem', textAlign: 'left', maxWidth: '33.5rem', marginLeft: 'auto', marginRight: 'auto' }}>
+                    <p>{completeInstruction}</p>
+                </Box>
             </div>
         </div>
     );

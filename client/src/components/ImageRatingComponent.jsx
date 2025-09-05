@@ -164,7 +164,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                         fontFamily: 'Arial, sans-serif',
                         fontWeight: 'bold'
                     }}>
-                        Study Task: {taskId}/13
+                        Application Task: {taskId}/13
                     </Typography>
                     <Box sx={{
                         width: {

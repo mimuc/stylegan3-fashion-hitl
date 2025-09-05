@@ -738,13 +738,15 @@ def get_initial_images():
 def mark_task_satisfied():
     """Mark a task as satisfied, recording the iteration and imageIndex at which the user confirmed satisfaction.
 
-    Body: { uuid: str, taskId: int, iteration: int, imageIndex: int }
+    Body: { uuid: str, taskId: int, iteration: int, imageIndex: int, duration?: number, decisionTime?: number }
     """
     data = request.get_json() or {}
     uuid = data.get("uuid")
     task_id = data.get("taskId")
     iteration = data.get("iteration")
     image_index = data.get("imageIndex")
+    duration = data.get("duration")  # Total task duration in ms
+    decision_time = data.get("decisionTime")  # Decision time in ms
 
     if uuid is None or task_id is None or iteration is None or image_index is None:
         return jsonify({"status": "error", "message": "uuid, taskId, iteration, imageIndex are required"}), 200
@@ -755,6 +757,14 @@ def mark_task_satisfied():
         "iteration": int(iteration),
         "imageIndex": int(image_index)
     }
+    
+    # Add decision time to _satisfied_info if provided
+    if decision_time is not None:
+        task_ratings["_satisfied_info"]["decisionTime"] = decision_time
+    
+    # Save duration in the task.json
+    if duration is not None:
+        task_ratings["duration"] = duration
 
     # Trim current iteration images to the currently shown image (provided imageIndex)
     try:

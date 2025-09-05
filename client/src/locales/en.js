@@ -61,7 +61,7 @@ export const welcomeThanks = [
 ];
 
 export const YourDone = [
-  `Congratulations on your creativity 🎨 🖼️ - you're done with the tool test! Please complete the second part of the questionnaire 📝 😊!`
+  `Congratulations on your creativity 🎨 🖼️ - you're done with the tool test!`
 ];
 
 export const navigateToCompletedText = `You have completed all tasks 🎉!`;
@@ -90,4 +90,6 @@ export const describeDress = "Example dress description: A green dress with shor
 
 export const pleaseRateImage = "Rate the similarity of the Newly Generated Dress to the target dress";
 export const textTask = "Please envision a dress. Describe it here in a few sentences, then hit the save button. Next, rate the images with the slider until you are satisfied with how closely the newly designed dress matches your envisioned dress. When you are satisfied, hit the 'I am satisfied' button.";
+
+export const completeInstruction = [ "Thanks for clicking the button above! Please complete the second part of the questionnaire 📝 😊! To do so, scroll down and click on the black button in the lower right corner of the main window to continue with the questions about the tool." ];
 
