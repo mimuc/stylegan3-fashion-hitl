@@ -11,7 +11,7 @@ import { CONFIG } from '../../config';
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
 
-export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial, free, textSaved }) {
+export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial, free, textSaved, isTransition: parentIsTransition, setIsTransition: setParentIsTransition }) {
     const navigate = useNavigate();
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage: originalShowMessage } = useFooter();
@@ -36,6 +36,13 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     const showMessage = tutorial
         ? () => { }
         : originalShowMessage;
+
+    // Sync local isTransition state with parent component
+    useEffect(() => {
+        if (setParentIsTransition) {
+            setParentIsTransition(isTransition);
+        }
+    }, [isTransition, setParentIsTransition]);
 
     const addIteration = () => {
         setCurrentIteration(prev => {
@@ -416,6 +423,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 isTransition={isTransition}
                 onImageReady={handleImageReady}
                 currentIteration={currentIteration}
+                tutorial={tutorial}
             />
             <RatingInput
                 ref={sliderObjectRef}

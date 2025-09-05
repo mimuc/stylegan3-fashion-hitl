@@ -32,14 +32,19 @@ export const saveTextFile = async (uuid, taskId, text) => {
     return response.json();
 };
 
-export const skipTask = async (uuid, taskId) => {
+export const skipTask = async (uuid, taskId, duration = null) => {
     try {
+        const requestBody = { "uuid": uuid, "taskId": taskId };
+        if (duration !== null) {
+            requestBody.duration = duration;
+        }
+
         const response = await fetch(`${API_ENTRY_POINT}skip_task`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify({ "uuid": uuid, "taskId": taskId }),
+            body: JSON.stringify(requestBody),
         });
 
         if (!response.ok) {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Typography, Box } from '@mui/material';
 import ImageRatingComponent from './ImageRatingComponent';
-import { tutorialText, taskSteps, taskSteps2, taskSteps3 } from '../locales/en';
+import { taskSteps2 } from '../locales/en';
 
 const Tutorial = ({ uuid, debugging }) => {
 
@@ -26,17 +26,18 @@ const Tutorial = ({ uuid, debugging }) => {
             variant="body1"
             component="div"
             sx={{
-              fontSize: { xs: '0.7rem', sm: '0.75rem', md: '0.85rem', lg: '0.95rem' },
+              fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.85rem', lg: '0.95rem' },
               lineHeight: 1.1,
               textAlign: 'left',
-              paddingLeft: '1rem',
+              paddingBottom: '1%',
+              paddingLeft: '1.5rem',
             }}
           >
             {taskSteps2.map((step, index) => (
               <div key={index} style={{
-                paddingBottom: '3px'
+                paddingLeft: '2rem',
               }}>
-                {index + 1}. {step}
+                <strong>{index + 1}. </strong> {step}
               </div>
             ))}
           </Typography>

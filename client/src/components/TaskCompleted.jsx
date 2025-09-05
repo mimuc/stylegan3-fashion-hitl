@@ -24,7 +24,7 @@ const TaskCompleted = ({ uuid }) => {
                 >
                     Please click here to activate the survey and continue.
                 </Button>
-                <Box sx={{ lineHeight: '1.5' }} style={{ fontSize: '0.99rem', ml:'2rem', textAlign: 'left', maxWidth: '33.5rem', marginLeft: 'auto', marginRight: 'auto' }}>
+                <Box sx={{ lineHeight: '1.2' }} style={{ fontSize: '0.99rem', paddingLeft: '2rem', textAlign: 'center', width: '38rem', marginLeft: 'auto', marginRight: 'auto' }}>
                     <p>{completeInstruction}</p>
                 </Box>
             </div>

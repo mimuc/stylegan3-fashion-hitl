@@ -1,8 +1,9 @@
 import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
 import { Button, Typography, Box } from '@mui/material';
 import { useNavigate } from "react-router-dom";
+import { skipTask } from './api';
 
-const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, tutorial, free, currentIteration, textTaskStatement, isTransition, textSaved, handleSkip, taskId }, ref) => {
+const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, tutorial, free, currentIteration, textTaskStatement, isTransition, textSaved, handleSkip, taskId, timer }, ref) => {
 
     // Get current iteration from URL if not provided as prop
     const urlParams = new URLSearchParams(window.location.search);
@@ -16,11 +17,31 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
     console.log('[ResetAndNotworkInput] effective iteration:', effectiveIteration);
 
 
-    const navigateOrSkip = () => {
+    const navigateOrSkip = async () => {
         if (taskId === 11) {
-            setIsMaxIteration(true);
-            const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-            navigate(`/free?uuid=${currentUuid}&taskid=99&iteration=0`);
+            try {
+                // Capture task duration before navigating to free mode
+                let taskDuration = null;
+                if (timer && typeof timer.stop === 'function') {
+                    taskDuration = timer.stop() * 1000; // Convert to milliseconds
+                    console.log(`Task duration: ${taskDuration}ms for skipped Task ${taskId} (navigating to free)`);
+                }
+
+                // Skip the current task with duration tracking
+                await skipTask(uuid, taskId, taskDuration);
+                console.log(`Task ${taskId} marked as discontinued with duration before navigating to free mode`);
+
+                // Then navigate to free mode
+                setIsMaxIteration(true);
+                const currentUuid = new URLSearchParams(window.location.search).get('uuid');
+                navigate(`/free?uuid=${currentUuid}&taskid=99&iteration=0`);
+            } catch (error) {
+                console.error('Error skipping task 11:', error);
+                // Still navigate even if skip fails
+                setIsMaxIteration(true);
+                const currentUuid = new URLSearchParams(window.location.search).get('uuid');
+                navigate(`/free?uuid=${currentUuid}&taskid=99&iteration=0`);
+            }
             return;
         }
         else {
@@ -43,7 +64,7 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
                 variant="contained"
                 color="white"
                 onClick={navigateOrSkip}
-                disabled={isTransition || (effectiveIteration <= 3) || tutorial}
+                disabled={isTransition || (effectiveIteration <= 2) || tutorial}
             >
                 Skip and go to next task.
             </Button>

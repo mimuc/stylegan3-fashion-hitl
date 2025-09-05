@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { textNewDress } from "../../locales/en";
 
-const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageReady, currentIteration, free, tutorial }) => {
+const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageReady, currentIteration, tutorial }) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
@@ -20,7 +20,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
       setLoaded(true);
       setError(false);
 
-      // Notify parent that image is ready after rendering
+     
       if (onImageReady) {
         requestAnimationFrame(() => {
           onImageReady();
@@ -106,9 +106,9 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
         }}>
           {textNewDress}
         </Typography>
-        {!tutorial || !free && (
+        {!tutorial && (
           <Typography variant="h6" sx={{
-            fontSize: { xs: '1rem', sm: '0.9rem', md: '0.9rem', lg: '0.9rem' },
+            fontSize: { xs: '0.5rem', sm: '0.75rem', md: '0.9rem', lg: '0.9rem' },
             textAlign: 'right',
             fontFamily: 'Arial, sans-serif',
             fontWeight: 'bold',
@@ -117,7 +117,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
             Loop: {currentIteration}
           </Typography>
         )}
-        
+
       </Box>
 
       <Box sx={{

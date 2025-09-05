@@ -28,6 +28,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
     } = useTaskData();
 
     const [showInitialImage, setShowInitialImage] = useState(true);
+    const [isTransition, setIsTransition] = useState(false);
 
     // Enforce correct task IDs for tutorial and rating modes
     useEffect(() => {
@@ -79,9 +80,15 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
 
     const handleSkip = async () => {
         try {
-            // First, skip the current task (adds the discontinued flag)
+            // Capture task duration before skipping
+            let taskDuration = null;
+            if (timer && typeof timer.stop === 'function') {
+                taskDuration = timer.stop() * 1000; // Convert to milliseconds
+                console.log(`Task duration: ${taskDuration}ms for skipped Task ${taskId}`);
+            }
 
-            await skipTask(uuid, taskId);
+            // First, skip the current task (adds the discontinued flag) with duration
+            await skipTask(uuid, taskId, taskDuration);
 
             // Then create a new task (just like handleSatisfyChange)
             const data = await createTask(uuid);
@@ -164,13 +171,13 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                         fontFamily: 'Arial, sans-serif',
                         fontWeight: 'bold'
                     }}>
-                        Application Task: {taskId}/13
+                        Application Task: {taskId}/12
                     </Typography>
                     <Box sx={{
                         width: {
-                            xs: '100%', sm: '78%', md: '77%', lg: '83%'
+                            xs: '100%', sm: '70%', md: '77%', lg: '83%'
                         },
-                        paddingLeft: { xs: '10px', sm: '1%', lg: '0' },
+                        paddingLeft: { xs: '14px', sm: '2%', lg: '0' },
                         textAlign: 'justify'
                     }}>
                         <Typography
@@ -223,9 +230,11 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                         taskId={taskId}
                         tutorial={tutorial}
                         free={free}
+                        timer={timer}
                         saveTaskDuration={saveTaskDuration}
                         onSatisfyChange={handleSatisfyChange}
                         handleSkip={handleSkip}
+                        isTransition={isTransition}
                     />
                 </Box>
                 <IterateController
@@ -237,6 +246,8 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
                     textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget}
+                    isTransition={isTransition}
+                    setIsTransition={setIsTransition}
                 />
             </Box>
         </Box>
