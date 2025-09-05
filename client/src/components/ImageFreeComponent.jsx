@@ -120,7 +120,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                 fontFamily: 'Arial, sans-serif',
                 fontWeight: 'bold'
             }}>
-                Study Tasks 13/13
+                Application Task 12/12
             </Typography>
 
             <Box sx={{
