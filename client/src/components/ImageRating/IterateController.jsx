@@ -3,7 +3,7 @@ import { getInitialImageForTaskId } from './utils';
 import ImageDisplay from './ImageDisplay';
 import RatingInput from './RatingInput';
 import { useFooter } from "../FooterContext";
-import { submitRating, getTaskData, getInitialImages, getTaskImages, markSatisfied } from './api';
+import { submitRating, getTaskData, getInitialImages, getTaskImages, markSatisfied, skipTask } from './api';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { CONFIG } from '../../config';
@@ -143,7 +143,38 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 setCountImagesShown(newCount);
             }
 
+            const MAX_ITERATIONS = 14;
 
+            if (currentIteration >= MAX_ITERATIONS) {
+                showMessage("Info", `Maximum iterations (${MAX_ITERATIONS}) reached. Moving to next task.`, "info");
+
+                // Capture task duration before skipping
+                let taskDuration = null;
+                if (timer && typeof timer.stop === 'function') {
+                    taskDuration = timer.stop() * 1000; // Convert to milliseconds
+                    console.log(`Task duration: ${taskDuration}ms for max iteration skip of Task ${taskId}`);
+                }
+
+                try {
+                    // Use skip functionality instead of satisfaction
+                    alert(`You have reached the maximum number of iterations for this task. The system will now move you to the next task.`);
+                    await skipTask(uuid, taskId, taskDuration);
+                    console.log(`Task ${taskId} marked as discontinued due to max iterations`);
+                } catch (error) {
+                    console.error('Error skipping task at max iterations:', error);
+                }
+
+                // Special handling for task 10 (free mode) - navigate to completed
+                if (taskId === 10) {
+                    const currentUuid = new URLSearchParams(window.location.search).get('uuid');
+                    navigate(`/completed?uuid=${currentUuid}`);
+                    return;
+                }
+
+                // Trigger task progression for other tasks
+                onSatisfyChange(true);
+                return;
+            }
 
             if (currentImageIndex === CONFIG.IMAGES_PER_ITERATION - 1) {
 
@@ -364,24 +395,23 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             return;
         }
 
-        // Set satisfied state to stop further optimization
+
+
         setIsSatisfied(true);
 
-        // Move the taskId check here
-        if (taskId === 11) {
+
+        if (taskId === 9) {
             const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-            navigate(`/free?uuid=${currentUuid}&taskid=13&iteration=0`);
+            navigate(`/free?uuid=${currentUuid}&taskid=10&iteration=0`);
             return;
         }
-
-        // Capture task duration
         let taskDuration = 0;
         if (timer && typeof timer.stop === 'function') {
             taskDuration = timer.stop() * 1000; // Convert to milliseconds
             console.log(`Task duration: ${taskDuration}ms for Task ${taskId}`);
         }
 
-        // Capture decision time (time from last image display to satisfaction)
+
         const decisionTimeMs = performance.now() - (shownAtRef.current || performance.now());
         console.log(`Decision time: ${decisionTimeMs}ms for satisfaction`);
 

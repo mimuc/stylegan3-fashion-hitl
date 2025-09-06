@@ -12,7 +12,7 @@ export const taskSteps2 = [
   "After 8 ratings, the AI updates and shows new design versions 👗.",
   "At first, dresses are random; later, they get more accurate.",
   "A loading circle means that a new loop starts: The AI stylist is searching in a big room full of dresses for 8 new ones -  it takes a few seconds.",
-  "We recommend doing about 5 loops. Stop early if already satisfied or skip after a few loops if not, but tried a lot.",
+  "We recommend doing about 5-14 loops for each application task.",
   "In the last task, describe your dream dress in text form and rate it as before.",
   "Scroll down and try it. On the next page, the actual application test starts 😊."
 
@@ -36,7 +36,7 @@ Please provide feedback about AI-designed dresses using the slider to tell how s
 
 export const welcomeText = [
 
-  `An AI dress designer will be your creative partner in crafting unique dresses, like the examples below 👗. The AI will imagine a range of enhanced designs starting from an original dress. Your role is to guide its creativity by using a slider to rate how good each enhanced design is compared to the original, helping the AI refine its ideas step by step. According to your feedback, the AI running in the background will improve the enhanced dresses iteratively. You can click the "I'm satisfied" button to terminate if you think the dress is similar to the original one. In total, you will be designing 12 different dresses.`
+  `An AI dress designer will be your creative partner in crafting unique dresses, like the examples below 👗. The AI will imagine a range of enhanced designs starting from an original dress. Your role is to guide its creativity by using a slider to rate how good each enhanced design is compared to the original, helping the AI refine its ideas step by step. According to your feedback, the AI running in the background will improve the enhanced dresses iteratively. You can click the "I'm satisfied" button to terminate if you think the dress is similar to the original one. In total, you will be designing 10 different dresses.`
 
 ];
 

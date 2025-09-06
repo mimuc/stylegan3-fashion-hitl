@@ -34,19 +34,20 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
     // Get current iteration from URL
     const urlParams = new URLSearchParams(window.location.search);
     const currentIteration = parseInt(urlParams.get('iteration'), 10) || 0;
+    console.log(currentIteration)
 
-    // Enforce taskId 13 for free mode (final task)
     useEffect(() => {
         if (!uuid) return;
 
         const urlParams = new URLSearchParams(window.location.search);
         const currentTaskId = urlParams.get('taskid');
+        console.log(currentTaskId)
 
-        if (currentTaskId !== '13') {
-            console.log('[ImageFreeComponent] Enforcing taskId 13 for free mode');
-            setTaskId(13);
-            localStorage.setItem('currentTaskId', '13');
-            setTaskAndIteration(13, 0);
+        if (currentTaskId !== '10') {
+            console.log('[ImageFreeComponent] Enforcing taskId 10 for free mode');
+            setTaskId(10);
+            localStorage.setItem('currentTaskId', '10');
+            setTaskAndIteration(10, 0);
         }
     }, [uuid, setTaskId, setTaskAndIteration]);
 
@@ -65,14 +66,13 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
         if (!satisfied) {
             return;
         }
-        // Do not create a new task after finishing free mode (task 13 is last)
-        // Done dialog is shown by RatingInput; nothing else to do here
+
         showMessage("Completed", "Free task marked as done. No further images will be generated.", "info");
     };
 
     const handleSkip = async () => {
         try {
-            // Capture task duration for task 13 (last task in free mode)
+
             let taskDuration = null;
             if (timer && typeof timer.stop === 'function') {
                 taskDuration = timer.stop() * 1000; // Convert to milliseconds
@@ -92,7 +92,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
         }
     };
 
-    // Reset tasks
+
     const resetTaskId = async () => {
         if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
 
@@ -119,9 +119,6 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                 timer.start();
                 console.log(`Timer started for new Task ${taskData.taskId}`);
             }
-            // } catch (error) {
-            //     showMessage("Error", `Error during reset: ${error.message}`, "error");
-            // }
         }
     };
 
@@ -149,7 +146,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                 fontFamily: 'Arial, sans-serif',
                 fontWeight: 'bold'
             }}>
-                Application Task 13/13
+                Application Task 10/10
             </Typography>
 
             <Box sx={{
@@ -212,7 +209,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                             onClick={handleSkip}
                             disabled={currentIteration <= 2}
                         >
-                            Skip task.
+                            Skip Task
                         </Button>
                     </Box>
                 </Box>

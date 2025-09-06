@@ -171,7 +171,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                         fontFamily: 'Arial, sans-serif',
                         fontWeight: 'bold'
                     }}>
-                        Application Task: {taskId}/13
+                        Application Task: {taskId}/10
                     </Typography>
                     <Box sx={{
                         width: {
@@ -245,7 +245,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     free={free}
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
-                    textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget}
+                    textTaskStatement={taskId === "10" || taskId === 10 ? textTaskStatementFree : textTaskStatementTarget}
                     isTransition={isTransition}
                     setIsTransition={setIsTransition}
                 />
