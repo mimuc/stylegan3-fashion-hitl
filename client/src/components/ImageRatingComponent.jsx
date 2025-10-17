@@ -6,19 +6,15 @@ import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
 import { textTaskStatementTarget, textTaskStatementFree } from '../locales/en';
 import { useFooter } from './FooterContext';
 import IterateController from './ImageRating/IterateController';
-import { ratingText } from '../locales/en'
-import { Typography, Box } from '@mui/material';
-import ResetAndNotworkInput from './ImageRating/ResetAndNotworkInput';
 
 import {
     createTask,
     saveTaskDuration,
-    deleteAllTasks,
-    skipTask
+    deleteAllTasks
 } from './ImageRating/api';
 
 
-export default function ImageRatingComponent({ uuid, timer, debugging, tutorial, free }) {
+export default function ImageRatingComponent({ uuid, timer, debugging, tutorial }) {
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
     const {
@@ -28,25 +24,6 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
     } = useTaskData();
 
     const [showInitialImage, setShowInitialImage] = useState(true);
-    const [isTransition, setIsTransition] = useState(false);
-
-    // Enforce correct task IDs for tutorial and rating modes
-    useEffect(() => {
-        if (!uuid) return;
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const currentTaskId = urlParams.get('taskid');
-        const shouldUpdateTaskId = tutorial
-            ? currentTaskId !== '0'
-            : !free && (currentTaskId === '0' || currentTaskId === null);
-
-        if (shouldUpdateTaskId) {
-            const newTaskId = tutorial ? 0 : 1;
-            setTaskId(newTaskId);
-            localStorage.setItem('currentTaskId', newTaskId.toString());
-            setTaskAndIteration(newTaskId, 0);
-        }
-    }, [tutorial, free, uuid, setTaskId, setTaskAndIteration]);
 
     /** 
      * Handles changes to the "satisfied" state for the task.
@@ -78,34 +55,6 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
 
     };
 
-    const handleSkip = async () => {
-        try {
-            // Capture task duration before skipping
-            let taskDuration = null;
-            if (timer && typeof timer.stop === 'function') {
-                taskDuration = timer.stop() * 1000; // Convert to milliseconds
-                console.log(`Task duration: ${taskDuration}ms for skipped Task ${taskId}`);
-            }
-
-            // First, skip the current task (adds the discontinued flag) with duration
-            await skipTask(uuid, taskId, taskDuration);
-
-            // Then create a new task (just like handleSatisfyChange)
-            const data = await createTask(uuid);
-            const newTaskId = data.taskId;
-
-            setTaskId(newTaskId);
-            localStorage.setItem('currentTaskId', newTaskId.toString());
-
-            setTaskAndIteration(newTaskId, 0);
-
-            showMessage("Task Skipped", `Task ${taskId} was skipped and marked as discontinued. New task ${newTaskId} created.`, "info");
-
-        } catch (error) {
-            console.error('Error skipping task:', error);
-            showMessage("Error", "Failed to skip task", "error");
-        }
-    };
 
     const resetTaskId = async () => {
         if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
@@ -115,6 +64,9 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                 // Reset frontend state first
                 resetAllTaskData();
                 console.log('Frontend state reset complete');
+
+                // Delete backend data (add await)
+                console.log('Calling deleteAllTasks...');
                 const deleteResult = await deleteAllTasks();
                 console.log('deleteAllTasks result:', deleteResult);
 
@@ -140,61 +92,11 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
             }
         }
     };
-
+    
     return (
-        <Box sx={{
-            marginTop: { xs: '2rem', sm: '2rem', lg: '4rem' },
-            marginLeft: 0,
-            marginRight: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: { xs: 'flex-start', lg: 'center' },
-            fontSize: 'medium',
-            width: '100%',
-            maxWidth: '960px',
-            textAlign: 'left',
-            minHeight: { xs: 'auto', sm: 'auto', lg: 'calc(100vh - 4rem)' },
-            padding: { xs: '8px', sm: '10px', lg: '0' },
-            paddingTop: { xs: '3.5rem', sm: '3.5rem', lg: '2rem' }
-        }}>
-            {!tutorial && (
-                <Box sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    marginBottom: { xs: '15px', sm: '15px', lg: '20px' }
-                }}>
-                    <Typography variant="h3" component="h3" sx={{
-                        marginBottom: { xs: '8px', sm: '10px', lg: '16px' },
-                        fontSize: { xs: '1rem', sm: '1.2rem', lg: '1.5rem' },
-                        fontFamily: 'Arial, sans-serif',
-                        fontWeight: 'bold'
-                    }}>
-                        Application Task: {taskId}/10
-                    </Typography>
-                    <Box sx={{
-                        width: {
-                            xs: '100%', sm: '70%', md: '77%', lg: '83%'
-                        },
-                        paddingLeft: { xs: '14px', sm: '2%', lg: '0' },
-                        textAlign: 'justify'
-                    }}>
-                        <Typography
-                            style={{ whiteSpace: "pre-line", lineHeight: 1.2 }}
-                            variant="body1"
-                            component="p"
-                            sx={{
-                                mb: { xs: 1, sm: 1.5, lg: 2 },
-                                fontSize: { xs: '0.8rem', sm: '0.9rem', lg: '1rem' }
-                            }}
-                        >
-                            {ratingText}
-                        </Typography>
-                    </Box>
-                </Box>
-            )}
-            {debugging && (
+        <div className='main'>
+
+            {debugging &&
                 <TaskControls
                     uuid={uuid}
                     taskId={taskId}
@@ -203,54 +105,22 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     showInitialImage={showInitialImage}
                     debugging={debugging}
                 />
-            )}
-            <Box sx={{
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row', md: 'row', lg: 'row' },
-                alignItems: { xs: 'center', sm: 'flex-start', md: 'flex-start', lg: 'flex-start' },
-                justifyContent: 'center',
-                gap: { xs: '20px', sm: '15px', md: '15px', lg: '20px' },
-                width: { xs: '100%', sm: '90%', lg: '100%' },
-                maxWidth: { xs: '100%', sm: 'none', md: 'none', lg: 'none' }
-            }}>
-                <Box sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    marginBottom: { xs: '15px', sm: '15px', lg: '20px' }
-                }}>
-                    <ImageDisplayTarget
-                        uuid={uuid}
-                        taskId={taskId}
-                        tutorial={tutorial}
-                        free={free}
-                    />
-                    <ResetAndNotworkInput
-                        uuid={uuid}
-                        taskId={taskId}
-                        tutorial={tutorial}
-                        free={free}
-                        timer={timer}
-                        saveTaskDuration={saveTaskDuration}
-                        onSatisfyChange={handleSatisfyChange}
-                        handleSkip={handleSkip}
-                        isTransition={isTransition}
-                    />
-                </Box>
-                <IterateController
+            }
+            <div className='rowFlex'>
+
+                <ImageDisplayTarget
                     uuid={uuid}
+                    taskId={taskId}
+                />
+
+                <IterateController uuid={uuid}
                     taskId={taskId}
                     timer={timer}
                     tutorial={tutorial}
-                    free={free}
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
-                    textTaskStatement={taskId === "10" || taskId === 10 ? textTaskStatementFree : textTaskStatementTarget}
-                    isTransition={isTransition}
-                    setIsTransition={setIsTransition}
-                />
-            </Box>
-        </Box>
-
+                    textTaskStatement={taskId === "13" || taskId === 13 ? textTaskStatementFree : textTaskStatementTarget} />
+            </div>
+        </div>
     );
 }

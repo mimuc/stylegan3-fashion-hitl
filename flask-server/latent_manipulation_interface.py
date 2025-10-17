@@ -5,256 +5,310 @@ import random
 import requests
 import base64
 from io import BytesIO
-from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id, load_task_ratings
-from config import IMAGES_PER_ITERATION, WORK_IN_W_SPACE, Z_DIM, W_DIM
-import re
-import bo
+from utils import ensure_directories, load_task_vectors, save_task_vectors
 
 
-import logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+def generate_new_images_for_iteration_from_gen_server(task_id, iteration, num_images=4):
 
-gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010' 
-model_path = "models/00040-network-snapshot-010000.pkl" 
-z_dim = Z_DIM  # Input latent dimension
-w_dim = W_DIM  # Intermediate latent dimension (W-space)
-
-def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, num_images=IMAGES_PER_ITERATION):
-    global model_path
-    global z_dim
+    images_dir = ensure_directories()
+    print(f"Bildverzeichnis: {images_dir}")
     
-    images_dir = ensure_directories(uuid)
+    new_vectors = []
     filenames = []
-
-    # Respect satisfaction flag: do not generate if task marked satisfied
-    try:
-        task_ratings = load_task_ratings(uuid, task_id)
-        if task_ratings.get("_satisfied", False):
-            return {
-                "status": "success",
-                "message": "Task marked satisfied; generation skipped",
-                "uuid": uuid,
-                "filenames": [],
-                "vectors": [],
-                "vectors_file": None,
-                "iteration": iteration,
-                "task_id": task_id
-            }
-    except Exception:
-        pass
-
-    logging.info("Load model")
-    # Determine the latent dimension based on the working space
-    latent_dim = w_dim if WORK_IN_W_SPACE else z_dim
-    resp_load = requests.post(f'{gen_server_url}/load_model', json={
-        "model_path": model_path, 
-        "z_dim": z_dim,
-        "w_dim": w_dim,
-        "work_in_w_space": WORK_IN_W_SPACE
-    }, timeout=15)
+    model_loaded = False
+    
+    print("Lade model")
+    # Server erreichbar?
+    gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
+    resp_check = requests.get(gen_server_url, timeout=5)
+    print(f"Server-Status: {resp_check.status_code}")
+    
+    # Lade Model
+    resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
     resp_load.raise_for_status()
     result_load = resp_load.json()
     
     
     if result_load.get("status") != "success":
-        logging.warning(f"Warning: Model could not be loaded: {result_load}")
-        return {
-            "success": "error",
-            "message": result_load.get("message", "Unknown error loading model"),
-            "filenames": None,
-            "vectors": None,
-            "vectors_file": None,
-            "iteration": iteration,
-            "task_id": task_id
-        }
-    
-    logging.info(f"Model loading was successful: {result_load}")
-    model_name = result_load.get('model_name')
-    model_path = result_load.get('model_path')
-
-    w_optimized_list = []
-    if iteration == 0:
-        # Generate initial vectors
-        for i in range(num_images):
-            if WORK_IN_W_SPACE:
-                # Generate random W vector (more disentangled space)
-                w_optimized_list.append(np.random.randn(1, w_dim))
-            else:
-                # Generate random Z vector (original entangled space)
-                w_optimized_list.append(np.random.randn(1, z_dim))
+        print(f"Warnung: Modell konnte nicht geladen werden: {result_load.get('message', 'Unbekannter Fehler')}")
+        
     else:
-        logging.info(f"Debug: Starte Bayesian Optimization für task {task_id} (Typ: {type(task_id)}), Iteration {iteration}")
 
-        # Use appropriate dimension for optimization
-        opt_dim = w_dim if WORK_IN_W_SPACE else z_dim
-        w_optimized_list = bo.optimize(uuid, task_id, latent_dim=opt_dim, num_return=num_images, decay_rate=0.2)
-        logging.info(f"Optimierte Vektoren erfolgreich generiert für task {task_id}, Iteration {iteration}")
+        model_name = result_load.get('model_name', 'Nicht verfügbar')
+        model_path = result_load.get('model_path', 'Nicht verfügbar')
 
-        if len(w_optimized_list) != num_images:
-            logging.error(f"Fehler bei der Bayesschen Optimierung: {str(e)}")
-            return {
-                "success": "error",
-                "message": f"Error while performing Bayesian Optimization {str(e)}",
-                "filenames": None,
-                "vectors": None,
-                "vectors_file": None,
-                "iteration": iteration,
-                "task_id": task_id
-            }
-
-    return_vectors_from_server = []
-    for i in range(num_images):
-        filename = f"task{task_id}_it{iteration}_img{i}.png"
         try:
-            logging.info(f"Generating image {filename}")
-
-            # Convert latent vector to list format safely
-            latent_vec = w_optimized_list[i]
-            if isinstance(latent_vec, np.ndarray):
-                latent_send = latent_vec.tolist()
+            resp_info = requests.get(f'{gen_server_url}/model_info', timeout=10)
+            if resp_info.status_code == 200:
+                info_result = resp_info.json()
+                actual_path = info_result.get('model_path', 'UNKNOWN')
+                actual_name = info_result.get('model_name', 'UNKNOWN')
             else:
-                latent_send = latent_vec
-            
-            # Gen-Server -> sende Vektor (W-space oder Z-space)
-            print(f"Send generate request to {gen_server_url}/generate...")
-            resp_gen = requests.post(
-                f'{gen_server_url}/generate',
-                json={
-                    'latent_vector': latent_send,
-                    'latent_space': 'w' if WORK_IN_W_SPACE else 'z'
-                },
-                timeout=30  # Timeout für Bildgenerierung
-            )
-            resp_gen.raise_for_status()
-            result_gen = resp_gen.json()
-            # print(f"Received response from generator: {result_gen}")
+                print(f" Model Info Endpoint nicht verfügbar: {resp_info.status_code}")
+        except Exception as e:
+            print(f"Fehler beim Abrufen der Model-Info: {str(e)}")
+        
+        print(f"Verwendetes Model: {model_path if model_path != 'Nicht verfügbar' else model_name}")
+        model_loaded = True
+        
+        z_send = None
+        
+        if iteration > 0:
+            try:
+                print(f"Debug: Starte Bayesian Optimization für task {task_id} (Typ: {type(task_id)}), Iteration {iteration}")
+                if isinstance(task_id, str):
+                    task_id = int(task_id)
+                   
+                import bo
+                z_optimized_list = bo.optimize(task_id) 
+                print(f"Optimierte Vektoren erfolgreich generiert für task {task_id}, Iteration {iteration}")
+                
+                if z_optimized_list:
+                    print(f"Debug: Typ der optimierten Vektoren: {type(z_optimized_list)}")
+                    print(f"Debug: Anzahl der optimierten Vektoren: {len(z_optimized_list)}")
+                    if len(z_optimized_list) > 0:
+                        print(f"Debug: Form des ersten optimierten Vektors: {z_optimized_list[0].shape if hasattr(z_optimized_list[0], 'shape') else 'keine Form'}")
+                
+                # Überprüfe, ob genügend Vektoren generiert wurden   if not z_optimized_list or len(z_optimized_list) < num_images:
+                    print(f"Warnung: Nicht genügend optimierte Vektoren erhalten (Erwartet: {num_images}, Erhalten: {len(z_optimized_list) if z_optimized_list else 0})")
+                    # Ergänze fehlende Vektoren
+                    #additional_vectors = [np.random.randn(1, 512) for _ in range(num_images - (len(z_optimized_list) if z_optimized_list else 0))]
+                    z_optimized_list = (z_optimized_list or []) + additional_vectors
+                    print(f"Ergänzt mit {len(additional_vectors)} zufälligen Vektoren")
+                    
+            except Exception as e:
+                print(f"Fehler bei der Bayesschen Optimierung: {str(e)}")
+                print("Verwende zufällige Vektoren als Fallback")
+                # Fallback: Generiere 4 zufällige Vektoren
+                z_optimized_list = [np.random.randn(1, 20) for _ in range(num_images)]
+        
+        for i in range(num_images):
+            try:
+                print(f"Generiere Bild {i+1} von {num_images}")
+                
+                if iteration > 0:
+                    z_send = z_optimized_list[i].tolist()
+                else:
+                    # Zufälliger 20 dimensionaler Vektor 
+                    z_send = np.random.randn(1, 512).tolist()
+                  
 
-            # Überprüfe, ob die Antwort erfolgreich war
-            if result_gen.get("status") != "success":
-                raise Exception(f"Gen-Server-Fehler: {result_gen.get('message', 'Unbekannter Fehler')}")
-            elif "image" not in result_gen:
-                raise Exception("Keine Bilddaten in der Antwort")
-            else:
+                # Gen-Server -> sende Vektor
+                print(f"Sende Anfrage an {gen_server_url}/generate...")
+                resp_gen = requests.post(
+                    f'{gen_server_url}/generate',
+                    json={'latent_vector': z_send},
+                    timeout=30  # Timeout für Bildgenerierung
+                )
+                resp_gen.raise_for_status()
+                result_gen = resp_gen.json()
+                print(f"Antwort erhalten: {result_gen.get('status', 'unbekannt')}")
+
+                # Überprüfe, ob die Antwort erfolgreich war
+                if result_gen.get("status") != "success":
+                    raise Exception(f"Gen-Server-Fehler: {result_gen.get('message', 'Unbekannter Fehler')}")
+                
+                if "image" not in result_gen:
+                    raise Exception("Keine Bilddaten in der Antwort")
+                
                 # decodierung des zurückgegebenen Bildes in png
                 print("Dekodiere Bild aus Base64...")
                 encoded = result_gen["image"].split(",", 1)[1]
                 image_data = base64.b64decode(encoded)
                 image = Image.open(BytesIO(image_data))
                 
+                # Größe des Bildes überprüfen
+                print(f"Bild erfolgreich dekodiert! Größe: {image.width}x{image.height}")
+                
+                filename = f"task{task_id}_it{iteration}_img{i}.png"
                 filepath = os.path.join(images_dir, filename)
+                print(f"Speichere Bild unter {filepath}...")
                 image.save(filepath)
-
-                # Check if image really exists and is saved correctly
+                
+                # Prüfen, ob die Datei tatsächl
+                #ich existiert und wie groß sie ist
                 if os.path.exists(filepath):
                     file_size = os.path.getsize(filepath)
+                    print(f"Bild erfolgreich gespeichert: {filepath} (Größe: {file_size} Bytes)")
+                    # Den Dateipfad vom Server-Root aus angeben für das Frontend
                     filenames.append(filename)
-                    
-                    # Save the latent vector only if image generation was successful
-                    if "latent_vector" in result_gen:
-                        latent_receive = np.array(result_gen["latent_vector"])
-                        return_vectors_from_server.append(latent_receive)
-                    else:
-                        # Fallback: use the original sent vector if response doesn't contain it
-                        if isinstance(latent_send, list):
-                            return_vectors_from_server.append(np.array(latent_send))
-                        else:
-                            return_vectors_from_server.append(latent_send)
-                        print(f"Warning: No latent_vector in response, using sent vector for {filename}")
                 else:
-                    print(f"Error while saving image: {filepath}")
-                    raise Exception(f"Error while saving image: {filepath}")
-        except requests.exceptions.Timeout:
-            return {'error': 'Generation server timed out'}
-        except requests.exceptions.HTTPError as errh:
-            return {'error': f'HTTP error from generator: {str(errh)}'}
-        except requests.exceptions.ConnectionError as errc:
-            return {'error': f'Connection error: {str(errc)}'}
-        except ValueError:
-            return {'error': 'Invalid JSON response from generator'}        
-        except Exception as e:
-            print(f"Error while generating image {i+1}: {str(e)}")
-            color = (255, 0, 0)
-            img = Image.new("RGB", (20, 20), color)
-            filepath = os.path.join(images_dir, filename)
-            img.save(filepath)
-            filenames.append(filename)
-            
-            # Add fallback vector for error cases
-            if WORK_IN_W_SPACE:
-                fallback_vector = np.random.randn(1, w_dim)
+                    print(f"FEHLER: Bild konnte nicht gespeichert werden: {filepath}")
+                    raise Exception(f"Fehler beim Speichern der Bilddatei: {filepath}")
+            except requests.exceptions.Timeout:
+                return {'error': 'Generation server timed out'}
+            except requests.exceptions.HTTPError as errh:
+                return {'error': f'HTTP error from generator: {str(errh)}'}
+            except requests.exceptions.ConnectionError as errc:
+                return {'error': f'Connection error: {str(errc)}'}
+            except ValueError:
+                return {'error': 'Invalid JSON response from generator'}        
+            except Exception as e:
+                print(f"Fehler bei Bild {i+1}: {str(e)}")
+                # Fallback-Bild erstellen
+                color = (255, 0, 0)  # Rot für Fehler
+                img = Image.new("RGB", (50, 20), color)
+                filename = f"task{task_id}_it{iteration}_img{i}.png"
+                filepath = os.path.join(images_dir, filename)
+                img.save(filepath)
+                print(f"Fallback-Bild erstellt: {filepath}")
+                filenames.append(filename)
+
+            # save vecs
+            if "latent_vector" in result_gen:
+                z_receive = np.array(result_gen["latent_vector"])
             else:
-                fallback_vector = np.random.randn(1, z_dim)
-            return_vectors_from_server.append(fallback_vector)
+                z_receive = np.array(z_send[0])  
+            new_vectors.append(z_receive)
+                
+   
+        # Vektoren für später speichern
+        if filenames:  
+            all_vectors = load_task_vectors(task_id)
+            iteration_key = f"it{iteration}"
+            all_vectors[iteration_key] = np.array(new_vectors)
+            vectors_filename = save_task_vectors(task_id, all_vectors)
 
-    all_vectors = load_task_vectors(uuid, task_id)
-    # Add new Vectors
-    iteration_key = f"it{iteration}"
-    all_vectors[iteration_key] = np.array(return_vectors_from_server)
-    # Save vectors to disk
-    vectors_filename = save_task_vectors(uuid, task_id, all_vectors)
-
-    return {
-        "status":"success",
-        "message": "Images generated successfully.",
-        "uuid": uuid,
-        "filenames": filenames,
-        "vectors": return_vectors_from_server,
-        "vectors_file": vectors_filename,
-        "iteration": iteration,
-        "task_id": task_id
-    }
+            return {
+                "filenames": filenames,
+                "vectors": new_vectors,
+                "vectors_file": vectors_filename,
+                "iteration": iteration,
+                "task_id": task_id,
+                "error": ""
+            }
+        else:
+            return {
+                "filenames": None,
+                "vectors": None,
+                "vectors_file": None,
+                "iteration": iteration,
+                "task_id": task_id,
+                "error": "Cound not generate any images."
+            }
+            
+def generate_umap():
+    gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
+    resp_check = requests.get(gen_server_url, timeout=5)
+    print(f"Server-Status: {resp_check.status_code}")
     
+    resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
+    resp_load.raise_for_status()
+    result_load = resp_load.json()
+    if result_load.get("status") != "success":
+        raise Exception(f"Gen-Server-Fehler: {result_load.get('message', 'Unbekannter Fehler')}")
+    print("Modell erfolgreich geladen.")
 
-# PLEASE DO NOT DELETE!
-def generate_initial_images_batch(num_images=13):
+    # UMAP-Visualisierung anfordern
+    resp_umap = requests.get(f'{gen_server_url}/umap', timeout=15)
+    resp_umap.raise_for_status()
+    result_umap = resp_umap.json()
+    if result_umap.get("status") != "success":
+        raise Exception(f"Gen-Server-Fehler: {result_umap.get('message', 'Unbekannter Fehler')}")
+    print("UMAP-Visualisierung erfolgreich generiert.") 
+    
+def gen_rand_img_save_vectors_npy(num_images=200):
     """
-    Generate initial imgs
+    Generiert eine Anzahl von zufälligen Bildern und speichert sowohl die Bilder
+    als auch die dazugehörigen Vektoren in festgelegten Verzeichnissen.
+    
+    Args:
+        num_images: Anzahl zu generierender Bilder (Standard: 200)
+    
+    Returns:
+        dict: Dictionary mit Dateinamen und Vektorpfad
     """
-    global model_path, z_dim, w_dim, gen_server_url
     
-    # Erstelle Ordner
-    img_dir = "./new_img_inits"
-    vec_dir = "./new_vec_inits"
-    os.makedirs(img_dir, exist_ok=True)
-    os.makedirs(vec_dir, exist_ok=True)
+    save_here_images = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'random_images')
+    save_here_vectors = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'random_vectors')
     
-    # Lade Modell
-    requests.post(f'{gen_server_url}/load_model', 
-                  json={
-                      "model_path": model_path, 
-                      "z_dim": z_dim,
-                      "w_dim": w_dim,
-                      "work_in_w_space": WORK_IN_W_SPACE
-                  })
+    if not os.path.exists(save_here_images):
+        os.makedirs(save_here_images)
+        print(f"Verzeichnis erstellt: {save_here_images}")
+        
+    if not os.path.exists(save_here_vectors):
+        os.makedirs(save_here_vectors)
+        print(f"Verzeichnis erstellt: {save_here_vectors}")
     
-    # Generiere Bilder
+    filenames = []
+    all_vectors = []
+    
+    print(f"Starte Generierung von {num_images} zufälligen Bildern...")
+    
+ 
+    gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010'
+    try:
+        resp_check = requests.get(gen_server_url, timeout=5)
+        print(f"Server-Status: {resp_check.status_code}")
+        
+        # load model
+        resp_load = requests.get(f'{gen_server_url}/load_model', timeout=15)
+        resp_load.raise_for_status()
+        result_load = resp_load.json()
+        
+        if result_load.get("status") != "success":
+            print(f"Warnung: Modell konnte nicht geladen werden: {result_load.get('message', 'Unbekannter Fehler')}")
+        else:
+            print("Modell erfolgreich geladen")
+    except Exception as e:
+        print(f"Fehler beim Verbinden mit Gen-Server: {str(e)}")
+        return {"error": str(e)}
+
     for i in range(num_images):
-            # Zufälliger Vektor (W-space oder Z-space)
-            if WORK_IN_W_SPACE:
-                latent_random = np.random.randn(1, w_dim).tolist()
-                latent_space = 'w'
-            else:
-                latent_random = np.random.randn(1, z_dim).tolist()
-                latent_space = 'z'
+        try:
+            print(f"Generiere zufälliges Bild {i+1} von {num_images}")
+           
+            z_vector = np.random.randn(1, 512)
+            z_send = z_vector.tolist()
             
-            # Generiere Bild
-            resp = requests.post(f'{gen_server_url}/generate',
-                               json={
-                                   'latent_vector': latent_random,
-                                   'latent_space': latent_space
-                               })
-            result = resp.json()
+            #send vecs to server
+            resp_gen = requests.post(
+                f'{gen_server_url}/generate',
+                json={'latent_vector': z_send},
+                timeout=30 
+            )
+            resp_gen.raise_for_status()
+            result_gen = resp_gen.json()
             
-            # Speichere Bild
-            encoded = result["image"].split(",", 1)[1]
+            if result_gen.get("status") != "success":
+                raise Exception(f"Gen-Server-Fehler: {result_gen.get('message', 'Unbekannter Fehler')}")
+            
+            if "image" not in result_gen:
+                raise Exception("Keine Bilddaten in der Antwort")
+            
+            # decode img
+            encoded = result_gen["image"].split(",", 1)[1]
             image_data = base64.b64decode(encoded)
             image = Image.open(BytesIO(image_data))
-            image.save(f"{img_dir}/{i}_img_vec_{i}.png")
             
-            # Speichere Vektor
-            latent_received = np.array(result["latent_vector"])
-            np.save(f"{vec_dir}/{i}_img_vec_{i}.npy", latent_received)
+            #save img
+            filename = f"random_generated_img_{i}.png"
+            filepath = os.path.join(save_here_images, filename)
+            image.save(filepath)
+            print(f"Bild gespeichert: {filepath}")
             
+            # save vec
+            all_vectors.append(z_vector)
+            filenames.append(filename)
+        except Exception as e:
+            print(f"Fehler bei Bild {i+1}: {str(e)}")
+    
+    # save all vecs as np
+    if all_vectors:
+        vectors_array = np.vstack(all_vectors) 
+        vectors_file = os.path.join(save_here_vectors, f"random_vectors_{num_images}.npy")
+        np.save(vectors_file, vectors_array)
+        print(f"Vektoren gespeichert in: {vectors_file}")
+    
+    return {
+        "filenames": filenames,
+        "vector_file": vectors_file if all_vectors else None,
+        "num_images_generated": len(filenames),
+        "path_images": save_here_images,
+        "path_vectors": save_here_vectors
+    }
 
-#generate_initial_images_batch(13)  # Generate 12 initial images
+if __name__ == "__main__":
+    generate_new_images_for_iteration_from_gen_server(1, 1, 4)
+    #gen_rand_img_save_vectors_npy(100)
+    

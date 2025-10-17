@@ -12,6 +12,8 @@ import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), './stylegan3')))
 import legacy
 
+local_model_path= './models/network-snapshot-010000.pkl'
+
 class Model:
     def __init__(self):
 
@@ -24,28 +26,28 @@ class Model:
     def load_model(self, model_path=None):
     
         if model_path is None:
+            print('Error: Model path is not provided.')
             raise ValueError('Model path must be specified.')
 
         if not os.path.exists(self.model_directory):
-          
+            print(f'Creating model directory at {self.model_directory}...')
             os.makedirs(self.model_directory)
 
+        print(f'Loading model: "{model_path}"...')
 
         if model_path.startswith('http') or model_path.startswith('https'):
             # Check if model exists in the model directory
             model_path_local = os.path.join(self.model_directory, os.path.basename(model_path))
-            # print(f'Checking if model exists locally at {model_path_local}...')
+            print(f'Checking if model exists locally at {model_path_local}...')
             if not os.path.exists(model_path_local):
-                # print(f'Model not found locally. Downloading from {model_path}...')
+                print(f'Model not found locally. Downloading from {model_path}...')
                 import wget
                 self.model_path = wget.download(model_path, out=self.model_directory)
             else:
-                # print(f'Using existing model at {os.path.join(self.model_directory, os.path.basename(model_path))}')
+                print(f'Using existing model at {os.path.join(self.model_directory, os.path.basename(model_path))}')
                 self.model_path = os.path.join(self.model_directory, os.path.basename(model_path))
-        else:
-            self.model_path = model_path
-            
-        # print(f'Loading model from "{self.model_path}"...')
+
+        print(f'Loading model from "{self.model_path}"...')
         self.model_name = os.path.basename(self.model_path)
         with open(self.model_path, 'rb') as f:
             self.G = legacy.load_network_pkl(f)['G_ema'].requires_grad_(False).to(self.device)
@@ -54,12 +56,13 @@ class Model:
         if self.G is not None:
             del self.G
             self.G = None
+            # torch.cuda.empty_cache()
+            # gc.collect()
             print(f'Model "{self.model_name}" unloaded.')
         else:
             print('No model is currently loaded.')
 
     def generate_image(self, z, truncation_psi=1.0, noise_mode='const', class_idx=None):
-        """Generate image from Z-space (original method)"""
         if self.G is None:
             raise RuntimeError('Model not loaded. Call load_model() first.')
 
@@ -70,41 +73,6 @@ class Model:
         img = (img.permute(0, 2, 3, 1) * 127.5 + 128)\
             .clamp(0, 255).to(torch.uint8)
         return PIL.Image.fromarray(img[0].cpu().numpy(), 'RGB')
-
-    def generate_image_from_w(self, w, truncation_psi=1.0, noise_mode='const', class_idx=None):
-        """Generate image from W-space (intermediate latent space)"""
-        if self.G is None:
-            raise RuntimeError('Model not loaded. Call load_model() first.')
-
-        # W-space vectors are already in the intermediate latent space
-        # so we skip the mapping network and go directly to synthesis
-        w = torch.from_numpy(w).to(self.device)
-        
-        # Expand w to match the number of synthesis layers
-        if w.dim() == 2:  # [batch_size, w_dim]
-            w = w.unsqueeze(1).repeat([1, self.G.synthesis.num_ws, 1])  # [batch_size, num_ws, w_dim]
-        
-        # Apply truncation if needed
-        if truncation_psi != 1.0 and hasattr(self.G.mapping, 'w_avg'):
-            w = self.G.mapping.w_avg.lerp(w, truncation_psi)
-        
-        # Generate image directly from synthesis network
-        img = self.G.synthesis(w, noise_mode=noise_mode)
-        img = (img.permute(0, 2, 3, 1) * 127.5 + 128)\
-            .clamp(0, 255).to(torch.uint8)
-        return PIL.Image.fromarray(img[0].cpu().numpy(), 'RGB')
-    
-    def map_z_to_w(self, z, truncation_psi=1.0, class_idx=None):
-        """Map Z-space vectors to W-space"""
-        if self.G is None:
-            raise RuntimeError('Model not loaded. Call load_model() first.')
-            
-        z = torch.from_numpy(z).to(self.device)
-        label = self.get_label(class_idx)
-        
-        # Use the mapping network to convert z to w
-        w = self.G.mapping(z, label, truncation_psi=truncation_psi)
-        return w.cpu().numpy()
 
     def get_label(self, class_idx):
         if self.G is None:
@@ -131,7 +99,7 @@ class Model:
 
 if __name__ == "__main__":
     m = Model()
-    m.load_model(model_path='./models/network-snapshot-010000.pkl')
+    m.load_model(model_path=local_model_path)
     img = m.generate_image(
         z=np.random.randn(1, 512),
         truncation_psi=0.7,

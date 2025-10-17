@@ -1,246 +1,98 @@
-import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
-import { Button, Typography, Box } from '@mui/material';
+import React, { useState, useImperativeHandle, forwardRef } from 'react';
+import { Button, Typography } from '@mui/material';
 import DiscreteSlider from '../DiscreteSlider';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
-import { ConfirmDialog, DoneDialog, ClickIamSatisfiedButtoDialog } from './Dialogs';
+import { ConfirmDialog} from './Dialogs';
 import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
 
-const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, free, isTransition, textSaved, currentIteration }, ref) => {
-
-  console.log('RatingInput received uuid:', uuid); // Debug log
-  console.log('RatingInput currentIteration:', currentIteration); // Debug log
-
-  // Get URL parameters
-  const urlParams = new URLSearchParams(window.location.search);
-  const taskid = urlParams.get('taskid') || '0';
-  const iteration = urlParams.get('iteration') || '0';
+const RatingInput = forwardRef(({ setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial }, ref) => {
 
   const [sliderValue, setSliderValue] = useState(DEFAULT_SLIDER_VALUE);
   const [satisfyDialog, setSatisfyDialog] = useState(false);
+  const [pleaseRateDialog, setPleaseRateDialog] = useState(false); 
   const [hasChanged, setHasChanged] = useState(false); // track if slider was moved
-  const [yourDoneDialog, setYourDoneDialog] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(true);
-  const [isSatisfied, setIsSatisfied] = useState(false);
-  const [isAddRatings, setIsAddRatings] = useState(true);
-  const [hasProvidedFeedback, setHasProvidedFeedback] = useState(false); // Track if user has provided any feedbac
-  const [clickIamSatisfiedDialog, setClickIamSatisfiedDialog] = useState(false);
-  const [tutorialCompleted, setTutorialCompleted] = useState(false);
-  const [isEnoughTrials, setIsEnoughTrials] = useState(false); // Track if enough trials in tutorial
 
-
-  useEffect(() => {
-    if (hasChanged) {
-      setIsAddRatings(false);
-    }
-    else if (hasSubmitted) {
-      setIsAddRatings(true);
-    }
-  }, [hasChanged]);
-
-
-  useEffect(() => {
-    if (tutorial && currentIteration >= 2 && !isEnoughTrials) {
-      setClickIamSatisfiedDialog(true);
-    }
-  }, [tutorial, currentIteration, isEnoughTrials]);
-
+  // Expose function to parent
   useImperativeHandle(ref, () => ({
     resetSliderPositionToDefault() {
       setSliderValue(DEFAULT_SLIDER_VALUE);
       setLatestRating(DEFAULT_SLIDER_VALUE);
-      if (!tutorial) {
-        setHasChanged(false);
-
-      }
-      setHasChanged(false);
-      setTimeout(() => {
-        if (tutorial) {
-          setHasChanged(false);
-        }
-        //setHasSubmitted(false);
-        setIsSatisfied(false);
-      }, 350);
+      setHasChanged(false); // disable button again
     }
   }));
 
   const handleSliderChange = (value) => {
     setSliderValue(value);
     setLatestRating(value);
-    setHasChanged(true);
+    setHasChanged(true); // enable button when moved
   };
 
 
-
   return (
-    <Box sx={{
-      display: 'block',
-      marginTop: { xs: '2rem', sm: '2rem', lg: '3rem' },
-      textAlign: 'center',
-      fontSize: 'small',
-      padding: 0,
-      width: '100%',
-      maxWidth: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' }
-    }}>
-      <Typography variant="body1" sx={{
-        mb: { xs: 1, sm: 1.5, lg: 2 },
-        fontSize: { xs: '0.8rem', sm: '0.85rem', md: '0.9rem', lg: '1rem' },
-        lineHeight: 1.4,
-        textAlign: 'center',
-        marginBottom: 2,
-      }}>
+    <div className='ratingInputContainer'>
+      <Typography variant="body1" sx={{ mb: 2 }}>
         {textTaskStatement}
       </Typography>
+      {/* Add speechbubble for tutorial mode */}
       {tutorial &&
-        <div
-          className="speech-bubble speech-bubble-down"
-          style={{
-            borderColor: isAddRatings ? '#33a08fff' : '#ffffff',
-            color: hasChanged ? 'white' : 'black',
-            '--arrow-color': isAddRatings ? '#33a08fff' : '#ffffff'
-          }}
-        >
-          <p>Add your rating here please.</p>
+        <div className="speech-bubble speech-bubble-down">
+          <p> Please add your ratings here.</p>
         </div>
       }
-      <Box sx={{ width: '100%' }}>
+      <div style={{ width: '100%' }}>
         <DiscreteSlider
           value={sliderValue}
           onChange={handleSliderChange}
-          disabled={isTransition}
+          disabled={tutorial}
         />
-      </Box>
-
-      <Box sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        gap: { xs: '8px', sm: '10px' },
-        marginTop: '37px',
-        flexDirection: { xs: 'column', sm: 'row' },
-        alignItems: 'center'
-      }}>
+      </div>
+      
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '10px' }}>
         <Button
-          style={{ backgroundColor: !hasChanged || isTransition || (free && !textSaved) || (tutorial && isEnoughTrials) ? '#757578ff' : '#33a08fff', color: 'white' }}
-          onClick={() => {
-            setHasSubmitted(true);
-            setHasProvidedFeedback(true);
-            if (onSubmitRating) {
-              onSubmitRating();
-            }
-          }
-          }
+          style={{ backgroundColor: !hasChanged ? '#757578ff' : '#33a08fff' , color: 'white' }}
+          onClick={onSubmitRating}
           variant="contained"
-          disabled={!hasChanged || isTransition || (free && !textSaved) || (tutorial && isEnoughTrials)}
-          sx={{
-            fontSize: { xs: '0.8rem', sm: '0.875rem' },
-            padding: { xs: '8px 16px', sm: '6px 16px' },
-            width: { xs: '100%', sm: 'auto' },
-            maxWidth: { xs: '250px', sm: 'none' }
-          }}
+          disabled={tutorial || !hasChanged} // disable until moved
         >
           {buttonSubmitFeedback}
         </Button>
         <Button
           style={{ backgroundColor: '#ffffff', color: 'black' }}
-          onClick={() => {
-            if (tutorial) {
-              setIsSatisfied(true);
-
-            }
-            setSatisfyDialog(true);
-          }}
+          onClick={() => setSatisfyDialog(true)}
           variant="contained"
           startIcon={<CheckroomIcon />}
-          disabled={(free && !textSaved) || (isTransition) || (currentIteration === 0)}
-          sx={{
-            fontSize: { xs: '0.8rem', sm: '0.875rem' },
-            padding: { xs: '8px 16px', sm: '6px 16px' },
-            width: { xs: '100%', sm: 'auto' },
-            maxWidth: { xs: '250px', sm: 'none' }
-          }}
+          disabled={tutorial || !loa} // disable until moved
         >
           {buttonConfirmSatisfied}
         </Button>
-      </Box>
-
-      {/* Speech bubbles for tutorial mode */}
-      <Box sx={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        marginTop: '10px',
-        gap: '20px',
-        flexDirection: { xs: 'column', sm: 'row' }
-      }}>
+      </div>
+      {/* Add speechbubbles for tutorial mode */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', gap: '20px' }}>
         {tutorial &&
-          <div
-            className="speech-bubble speech-bubble-up-right"
-            style={{
-              borderColor: hasChanged ? '#33a08fff' : '#ffffff',
-              '--arrow-color': hasChanged ? '#33a08fff' : '#ffffff'
-            }}
-          >
-            <p> Confirm your rating to iterate the dress design.</p>
+          <div className="speech-bubble speech-bubble-up-right">
+            <p>Confirm your rating to iterate your design.</p>
           </div>
         }
         {tutorial &&
-          <div
-            className="speech-bubble speech-bubble-up-left"
-            style={{
-              borderColor: hasSubmitted ? '#f1b018ff' : '#ffffff',
-              '--arrow-color': hasSubmitted ? '#f1b018ff' : '#ffffff'
-            }}
-          >
+          <div className="speech-bubble speech-bubble-up-left">
             <p>Submit if you are happy with the similarity to the target dress.</p>
           </div>
         }
-      </Box>
+      </div>
+
 
       <ConfirmDialog
         open={satisfyDialog}
-        cancel={() => {
-          setSatisfyDialog(false);
-          if (tutorial) {
-            setIsSatisfied(false);
-          }
-        }}
+        cancel={() => setSatisfyDialog(false)}
         confirm={() => {
           setSatisfyDialog(false);
-          // Always notify parent so backend can mark the task satisfied
           onSatisfyChange(true);
-          // In free mode, also show the completion dialog
-          if (free) {
-            setYourDoneDialog(true);
-          }
         }}
-        disabled={false}
-        tutorial={tutorial}
-        uuid={uuid}
-        currentIteration={currentIteration}
+        disabled={tutorial}
       />
-      <DoneDialog
-        open={yourDoneDialog}
-        cancel={() => setYourDoneDialog(false)}
-        confirm={() => {
-          setYourDoneDialog(false);
-        }}
-        disabled={false}
-        uuid={uuid}
-        taskid={taskid}
-        iteration={iteration}
-      />
-      <ClickIamSatisfiedButtoDialog
-        open={clickIamSatisfiedDialog}
-        cancel={() => {
-          setClickIamSatisfiedDialog(false);
-        }}
-        onEnoughTrials={setIsEnoughTrials}
-        tutorial={tutorial}
-        uuid={uuid}
-        taskid={taskid}
-        iteration={iteration}
-      />
-    </Box>
+    </div>
   );
 });
 

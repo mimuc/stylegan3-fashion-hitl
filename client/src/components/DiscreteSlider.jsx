@@ -32,15 +32,10 @@ export default function DiscreteSlider({
         track={false}
         {...rest}
       />
-      <Box sx={{ 
-        position: 'relative', 
-        display: 'flex', 
-        alignItems: 'center',
-        marginTop: '12px'
-      }}>
-        <TinyText sx={{ position: 'absolute', left: 0 }}>Very different</TinyText>
-        <TinyText sx={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>Pretty similar</TinyText>
-        <TinyText sx={{ position: 'absolute', right: 0 }}>Almost identical</TinyText>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <TinyText>Very different</TinyText>
+        <TinyText>Pretty similar</TinyText>
+        <TinyText>Almost identical</TinyText>
       </Box>
     </Box>
   );

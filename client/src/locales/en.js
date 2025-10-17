@@ -1,118 +1,50 @@
 export const taskIntro = `
-
 An AI dress designer will be your creative partner in crafting unique dresses, like the examples shown below.
-Starting from an original dress, the AI will imagine eight enhanced designs. Your role is to guide its
-creativity by using a slider to rate how good each enhanced design is compared to the original. Then the next eight optimized dresses will show up and you have to rate them again,
-helping the AI refine its ideas in a loop until you are satisfied.`;
+Starting from an original dress, the AI will imagine a range of enhanced designs. Your role is to guide its
+creativity by using a slider to rate how good each enhanced design is compared to the original, helping the AI
+refine its ideas step by step.`;
 
-
-export const taskSteps2 = [
-
-  "Compare the target and the newly designed dress. Rate with the similarity with the slider.",
-  "After 8 ratings, the AI updates and shows new design versions 👗.",
-  "At first, dresses are random; later, they get more accurate.",
-  "A loading circle means that a new loop starts: The AI stylist is searching in a big room full of dresses for 8 new ones -  it takes a few seconds.",
-  "We recommend doing about 5-14 loops for each application task.",
-  "In the last task, describe your dream dress in text form and rate it as before.",
-  "Scroll down and try it. On the next page, the actual application test starts 😊."
-
+export const taskSteps = [
+  "Look at the original and the enhanced dress side by side.",
+  "Use the slider to rate how well the enhanced design matches or improves on the original.",
+  "The AI will take your feedback, adjust the design, and present you with a new version.",
+  "Watch the dress evolve through several iterations until it meets your vision.",
+  "When you are happy with the result, click “I’m satisfied” to finish that dress."
 ];
 
 export const tutorialText = [
-
-  `Welcome to the Tutorial - first, we want you to read the instructions carefully. Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses are to the original. According to your feedback, the AI running in the background will improve the enhanced dresses iteratively. You can click the "I'm satisfied" button to terminate if you think the dress is similar to the original one.`
-
+  `This is the tutorial mode of our study. In the tutorial mode buttons are static and it's just a visual explaination.
+        Please read everything carefully and click the done button when you finished.
+        Our AI-dress designer will help you to find dresses like the ones below and freely design dresses. For this the AI-dress designer will propose
+        a range of dresses. Please provide feedback about AI-designed dresses using a slider to tell how good the new designed dresses is, compared to the target dress.
+        The AI running in the background will improve the new designed dresses iteratively according to your preference. During the study you can click the
+        "I'm satisfied" button to terminate if you think the new designed dress is similar to the target dress.`
 ];
-
-
-
-export const ratingText = [`
-
-Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses are, compared to the original 👗. According to your feedback, the AI running in the background will improve the enhanced dresses iteratively. You can click the "I'm satisfied" button to terminate if you think the dress is similar to the original one.`
-
-
-
-]
-
 export const welcomeText = [
-
-  `An AI dress designer will be your creative partner in crafting unique dresses, like the examples below 👗. The AI will imagine a range of enhanced designs starting from an original dress. Your role is to guide its creativity by using a slider to rate how good each enhanced design is compared to the original, helping the AI refine its ideas step by step. According to your feedback, the AI running in the background will improve the enhanced dresses iteratively. You can click the "I'm satisfied" button to terminate if you think the dress is similar to the original one. In total, you will be designing 10 different dresses.`
-
+  `Welcome to AI-Dress Designer Couture Rêvée: Our personalized Fashion AI system learns from your feedback and generates new images that iteratively come closer and closer to a specific target
+  fashion item – regardless of whether we give you a target image of a fashion item or you have a specific design in mind.
+  We are investigating how quickly we can find a desired design and how similar it actually is to the target.
+  How good can we predict & generate given - and mental images of fashion pieces iteratively? You will help us to find out by exploring the design space with our AI.
+  
+  Thank you for taking part in our study!`
 ];
-
-
-
-export const welcomeThanks = [
-
-  `Thanks for taking part in our study! 🎉`
-
-];
-
-
-
-export const YourDone = [
-
-  `Congratulations on your creativity 🎨 🖼️ - you're done with the application tasks!`
-
-];
-
-
-
-export const navigateToCompletedText = `You have completed all tasks 🎉!`;
 
 export const buttonStartText = "Start";
 
 export const textTargetDress = "Target Dress";
-
-export const textNewDress = "Newly Generated Dress";
-
-
+export const textNewDress = "New Designed Dress";
 
 export const confirmSatisfiedQuesion = "Are you sure you are satisfied with the current results?";
-
 export const confirmSatisfiedButtonCancel = "Cancel";
-
 export const confirmSatisfiedButtonConfirm = "Confirm";
 
+export const textTaskStatementTarget = "The new designed dress is exactly the same as the target dress.";
+export const textTaskStatementFree = "The dress is exactly the same than the imagined dress described in text form.";
 
 
-export const textTaskStatementTarget = "How similar is the newly generated dress to the target dress?";
-
-export const textTaskStatementFree = "How similar is the newly generated dress to the envisioned dress described in your text?";
-
-
-
-
-
-export const textRatingAgree = "Strongly Agree";
-
+export const textRatingAgree = "Strongly Agree"
 export const textRatingDisagree = "Strongly Disagree";
-
-export const diverse = "Explorative";
-
-export const attribute = "Attribute matches";
-
-export const strict = "Strict";
-
-export const veryStrict = "Narrow";
-
-
-
 export const buttonSubmitFeedback = "Submit Feedback";
-
 export const buttonConfirmSatisfied = "I am Satisfied";
 
-export const describeDress = "Example dress description: A green dress with short sleeves, a V-neckline, a flowy knee-length skirt, and a light floral pattern.";
-
-
-
-export const pleaseRateImage = "Rate the similarity of the Newly Generated Dress to the target dress";
-
-export const textTask = "Please envision a dress. Describe it here in a few sentences, then hit the save button. Next, rate the images with the slider until you are satisfied with how closely the newly designed dress matches your envisioned dress. When you are satisfied, hit the 'I am satisfied' button.";
-
-
-
-export const completeInstruction = ["Thanks for clicking the button above! Please complete the second part of the questionnaire 📝 😊! To do so, scroll down and click on the black button in the lower right corner of the main window to continue with the questions about the application."];
-
-
-
+export const pleaseRateImage = "Rate the similarity of the new designed dress to the target dress";

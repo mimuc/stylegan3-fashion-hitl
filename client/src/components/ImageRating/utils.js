@@ -1,26 +1,18 @@
+export const getInitialImageForTaskId = (taskId) => {
+    // Statt useState verwenden wir einfach einen direkten Zugriff auf den Parameter
+    const taskIdToUse = taskId || parseInt(new URLSearchParams(window.location.search).get("taskid"), 10);
 
-export const getInitialImageForTaskId = (uuid, taskId) => {
+    // Einfache Bildpfaderstellung
+    const taskSpecificPath = `/initial_images/${taskIdToUse}.png`;
 
-    // Create image path
-    const taskSpecificPath = `/api/images/${uuid}/task${taskId}_target.png`;
-
-    // Get current cache-busting version 
-    let cacheVersion;
-    try {
-        cacheVersion = localStorage.getItem('initialsVersion');
-        if (!cacheVersion) {
-            cacheVersion = Date.now().toString();
-            localStorage.setItem('initialsVersion', cacheVersion);
-        }
-    } catch (e) {
-        cacheVersion = Date.now().toString();
-    }
-
-    // Bust browser cache 
-    const cacheBustedPath = `${taskSpecificPath}?v=${cacheVersion}`;
-
-    // return the array with the image path
-    console.log(`Initial image for Task ${taskId}: ${cacheBustedPath}`);
-    return cacheBustedPath;
+    // Direkt das Array mit dem Bildpfad zurückgeben
+    console.log(`Initialbild für Task ${taskIdToUse}: ${taskSpecificPath}`);
+    return [taskSpecificPath];
 };
 
+export const updateUrlWithTaskAndIteration = (taskId, iteration) => {
+    const currentUrl = new URL(window.location.href);
+    if (taskId) currentUrl.searchParams.set("taskid", taskId.toString());
+    if (iteration !== undefined) currentUrl.searchParams.set("iteration", iteration.toString());
+    window.history.replaceState({}, '', currentUrl.toString());
+  };

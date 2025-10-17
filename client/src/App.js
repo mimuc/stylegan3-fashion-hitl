@@ -1,5 +1,4 @@
 import './App.css';
-import './mobile.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { FooterProvider, useFooter } from "./components/FooterContext";
@@ -8,15 +7,16 @@ import ImageRatingComponent from './components/ImageRatingComponent';
 import ImageFreeComponent from './components/ImageFreeComponent';
 import WelcomeComponent from './components/WelcomeComponent';
 import TutorialComponent from './components/TutorialComponent';
+
+
 import { getUUID } from './components/ImageRating/api';
-import TaskCompleted from './components/TaskCompleted';
 
 // Timer importieren
 import createTimer from './components/ImageRating/Timer';
 
 function App() {
   const [data, setData] = useState([{}])
-  const [debugging, setDebugging] = useState(false);
+  const [debugging, setDebugging] = useState(true);
   // Timer-Instanz erstellen
   const timerRef = useRef(createTimer()).current;
 
@@ -44,13 +44,8 @@ function App() {
     getUUID()
       .then(data => {
         setUuid(data.uuid);
-        // Keep existing taskid from URL if present
-        const currentParams = new URLSearchParams(window.location.search);
-        const existingTaskId = currentParams.get('taskid') || '1';
-        const existingIteration = currentParams.get('iteration') || '0';
-
         window.location.href =
-          `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=${existingTaskId}&iteration=${existingIteration}`;
+          `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=1&iteration=0`;
       })
       .catch(err => console.error("Error fetching UUID:", err));
   }, []);
@@ -65,10 +60,10 @@ function App() {
         <Router>
           <Routes>
             <Route path="/" element={
-              <WelcomeComponent uuid={uuid} debugging={debugging} />
+              <WelcomeComponent  uuid={uuid} debugging={debugging}/>
             } />
             <Route path="/tutorial" element={
-              <TutorialComponent uuid={uuid} debugging={debugging} />
+              <TutorialComponent uuid={uuid} debugging={debugging}/>
             } />
             <Route path="/rating" element={
               <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} />
@@ -76,13 +71,10 @@ function App() {
             <Route path="/free" element={
               <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} />
             } />
-            <Route path="/completed" element={
-              <TaskCompleted uuid={uuid} debugging={debugging} />
-            } />
           </Routes>
         </Router>
         <Footer debugging={debugging} />
-      </FooterProvider>
+    </FooterProvider>
     </div>
   );
 }
