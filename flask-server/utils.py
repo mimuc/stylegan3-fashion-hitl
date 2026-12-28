@@ -3,6 +3,8 @@ import shutil
 import os
 import glob
 import re
+import fcntl
+from contextlib import contextmanager
 
 import numpy as np
 import pandas
@@ -131,6 +133,21 @@ def save_task_vectors(uuid, task_id, vectors_data):
     
     np.save(vectors_filepath, vectors_data)
     return vectors_filename
+
+@contextmanager
+def session_lock(uuid):
+    """
+    Lets only one request at a time generate images for a user, others wait. Two requests at once would
+    overwrite each other's images and vectors. A file lock, because gunicorn runs several processes.
+    """
+    with open(os.path.join(get_user_data_dir(uuid), "session.lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)  # released when the file is closed
+        yield
+
+def save_mode(uuid, mode):
+    """Saves which page started the session: "study", "rate" or "free"."""
+    with open(os.path.join(get_user_data_dir(uuid), "mode.txt"), "w") as f:
+        f.write(mode)
 
 def save_latent_space(uuid, latent_space):
     """Saves which latent space ("z" or "w") is used for a user."""

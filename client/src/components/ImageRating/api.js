@@ -1,3 +1,5 @@
+import { generatorError } from '../../locales/en';
+
 const API_ENTRY_POINT = "https://genfashioneeg.medien.ifi.lmu.de/api/"
 
 export const createTask = async (uuid) => {
@@ -16,6 +18,10 @@ export const createTask = async (uuid) => {
 
     const result = await response.json();
     console.log("[createTask] Response data:", result);
+    if (result.status !== "success") {
+        alert(generatorError);
+        throw new Error(result.message);
+    }
 
     return result;
 };
@@ -150,7 +156,9 @@ export const saveTaskDuration = async (uuid, taskId, duration) => {
 export const getUUID = async () => {
     // Latent space from the study link: ?space=w or ?space=z (default)
     const space = new URLSearchParams(window.location.search).get("space") || "z";
-    const response = await fetch(`${API_ENTRY_POINT}uuid?space=${encodeURIComponent(space)}`, {
+    // Page that starts the session: study, rate or free
+    const mode = window.location.pathname.split("/")[1];
+    const response = await fetch(`${API_ENTRY_POINT}uuid?space=${encodeURIComponent(space)}&mode=${mode}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",

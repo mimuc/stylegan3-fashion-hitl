@@ -7,16 +7,28 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit
 import uuid
+from functools import wraps
 from config import IMAGES_PER_ITERATION
 
 import latent_manipulation_interface
 # import eeg_ratings
 
-from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy, load_task_vectors, save_task_vectors, save_latent_space
+from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy, load_task_vectors, save_task_vectors, save_latent_space, save_mode, session_lock
 
 app = Flask(__name__)
 
 CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS"], "allow_headers": ["Content-Type"]}})
+
+def one_at_a_time(route):
+    """For routes that can generate images: requests of the same user wait for each other."""
+    @wraps(route)
+    def wrapper(*args, **kwargs):
+        user = kwargs.get("uuid") or (request.get_json(silent=True) or {}).get("uuid")
+        if not user:
+            return route(*args, **kwargs)
+        with session_lock(user):
+            return route(*args, **kwargs)
+    return wrapper
 
 # Dateien
 task_RATINGS_PREFIX = 'task'
@@ -40,6 +52,7 @@ def get_uuid():
     """
     Endpoint to retrieve the UUID of the server.
     The optional parameter "space" sets the latent space for this user: "z" (default, as in the user study) or "w".
+    The optional parameter "mode" tells which page started the session: "study" (default), "rate" or "free".
 
     Returns
     -------
@@ -49,6 +62,9 @@ def get_uuid():
     latent_space = request.args.get("space", "z")
     if latent_space not in ("z", "w"):
         return jsonify({"status": "error", "message": "space must be 'z' or 'w'"}), 200
+    mode = request.args.get("mode", "study")
+    if mode not in ("study", "rate", "free"):
+        return jsonify({"status": "error", "message": "mode must be 'study', 'rate' or 'free'"}), 200
 
     # try:
     new_uuid = uuid.uuid4()
@@ -65,6 +81,7 @@ def get_uuid():
     else:
         ensure_directories(new_uuid)
         save_latent_space(new_uuid, latent_space)
+        save_mode(new_uuid, mode)
         return jsonify({"status": "success",  "uuid": new_uuid }), 200
 
 @app.route('/api/members', methods=['GET'])
@@ -86,6 +103,7 @@ def get_members():
     })
     
 @app.route("/api/create_task", methods=["POST"])
+@one_at_a_time
 def create_task():
     """
     Create a new task for a user.
@@ -134,7 +152,14 @@ def create_task():
     print(f"Ratings-Datei-Pfad: {ratings_file}")
     
     # Generiere Bilder 
-    initial_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, 0)
+    try:
+        initial_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, 0)
+    except Exception as e:
+        app.logger.error(f"Error when generating images for task {task_id}: {e}")
+        # Remove the still empty file of the new task, otherwise the next try would skip this task
+        if os.path.exists(ratings_file):
+            os.remove(ratings_file)
+        return jsonify({"status": "error", "message": f"Error when generating images for task {task_id}: {e}"}), 200
     
     # Initialize Dictionary (iteration 0) 
     with open(ratings_file, 'w') as f:
@@ -159,6 +184,7 @@ def create_task():
     })
     
 @app.route("/api/ratings/set", methods=["POST"])
+@one_at_a_time
 def ratings():
     """
     Set the rating for a specific image in a task.
@@ -296,7 +322,13 @@ def ratings():
         if next_iteration_key not in task_ratings:
             print(f"{IMAGES_PER_ITERATION} Bewertungen erreicht in Iteration {iteration} – starte Iteration {next_iteration}")
             
-            new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, next_iteration)
+            try:
+                new_images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, next_iteration)
+            except Exception as e:
+                # The rating is saved. Sending it again tries to generate the images again.
+                app.logger.error(f"Error when generating images for task {task_id}, iteration {next_iteration}: {e}")
+                response_data.update({"status": "error", "message": f"Error when generating images: {e}"})
+                return jsonify(response_data)
  
             task_ratings[next_iteration_key] = {
                 "index": [],
@@ -502,6 +534,7 @@ def get_image(uuid, filename):
 
 # Abrufen verfügbarer Bilder für bestimmte Iteration eines tasksX
 @app.route("/api/image/<uuid>/<int:task_id>/<int:iteration>", methods=["GET"])
+@one_at_a_time
 def get_task_iteration_images(uuid, task_id, iteration):
     """
     Get images for a specific task and iteration.
@@ -645,6 +678,7 @@ def get_task_iteration_images(uuid, task_id, iteration):
     })
 
 @app.route("/api/get_initial_images/", methods=["POST"])
+@one_at_a_time
 def get_initial_images():
     """
     Get the initial images for a user and task.

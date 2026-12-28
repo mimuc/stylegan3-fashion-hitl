@@ -7,6 +7,7 @@ import { submitRating, getTaskData, getInitialImages, getTaskImages, markSatisfi
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { CONFIG } from '../../config';
+import { generatorError } from '../../locales/en';
 
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
@@ -214,6 +215,11 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 } else {
                     // Ensure transition state is cleared even on error
                     setIsTransition(false);
+                    if (data.status === "error") {
+                        // Submitting the rating again tries to generate the images again
+                        alert(generatorError);
+                        return;
+                    }
                     showMessage("Error", "No new images available for the next iteration but required. Click the skip button if this error appears.", "error");
 
                 }
@@ -271,7 +277,9 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             } else {
                 try {
                     const imageData = await getInitialImages(uuid, id);
-                    if (imageData.error === "" && imageData.images && imageData.images.length > 0) {
+                    if (imageData.status === "error") {
+                        alert(generatorError);
+                    } else if (imageData.images && imageData.images.length > 0) {
                         const serverImages = imageData.images.map(
                             img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
                         );
@@ -399,11 +407,6 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
         setIsSatisfied(true);
 
 
-        if (taskId === 9) {
-            const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-            navigate(`/study/free?uuid=${currentUuid}&taskid=10&iteration=0`);
-            return;
-        }
         let taskDuration = 0;
         if (timer && typeof timer.stop === 'function') {
             taskDuration = timer.stop() * 1000; // Convert to milliseconds
@@ -426,6 +429,12 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             console.log(`Satisfaction marked with duration: ${taskDuration}ms, decisionTime: ${decisionTimeMs}ms`);
         } catch (e) {
             console.warn('Failed to mark satisfied on server:', e);
+        }
+
+        if (taskId === 9) {
+            const currentUuid = new URLSearchParams(window.location.search).get('uuid');
+            navigate(`/study/free?uuid=${currentUuid}&taskid=10&iteration=0`);
+            return;
         }
         onSatisfyChange(true);
     };

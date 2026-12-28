@@ -59,15 +59,7 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
     
     if result_load.get("status") != "success":
         logging.warning(f"Warning: Model could not be loaded: {result_load}")
-        return {
-            "success": "error",
-            "message": result_load.get("message", "Unknown error loading model"),
-            "filenames": None,
-            "vectors": None,
-            "vectors_file": None,
-            "iteration": iteration,
-            "task_id": task_id
-        }
+        raise RuntimeError(f"Model could not be loaded: {result_load.get('message', 'Unknown error')}")
     
     logging.info(f"Model loading was successful: {result_load}")
     if latent_space == "w" and "w_range" not in result_load:
@@ -102,6 +94,7 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
                 "task_id": task_id
             }
 
+    images = []
     return_vectors_from_server = []
     for i in range(num_images):
         filename = f"task{task_id}_it{iteration}_img{i}.png"
@@ -144,52 +137,24 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
                 image_data = base64.b64decode(encoded)
                 image = Image.open(BytesIO(image_data))
                 
-                filepath = os.path.join(images_dir, filename)
-                image.save(filepath)
+                images.append((filename, image))
 
-                # Check if image really exists and is saved correctly
-                if os.path.exists(filepath):
-                    file_size = os.path.getsize(filepath)
-                    filenames.append(filename)
-                    
-                    # Save the latent vector only if image generation was successful
-                    if latent_space == "w":
-                        return_vectors_from_server.append(np.array(result_gen["w"]))
-                    elif "latent_vector" in result_gen:
-                        latent_receive = np.array(result_gen["latent_vector"])
-                        return_vectors_from_server.append(latent_receive)
-                    else:
-                        # Fallback: use the original sent vector if response doesn't contain it
-                        if isinstance(latent_send, list):
-                            return_vectors_from_server.append(np.array(latent_send))
-                        else:
-                            return_vectors_from_server.append(latent_send)
-                        print(f"Warning: No latent_vector in response, using sent vector for {filename}")
+                if latent_space == "w":
+                    return_vectors_from_server.append(np.array(result_gen["w"]))
+                elif "latent_vector" in result_gen:
+                    return_vectors_from_server.append(np.array(result_gen["latent_vector"]))
                 else:
-                    print(f"Error while saving image: {filepath}")
-                    raise Exception(f"Error while saving image: {filepath}")
-        except requests.exceptions.Timeout:
-            return {'error': 'Generation server timed out'}
-        except requests.exceptions.HTTPError as errh:
-            return {'error': f'HTTP error from generator: {str(errh)}'}
-        except requests.exceptions.ConnectionError as errc:
-            return {'error': f'Connection error: {str(errc)}'}
-        except ValueError:
-            return {'error': 'Invalid JSON response from generator'}        
+                    # Fallback: use the original sent vector if response doesn't contain it
+                    return_vectors_from_server.append(np.array(latent_send))
+                    print(f"Warning: No latent_vector in response, using sent vector for {filename}")
         except Exception as e:
-            print(f"Error while generating image {i+1}: {str(e)}")
-            color = (255, 0, 0)
-            img = Image.new("RGB", (20, 20), color)
-            filepath = os.path.join(images_dir, filename)
-            img.save(filepath)
-            filenames.append(filename)
-            
-            # Add fallback vector for error cases
-            if latent_space == "w":
-                fallback_vector = np.random.randn(1, w_dim)
-            else:
-                fallback_vector = np.random.randn(1, z_dim)
-            return_vectors_from_server.append(fallback_vector)
+            # No placeholder: it would be rated and used for the optimization like a real image
+            raise RuntimeError(f"Image {i+1} of {num_images} could not be generated: {e}") from e
+
+    # Save only when all images worked, so that images and vectors always belong together
+    for filename, image in images:
+        image.save(os.path.join(images_dir, filename))
+        filenames.append(filename)
 
     all_vectors = load_task_vectors(uuid, task_id)
     # Add new Vectors

@@ -133,3 +133,5 @@ export const standaloneDone = "Your dress is done 🎉!";
 export const buttonTryAgain = "Try again";
 
 export const buttonBackToStart = "Back to start";
+
+export const generatorError = "The new dresses could not be generated. Please wait a moment and try again.";
