@@ -32,6 +32,7 @@ import numpy as np
 
 from datetime import datetime
 import logging
+import threading
 
 app = Flask(__name__)
 
@@ -41,6 +42,8 @@ model_path = None
 z_dim = None
 w_dim = None
 w_range = None  # 1% and 99% quantile of each w dimension
+
+load_lock = threading.Lock()  # prevents loading the model twice at the same time
 
 gen_version = "0.1"  # increase with every change of the gen-server
 
@@ -135,43 +138,45 @@ def load_model():
             })
         elif 'model_path' in data:
 
-            if model_path != data['model_path'] or gen_model is None:
-                try:
-                    gen_model_new = model.Model()
-                    gen_model_new.load_model(model_path=data['model_path'])
-                    z_samples = np.random.default_rng(0).standard_normal((2000, gen_model_new.G.z_dim))
-                    w_samples = gen_model_new.map_z_to_w(z_samples)[:, 0]
+            # Requests that arrive while the model is loading wait here and then find it loaded
+            with load_lock:
+                if model_path != data['model_path'] or gen_model is None:
+                    try:
+                        gen_model_new = model.Model()
+                        gen_model_new.load_model(model_path=data['model_path'])
+                        z_samples = np.random.default_rng(0).standard_normal((2000, gen_model_new.G.z_dim))
+                        w_samples = gen_model_new.map_z_to_w(z_samples)[:, 0]
 
-                    # Only overwrite the old model when the new one is loaded. 
-                    # This prevents models from being unloaded when the new model fails to load.
-                    gen_model = gen_model_new
-                    model_path = data['model_path']
-                    z_dim = gen_model.G.z_dim
-                    w_dim = gen_model.G.w_dim
-                    w_range = np.quantile(w_samples, [0.01, 0.99], axis=0).tolist()
+                        # Only overwrite the old model when the new one is loaded.
+                        # This prevents models from being unloaded when the new model fails to load.
+                        gen_model = gen_model_new
+                        model_path = data['model_path']
+                        z_dim = gen_model.G.z_dim
+                        w_dim = gen_model.G.w_dim
+                        w_range = np.quantile(w_samples, [0.01, 0.99], axis=0).tolist()
                     
-                    return jsonify({"status": "success",
-                                    "message": "Model loaded successfully.",
-                                    "model_path": model_path,
-                                    "model_name": gen_model.get_model_name(),
-                                    "z_dim": z_dim,
-                                    "w_dim": w_dim,
-                                    "w_range": w_range,
-                                    "gen_version": gen_version})
-                except Exception as e:
-                    app.logger.info(f"Model was not correctly loaded with POST: {data}")
-                    return jsonify({"status": "error", "message": str(e)})
-            else:
-                return jsonify({
-                    "status": "success",
-                    "message": "Model already loaded with the same parameters.",
-                    "model_path": model_path,
-                    "model_name": gen_model.get_model_name(),
-                    "z_dim": z_dim,
-                    "w_dim": w_dim,
-                    "w_range": w_range,
-                    "gen_version": gen_version
-                })
+                        return jsonify({"status": "success",
+                                        "message": "Model loaded successfully.",
+                                        "model_path": model_path,
+                                        "model_name": gen_model.get_model_name(),
+                                        "z_dim": z_dim,
+                                        "w_dim": w_dim,
+                                        "w_range": w_range,
+                                        "gen_version": gen_version})
+                    except Exception as e:
+                        app.logger.info(f"Model was not correctly loaded with POST: {data}")
+                        return jsonify({"status": "error", "message": str(e)})
+                else:
+                    return jsonify({
+                        "status": "success",
+                        "message": "Model already loaded with the same parameters.",
+                        "model_path": model_path,
+                        "model_name": gen_model.get_model_name(),
+                        "z_dim": z_dim,
+                        "w_dim": w_dim,
+                        "w_range": w_range,
+                        "gen_version": gen_version
+                    })
         else:
             return jsonify({
                 "status": "error",

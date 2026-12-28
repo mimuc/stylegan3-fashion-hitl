@@ -11,8 +11,8 @@ export const taskSteps2 = [
   "Compare the target and the newly designed dress. Rate with the similarity with the slider.",
   "After 8 ratings, the AI updates and shows new design versions 👗.",
   "At first, dresses are random; later, they get more accurate.",
-  "A loading circle means that a new loop starts: The AI stylist is searching in a big room full of dresses for 8 new ones -  it takes a few seconds.",
-  "We recommend doing about 5-14 loops for each application task.",
+  "A loading circle means that a new iteration starts: The AI stylist is searching in a big room full of dresses for 8 new ones -  it takes a few seconds.",
+  "We recommend doing about 5-14 iterations for each application task.",
   "In the last task, describe your dream dress in text form and rate it as before.",
   "Scroll down and try it. On the next page, the actual application test starts 😊."
 
@@ -135,3 +135,9 @@ export const buttonTryAgain = "Try again";
 export const buttonBackToStart = "Back to start";
 
 export const generatorError = "The new dresses could not be generated. Please wait a moment and try again.";
+
+export const generatorStatusText = {
+  checking: "Checking the AI designer ...",
+  loading: "The AI designer is starting up. This can take a moment ...",
+  error: "The AI designer is currently offline. This page keeps trying to reach it ...",
+};

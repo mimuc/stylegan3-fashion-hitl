@@ -153,6 +153,17 @@ export const saveTaskDuration = async (uuid, taskId, duration) => {
 };
 
 
+// "success" when the image generator is ready, "loading" while it loads the model, "error" if it is offline
+export const getGeneratorStatus = async () => {
+    try {
+        const response = await fetch(`${API_ENTRY_POINT}gen-server/load_model`, { method: "POST" });
+        return (await response.json()).status;
+    } catch (error) {
+        console.error("Error checking the image generator:", error);
+        return "error";
+    }
+};
+
 export const getUUID = async () => {
     // Latent space from the study link: ?space=w or ?space=z (default)
     const space = new URLSearchParams(window.location.search).get("space") || "z";

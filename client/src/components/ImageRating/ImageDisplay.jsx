@@ -114,7 +114,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
             fontWeight: 'bold',
             color: 'text.secondary'
           }}>
-            Loop: {currentIteration}
+            Iteration: {currentIteration + 1}
           </Typography>
         )}
 

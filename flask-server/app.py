@@ -916,20 +916,25 @@ def generate_server_status():
 @app.route("/api/gen-server/load_model", methods=["GET", "POST"])
 def load_generation_model():
     '''
-    Trigger the model loading on the generation server
-    This endpoint is used to load the model on the generation server.
+    Check whether the generation server is ready and load the model if needed.
+    The landing page calls this until the model is ready.
 
     Returns
     -------
     flask.Response
-        A JSON response containing the status of the model loading process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
+        A JSON response. "status" is "success" when the model is ready, "loading" while it is being loaded, or "error" with the details in "message", e.g. if the generation server is offline.
     '''
+    model_path = latent_manipulation_interface.model_path
     try:
-        response = requests.post(f"{GEN_SERVER_URL}/load_model")
-        if response.status_code == 200:
+        info = requests.get(GEN_SERVER_URL, timeout=3).json()
+        if info.get("model_path") == model_path:
+            return jsonify({"status": "success", "message": "Model is ready"})
+        try:
+            # Short timeout to keep the workers free, the generation server continues to load the model
+            response = requests.post(f"{GEN_SERVER_URL}/load_model", json={"model_path": model_path}, timeout=3)
             return jsonify(response.json())
-        else:
-            return jsonify({"status": "error", "message": "Failed to load model on generation server"}), 200
+        except requests.ReadTimeout:
+            return jsonify({"status": "loading", "message": "Model is being loaded"})
     except requests.RequestException as e:
         return jsonify({"status": "error", "message": str(e)}), 200
 
