@@ -20,7 +20,6 @@ CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS
 # Dateien
 task_RATINGS_PREFIX = 'task'
 task_RATINGS_SUFFIX = '.json'
-IMAGES_DIR = latent_manipulation_interface.ensure_directories()
 
 GEN_SERVER_URL = "http://jupyter.medien.ifi.lmu.de:50010"
 
