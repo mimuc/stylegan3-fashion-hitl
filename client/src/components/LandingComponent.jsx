@@ -100,7 +100,6 @@ const Landing = () => {
           <p>{text.landingText}</p>
           <div className="landing-buttons">
             <a className="landing-button" href="#try">{text.buttonTryIt}</a>
-            <External className="landing-button light" href={text.codeUrl}>{text.buttonCode}</External>
           </div>
         </div>
         <div className="landing-rail" role="img" aria-label="Eight dresses created by the image generator, hanging on a clothes rail">
@@ -150,6 +149,7 @@ const Landing = () => {
           {text.methodSteps.map(({ title, text: description }) => <li key={title}><h3>{title}</h3><p>{description}</p></li>)}
         </ol>
         <p className="landing-lead">{text.methodRepeat}</p>
+        <External className="landing-button light" href={text.codeUrl}>{text.buttonCode}</External>
       </section>
 
       <section id="team" className="landing-band dark landing-people">

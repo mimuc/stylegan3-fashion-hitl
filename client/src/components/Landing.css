@@ -84,6 +84,7 @@ html:has(.landing) { scroll-behavior: smooth; }
 .landing-steps li { counter-increment: step; padding-top: 18px; border-top: 3px solid var(--ink); }
 .landing-steps h3::before { content: counter(step) ". "; }
 .landing-steps p { padding-top: 8px; }
+#method .landing-button { margin-top: 28px; }
 
 .landing-people { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
 .landing-links { padding-top: 14px !important; }
