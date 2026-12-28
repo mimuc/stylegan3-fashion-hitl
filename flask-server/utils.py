@@ -3,6 +3,8 @@ import shutil
 import os
 import glob
 import re
+import fcntl
+from contextlib import contextmanager
 
 import numpy as np
 import pandas
@@ -97,7 +99,7 @@ def load_task_vectors(uuid, task_id):
     dict
         The task vectors data.
     """
-    user_data_dir = get_user_data_dir(uuid)
+    user_data_dir = get_user_data_dir(uuid, task_id)
 
     vectors_filename = f"task{task_id}_vectors.npy"
     vectors_filepath = os.path.join(user_data_dir, "vectors", vectors_filename)
@@ -122,7 +124,7 @@ def save_task_vectors(uuid, task_id, vectors_data):
         The task vectors data to save.
     """
 
-    user_data_dir = get_user_data_dir(uuid)
+    user_data_dir = get_user_data_dir(uuid, task_id)
     vectors_dir = os.path.join(user_data_dir, "vectors")
     os.makedirs(vectors_dir, exist_ok=True)
     
@@ -131,6 +133,34 @@ def save_task_vectors(uuid, task_id, vectors_data):
     
     np.save(vectors_filepath, vectors_data)
     return vectors_filename
+
+@contextmanager
+def session_lock(uuid):
+    """
+    Lets only one request at a time generate images for a user, others wait. Two requests at once would
+    overwrite each other's images and vectors. A file lock, because gunicorn runs several processes.
+    """
+    with open(os.path.join(get_user_data_dir(uuid), "session.lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)  # released when the file is closed
+        yield
+
+def save_mode(uuid, mode):
+    """Saves which page started the session: "study", "rate" or "free"."""
+    with open(os.path.join(get_user_data_dir(uuid), "mode.txt"), "w") as f:
+        f.write(mode)
+
+def save_latent_space(uuid, latent_space):
+    """Saves which latent space ("z" or "w") is used for a user."""
+    with open(os.path.join(get_user_data_dir(uuid), "latent_space.txt"), "w") as f:
+        f.write(latent_space)
+
+def load_latent_space(uuid):
+    """Returns the latent space of a user, "z" (as in the user study) if none was saved."""
+    path = os.path.join(get_user_data_dir(uuid), "latent_space.txt")
+    if not os.path.exists(path):
+        return "z"
+    with open(path) as f:
+        return f.read()
 
 def get_task_data_dir():
     """
@@ -149,23 +179,46 @@ def get_task_data_dir():
     
     return task_data_dir
 
-def get_user_data_dir(uuid):
+def get_user_data_dir(uuid, task_id=None):
     """
     Returns the directory where user data is stored for a specific user.
     If the directory does not exist, it will be created.
+    
+    For tutorial mode (taskId=0), data is stored in tutorial-uuid/{uuid}/
+    For regular mode, data is stored in task-data/{uuid}/
 
     Parameters
     ----------
     uuid : str
         The UUID of the user.
+    task_id : int, optional
+        The task ID. If 0, uses tutorial-uuid folder structure.
 
     Returns
     -------
         str: The path to the user data directory.
     """
     task_data_dir = get_task_data_dir()
-    user_data_dir = os.path.join(task_data_dir, uuid)
+    
+    # Check if this is tutorial mode (taskId = 0)
+    if task_id == 0 or task_id == "0":
+        # Use tutorial-uuid folder structure: tutorial-uuid/{uuid}/
+        tutorial_base_dir = os.path.join(os.path.dirname(task_data_dir), "tutorial-uuid")
+        user_data_dir = os.path.join(tutorial_base_dir, uuid)
+    else:
+        # Use regular folder structure: task-data/{uuid}/
+        user_data_dir = os.path.join(task_data_dir, uuid)
 
+    ensure_directories(uuid, user_data_dir)
+    return user_data_dir
+
+def get_user_data_dir_legacy(uuid):
+    """
+    Legacy version for backwards compatibility where task_id is not available.
+    Always uses regular task-data directory.
+    """
+    task_data_dir = get_task_data_dir()
+    user_data_dir = os.path.join(task_data_dir, uuid)
     ensure_directories(uuid, user_data_dir)
     return user_data_dir
 
@@ -188,7 +241,7 @@ def get_task_ratings_file(uuid, task_id):
     task_RATINGS_PREFIX = 'task'
     task_RATINGS_SUFFIX = '.json'
 
-    user_data_dir = get_user_data_dir(uuid)
+    user_data_dir = get_user_data_dir(uuid, task_id)  # Pass task_id for directory selection
     return os.path.join(user_data_dir, f"{task_RATINGS_PREFIX}{task_id}{task_RATINGS_SUFFIX}")
 
 def load_task_ratings(uuid, task_id):
@@ -294,7 +347,7 @@ def get_vectors_and_ratings(uuid, taskId):
     dict
         A dictionary containing the vectors and ratings for the specified task.
     """
-    user_data_dir = get_user_data_dir(uuid)
+    user_data_dir = get_user_data_dir(uuid, taskId)
     
     # Get Task Information
     json_path = os.path.join(user_data_dir, f"task{taskId}.json")

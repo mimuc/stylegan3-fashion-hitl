@@ -1,4 +1,5 @@
 import './App.css';
+import './mobile.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { FooterProvider, useFooter } from "./components/FooterContext";
@@ -7,16 +8,16 @@ import ImageRatingComponent from './components/ImageRatingComponent';
 import ImageFreeComponent from './components/ImageFreeComponent';
 import WelcomeComponent from './components/WelcomeComponent';
 import TutorialComponent from './components/TutorialComponent';
-
-
 import { getUUID } from './components/ImageRating/api';
+import TaskCompleted from './components/TaskCompleted';
+import LandingComponent from './components/LandingComponent';
 
 // Timer importieren
 import createTimer from './components/ImageRating/Timer';
 
 function App() {
   const [data, setData] = useState([{}])
-  const [debugging, setDebugging] = useState(true);
+  const [debugging, setDebugging] = useState(false);
   // Timer-Instanz erstellen
   const timerRef = useRef(createTimer()).current;
 
@@ -32,6 +33,8 @@ function App() {
   let hasRequestedUUID = false;
 
   useEffect(() => {
+    // The landing page only links to the modes, each mode then starts its own session
+    if (window.location.pathname === '/') return;
     if (hasRequestedUUID) return;
     hasRequestedUUID = true;
 
@@ -43,9 +46,13 @@ function App() {
     }
     getUUID()
       .then(data => {
-        setUuid(data.uuid);
-        window.location.href =
-          `${window.location.origin}${window.location.pathname}?uuid=${data.uuid}&taskid=1&iteration=0`;
+        // Reload the page with the new uuid and the first task of the page. Other parameters stay.
+        const currentParams = new URLSearchParams(window.location.search);
+        currentParams.set('uuid', data.uuid);
+        currentParams.set('taskid', window.location.pathname.startsWith('/free') ? '10' : '1');
+        currentParams.set('iteration', currentParams.get('iteration') || '0');
+
+        window.location.href = `${window.location.origin}${window.location.pathname}?${currentParams}`;
       })
       .catch(err => console.error("Error fetching UUID:", err));
   }, []);
@@ -59,22 +66,40 @@ function App() {
       <FooterProvider>
         <Router>
           <Routes>
-            <Route path="/" element={
-              <WelcomeComponent  uuid={uuid} debugging={debugging}/>
+            <Route path="/" element={<LandingComponent />} />
+
+            {/* Complete user study */}
+            <Route path="/study" element={
+              <WelcomeComponent uuid={uuid} debugging={debugging} />
             } />
-            <Route path="/tutorial" element={
-              <TutorialComponent uuid={uuid} debugging={debugging}/>
+            <Route path="/study/tutorial" element={
+              <TutorialComponent uuid={uuid} debugging={debugging} />
             } />
-            <Route path="/rating" element={
+            <Route path="/study/rating" element={
               <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} />
             } />
-            <Route path="/free" element={
+            <Route path="/study/free" element={
               <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} />
             } />
+            <Route path="/study/completed" element={
+              <TaskCompleted uuid={uuid} debugging={debugging} />
+            } />
+
+            {/* One target dress of the study. The server shuffles the targets for each uuid, so task 1 is a random one. */}
+            <Route path="/rate" element={
+              <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} standalone={true} />
+            } />
+            <Route path="/rate/completed" element={<TaskCompleted uuid={uuid} standalone={true} />} />
+
+            {/* Free exploration with an own description, as the last task of the study */}
+            <Route path="/free" element={
+              <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} standalone={true} />
+            } />
+            <Route path="/free/completed" element={<TaskCompleted uuid={uuid} standalone={true} />} />
           </Routes>
         </Router>
         <Footer debugging={debugging} />
-    </FooterProvider>
+      </FooterProvider>
     </div>
   );
 }

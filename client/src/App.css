@@ -1,8 +1,6 @@
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: Arial, sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: rgb(245, 245, 245);
@@ -24,13 +22,12 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  /* Non-prefixed version, currently
-                                  supported by Chrome, Edge, Opera and Firefox 8*/
+
 }
 
 .App-Header {
   position: fixed;
-  z-index: 1;
+  z-index: 999;
   background-color: #4a4a4d;
   width: 100%;
   height: 2rem;
@@ -41,6 +38,7 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 20px;
+  font-size: 15px;
 }
 
 .Content-Container {
@@ -122,7 +120,8 @@ body {
   position: relative;
   font-size: small;
   align-items: self-start;
-  justify-content: center; /* horizontal */
+  justify-content: center;
+  /* horizontal */
 }
 
 .targetImageBox {
@@ -165,6 +164,20 @@ body {
   justify-content: center;
 }
 
+.textContainerBox {
+  width: 35rem;
+  height: 35rem;
+  border-radius: 0.5rem;
+  border: 1px solid #eeeeef;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  background-color: #ffffff;
+  min-height: 578px;
+  /* center content */
+  /* display: flex;
+  align-items: center;
+  justify-content: center; */
+}
+
 .ratingImage {
   max-height: 100%;
   max-width: 100%;
@@ -187,11 +200,24 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   font-size: medium;
   width: 100%;
   max-width: 960px;
   text-align: left;
+  min-height: calc(100vh - 4rem);
+}
+
+/* Specific styling for image rating pages - vertically centered */
+.main.rating-page {
+  justify-content: center;
+}
+
+/* Specific styling for welcome and completed pages - upper quarter */
+.main.welcome-page,
+.main.completed-page {
+  justify-content: flex-start;
+  padding-top: 2rem;
 }
 
 .debugBox {
@@ -206,8 +232,7 @@ body {
 }
 
 /* ############## speech bubble ########## */
-
-/* Base speech bubble */
+/* Speech bubble responsive adjustments */
 .speech-bubble {
   position: relative;
   background: #ffffff;
@@ -216,25 +241,63 @@ body {
   margin: 10px;
   max-width: 250px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 2px solid #ddd;
+  border: 2px solid #ffffff;
   word-wrap: break-word;
   overflow-wrap: break-word;
   box-sizing: border-box;
   font-size: 13px;
 }
 
+/* Mobile responsive adjustments */
+@media (max-width: 600px) {
+  .speech-bubble {
+    max-width: 200px;
+    padding: 8px 12px;
+    font-size: 12px;
+    margin: 5px;
+  }
+
+  .App-Header {
+    padding: 10px;
+    font-size: 14px;
+    height: 1.5rem;
+  }
+
+  .main {
+    margin-top: 3rem;
+    padding: 10px;
+  }
+
+  /* Ensure mobile content doesn't overflow */
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Tablet adjustments */
+@media (min-width: 601px) and (max-width: 960px) {
+  .speech-bubble {
+    max-width: 220px;
+    font-size: 12px;
+  }
+
+  .main {
+    padding: 15px;
+  }
+}
+
 /* Speech bubble pointing down (above slider) */
 .speech-bubble-down::after {
   content: '';
   position: absolute;
-  bottom: -10px;
+  bottom: -9px;
   left: 50%;
   transform: translateX(-50%);
   width: 0;
   height: 0;
-  border-left: 12px solid transparent;
-  border-right: 12px solid transparent;
-  border-top: 12px solid #ffffff;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 11px solid white;
 }
 
 .speech-bubble-down::before {
@@ -245,22 +308,22 @@ body {
   transform: translateX(-50%);
   width: 0;
   height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-top: 14px solid #ddd;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 13px solid var(--arrow-color, #ffffff);
 }
 
 /* Speech bubble for submit button */
 .speech-bubble-up-left::after {
   content: '';
   position: absolute;
-  top: -10px;
-  left: 20px;
+  top: -9px;
+  left: 21px;
   width: 0;
   height: 0;
-  border-left: 12px solid transparent;
-  border-right: 12px solid transparent;
-  border-bottom: 12px solid #ffffff;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-bottom: 11px solid white;
 }
 
 .speech-bubble-up-left::before {
@@ -270,22 +333,22 @@ body {
   left: 19px;
   width: 0;
   height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-bottom: 14px solid #ddd;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-bottom: 13px solid var(--arrow-color, #ffffff);
 }
 
 /* Speech bubble for satisfied button */
 .speech-bubble-up-right::after {
   content: '';
   position: absolute;
-  top: -10px;
-  right: 20px;
+  top: -9px;
+  right: 21px;
   width: 0;
   height: 0;
-  border-left: 12px solid transparent;
-  border-right: 12px solid transparent;
-  border-bottom: 12px solid #ffffff;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-bottom: 11px solid white;
 }
 
 .speech-bubble-up-right::before {
@@ -295,13 +358,107 @@ body {
   right: 19px;
   width: 0;
   height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-bottom: 14px solid #ddd;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-bottom: 13px solid var(--arrow-color, #ffffff);
 }
 
 .speech-bubble p {
   margin: 0;
   line-height: 1.3;
-  color: #333;
+  color: #000000;
+}
+
+/* Font styling for Target Dress and New Designed Dress titles */
+.targetImageContainer .MuiTypography-h6,
+.ratingImageContainer .MuiTypography-h6 {
+  font-family: Arial, sans-serif !important;
+  font-weight: bold !important;
+  font-size: 18px !important;
+  text-transform: none !important;
+  letter-spacing: 0px !important;
+  color: #000000 !important;
+}
+
+/* Set Arial as default font for everything */
+* {
+  font-family: Arial, sans-serif !important;
+}
+
+/* Ensure Arial for specific UI elements */
+.MuiButton-root,
+/* Submit Feedback & I am Satisfied buttons */
+.App-Header,
+/* Header */
+.ratingInputContainer p,
+/* Task statement text */
+.MuiTypography-body1 {
+  /* All body text including task statements */
+  font-family: Arial, sans-serif !important;
+}
+
+/* Make button text normal case (not uppercase) */
+.MuiButton-root {
+  text-transform: none !important;
+}
+
+.text-container {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  padding: 0 20px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+
+.text-container-free-task {
+  width: 77rem;
+  text-align: justify;
+  text-justify: inter-word;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+
+}
+
+/* Force text container to exactly match rowFlex width */
+.main.rating-page .text-container {
+  width: 50rem;
+  /* 17rem + 20px + 35rem = 52rem + 5rem for exact match */
+  max-width: 60rem;
+  padding: 0;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: justify;
+  word-spacing: normal;
+}
+
+.welcome-imgs {
+  width: 28rem;
+  height: 28 rem;
+  border: 1px solid #eeeeef;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+}
+
+.each-welcome-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.flex-container-welcome {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+  max-width: 100%;
+  margin: 10px auto;
 }

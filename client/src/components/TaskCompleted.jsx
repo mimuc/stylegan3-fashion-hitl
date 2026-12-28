@@ -1,17 +1,49 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Button } from '@mui/material';
-import ImageRatingComponent from './ImageRatingComponent';
-import { useNavigate } from "react-router-dom";
-import { YourDone } from '../locales/en';
+import React from 'react';
+import { Button, Box } from '@mui/material';
+import { YourDone, completeInstruction, standaloneDone, buttonTryAgain, buttonBackToStart } from '../locales/en';
+import { getStartPath } from './ImageRating/utils';
 
-const TaskCompleted = () => {
+const TaskCompleted = ({ uuid, standalone }) => {
 
+    const postMessage = () => {
+        window.parent.postMessage(
+            { type: "toolDone", uuid: uuid },
+            "*"
+        );
+    }
+
+    if (standalone) {
+        const mode = `/${window.location.pathname.split('/')[1]}`;
+        return (
+            <div className='main completed-page'>
+                <Box sx={{ textAlign: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
+                    <h2>{standaloneDone}</h2>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '3rem' }}>
+                        <Button variant="contained" color="white" href={getStartPath(mode)}>{buttonTryAgain}</Button>
+                        <Button variant="contained" color="white" href={getStartPath('/')}>{buttonBackToStart}</Button>
+                    </Box>
+                </Box>
+            </div>
+        );
+    }
 
     return (
-        <div className='main'>
-
-            <h2>You're Done</h2>
-            <p>{YourDone}</p>
+        <div className='main completed-page'>
+            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
+                <h2>Completed Tool Test</h2>
+                <p>{YourDone}</p>
+                <Button
+                    variant="contained"
+                    color="white"
+                    onClick={postMessage}
+                    style={{ marginTop: '3rem', marginBottom: '3rem', color: 'black', backgroundColor: 'white' }}
+                >
+                    Please click here to activate the survey and continue.
+                </Button>
+                <Box sx={{ lineHeight: '1.2' }} style={{ fontSize: '0.99rem', paddingLeft: '2rem', textAlign: 'center', width: '38rem', marginLeft: 'auto', marginRight: 'auto' }}>
+                    <p>{completeInstruction}</p>
+                </Box>
+            </div>
         </div>
     );
 };

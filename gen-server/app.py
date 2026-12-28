@@ -1,3 +1,29 @@
+"""
+Generation server: creates dress images with a StyleGAN3 model.
+
+The flask-server calls this server. It holds one model in memory, which has to be loaded with
+/load_model before images can be generated.
+
+Routes
+------
+GET  /              Server information, no image
+GET  /load_model    Check whether a model is loaded
+POST /load_model    Load a model
+GET  /generate      Generate an image from a random z vector
+POST /generate      Generate an image from a given z or w vector
+POST /map           Convert z vectors to w vectors
+GET  /unload_model  Remove the model from memory
+
+All routes return JSON with "status". If it is "error", "message" contains the reason. Errors that the
+routes handle themselves are returned with HTTP status 200, so check "status" and not the HTTP code.
+
+Latent spaces
+-------------
+z : Input of the model, random normal values. Only the direction of the vector matters, not its length.
+    Used in the user study.
+w : Output of the mapping network of the model. Only part of this space gives proper dresses, see
+    "w_range" in /load_model. A z vector can be converted to w, but not back.
+"""
 from flask import Flask, jsonify, request
 import model
 import base64
@@ -5,20 +31,44 @@ from io import BytesIO
 import numpy as np
 
 from datetime import datetime
+import logging
 
 app = Flask(__name__)
-gen_model = None
 
-local_model_path = './models/network-snapshot-010000.pkl'
-#non_local_model_path = 'http://sven-mayer.com/share/network-snapshot-010000.pkl'
+# Current model, set by /load_model
+gen_model = None
+model_path = None
+z_dim = None
+w_dim = None
+w_range = None  # 1% and 99% quantile of each w dimension
+
+gen_version = "0.1"  # increase with every change of the gen-server
 
 @app.route('/')
 def index():
+    """
+    Server information. Never returns an image.
+
+    Returns
+    -------
+    dict
+        status : "success", also if no model is loaded
+        model_name, model_path, z_dim, w_dim : information about the model, None if no model is loaded
+        gen_version : version of this server
+        message : whether a model is loaded
+    """
     global gen_model
+    global model_path
+    global z_dim
+    global w_dim
     if gen_model is None:
         return jsonify({
             "status": "success",
             "model_name": None,
+            "model_path": None,
+            "z_dim": None,
+            "w_dim": None,
+            "gen_version": gen_version,
             "message": "Model not loaded."
         })
 
@@ -26,22 +76,150 @@ def index():
     return jsonify({
         "status": "success",
         "model_name": model_name,
+        "model_path": model_path,
+        "z_dim": z_dim,
+        "w_dim": w_dim,
+        "gen_version": gen_version,
         "message": "Model is loaded and ready."
     })
 
 @app.route('/load_model', methods=['GET', 'POST'])
 def load_model():
-    global gen_model
-    try:
-        gen_model = model.Model()
-        gen_model.load_model(model_path=local_model_path)
-        return jsonify({"status": "success", "message": "Model loaded successfully."})
-    except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
+    """
+    GET: check whether a model is loaded. "status" is "loaded" or "missing".
 
-@app.route('/generate', methods=['GET', 'POST'])
-def generate_image():
+    POST: load a model. If the same model is already loaded, it is kept. If loading fails, the previous
+    model stays available.
+
+    Parameters (POST, JSON)
+    -----------------------
+    model_path : str
+        Path relative to the gen-server folder, or a URL. Files from a URL are saved in ./models.
+
+    Other parameters, such as "z_dim" from older versions of the flask-server, are ignored.
+
+    Returns (POST)
+    --------------
+    dict
+        status : "success" or "error"
+        message : result, or the reason for the error
+        model_path, model_name : the loaded model
+        z_dim, w_dim : number of dimensions of z and w, read from the model
+        w_range : [lowest, highest], each a list with one value per w dimension. 98% of the w values of
+            2000 random z vectors are in this range. Outside of it, images are often distorted.
+        gen_version : version of this server
+    """
     global gen_model
+    global model_path
+    global z_dim
+    global w_dim
+    global w_range
+
+    if request.method == 'GET':
+        if gen_model is not None:
+            return jsonify({
+                "status": "loaded",
+                "message": "Model already loaded."
+            })
+        else:
+            return jsonify({
+                "status": "missing",
+                "message": "No model loaded. Please use POST to load a model with required parameters."
+            })
+    elif request.method == 'POST':
+        data = request.get_json()
+        if not data:
+            return jsonify({
+                "status": "error",
+                "message": "Request body is required with 'model_path'."
+            })
+        elif 'model_path' in data:
+
+            if model_path != data['model_path'] or gen_model is None:
+                try:
+                    gen_model_new = model.Model()
+                    gen_model_new.load_model(model_path=data['model_path'])
+                    z_samples = np.random.default_rng(0).standard_normal((2000, gen_model_new.G.z_dim))
+                    w_samples = gen_model_new.map_z_to_w(z_samples)[:, 0]
+
+                    # Only overwrite the old model when the new one is loaded. 
+                    # This prevents models from being unloaded when the new model fails to load.
+                    gen_model = gen_model_new
+                    model_path = data['model_path']
+                    z_dim = gen_model.G.z_dim
+                    w_dim = gen_model.G.w_dim
+                    w_range = np.quantile(w_samples, [0.01, 0.99], axis=0).tolist()
+                    
+                    return jsonify({"status": "success",
+                                    "message": "Model loaded successfully.",
+                                    "model_path": model_path,
+                                    "model_name": gen_model.get_model_name(),
+                                    "z_dim": z_dim,
+                                    "w_dim": w_dim,
+                                    "w_range": w_range,
+                                    "gen_version": gen_version})
+                except Exception as e:
+                    app.logger.info(f"Model was not correctly loaded with POST: {data}")
+                    return jsonify({"status": "error", "message": str(e)})
+            else:
+                return jsonify({
+                    "status": "success",
+                    "message": "Model already loaded with the same parameters.",
+                    "model_path": model_path,
+                    "model_name": gen_model.get_model_name(),
+                    "z_dim": z_dim,
+                    "w_dim": w_dim,
+                    "w_range": w_range,
+                    "gen_version": gen_version
+                })
+        else:
+            return jsonify({
+                "status": "error",
+                "message": "Invalid request. Please provide 'model_path'."
+            })
+            
+    return jsonify({
+        "status": "error",
+        "message": "Invalid request. Use GET to check model status or POST to load a model with 'model_path'."
+    })
+
+@app.route('/generate', methods=['GET','POST'])
+def generate_image():
+    """
+    Generate one image.
+
+    GET: from a random z vector.
+    POST: from the given vector.
+
+    Parameters (POST, JSON)
+    -----------------------
+    latent_vector : list
+        One vector of shape (1, z_dim) or (1, w_dim).
+    latent_space : str, optional
+        "z" (default) or "w": the space of latent_vector.
+    truncation_psi : float, optional
+        Moves w towards the average dress. 1 (default) means no truncation. Lower values give fewer
+        distorted, but more similar images. Also works for z, because the model converts z to w first.
+
+    Returns
+    -------
+    dict
+        status : "success" or "error"
+        message : result, or the reason for the error
+        image : PNG as data URL ("data:image/png;base64,...")
+        latent_space : space of the given vector
+        latent_vector : the given or random vector
+        z : z vector, None if the image was generated from w
+        w : w vector before truncation. To get the same image again, send it with the same truncation_psi.
+        truncation_psi : the truncation that was used
+        model_path, model_name, z_dim, w_dim : the loaded model
+        gen_version : version of this server
+        generation_time : duration in seconds
+    """
+    global gen_model
+    global z_dim
+    global w_dim
+    global model_path
     time_start = datetime.now().timestamp()
     
     try:
@@ -49,21 +227,43 @@ def generate_image():
             return jsonify({
                 "status": "error",
                 "message": "Model not loaded. Please load the model first using /load_model."
-            }), 400
+            })
 
         if request.method == 'GET':
-            z = np.random.randn(1, 512)
+            latent_vec = np.random.randn(1, z_dim)
+            latent_space = 'z'
+            truncation_psi = 1.0
             
         else:
             data = request.get_json()
-            z = np.array(data.get('latent_vector', np.random.randn(1, 512)))
-            if z.shape != (1, 512):
+            latent_space = data.get('latent_space', 'z')  # Default to z-space 
+            if latent_space not in ('z', 'w'):
+                return jsonify({"status": "error", "message": "latent_space must be 'z' or 'w'"})
+            if 'latent_vector' not in data:
+                return jsonify({"status": "error", "message": "latent_vector is required"})
+            truncation_psi = float(data.get('truncation_psi', 1.0))  # 1 = no truncation
+            
+            # Determine expected dimension based on latent space
+            expected_dim = w_dim if latent_space == 'w' else z_dim
+            
+            # Get latent vector
+            latent_vec = np.array(data['latent_vector'])
+            if latent_vec.shape != (1, expected_dim):
                 return jsonify({
                     "status": "error",
-                    "message": "latent_vector must be a (1, 20) array"
-                }), 400
+                    "message": f"latent_vector must be a (1, {expected_dim}) array for {latent_space}-space"
+                })
 
-        image = gen_model.generate_image(z)
+        # Generate image based on latent space
+        if latent_space == 'w':
+            # Working in W-space: latent_vec is already in W-space
+            z, w = None, latent_vec
+            image = gen_model.generate_image_from_w(w, truncation_psi=truncation_psi)
+        else:
+            # Working in Z-space: latent_vec needs to be mapped through the network
+            z, w = latent_vec, gen_model.map_z_to_w(latent_vec)[:, 0]
+            image = gen_model.generate_image(z, truncation_psi=truncation_psi)
+            
         buffer = BytesIO()
         image.save(buffer, format="PNG")
         encoded_image = base64.b64encode(buffer.getvalue()).decode('utf-8')
@@ -71,162 +271,70 @@ def generate_image():
         generation_time = datetime.now().timestamp() - time_start
         return jsonify({
             "status": "success",
+            "model_path": model_path,
+            "model_name": gen_model.get_model_name(),
+            "z_dim": z_dim,
+            "w_dim": w_dim,
+            "latent_space": latent_space,
             "message": "Image generated successfully.",
             "image": f"data:image/png;base64,{encoded_image}",
-            "latent_vector": z.tolist(),
+            "latent_vector": latent_vec.tolist(),
+            "z": None if z is None else z.tolist(),
+            "w": w.tolist(),  # before truncation
+            "truncation_psi": truncation_psi,
+            "gen_version": gen_version,
             "generation_time": generation_time
         })
     except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
+        return jsonify({"status": "error", "message": str(e)})
     
     
 
+@app.route('/map', methods=['POST'])
+def map_z_to_w():
+    """
+    Convert z vectors to w vectors, without generating images.
+
+    Parameters (POST, JSON)
+    -----------------------
+    latent_vectors : list
+        z vectors of shape (n, z_dim).
+
+    Returns
+    -------
+    dict
+        status : "success" or "error"
+        message : only for errors, the reason
+        latent_vectors : w vectors of shape (n, w_dim), in the same order, without truncation
+    """
+    try:
+        if gen_model is None:
+            return jsonify({"status": "error", "message": "Model not loaded. Please load the model first using /load_model."})
+        z = np.array(request.get_json()['latent_vectors'])
+        return jsonify({"status": "success", "latent_vectors": gen_model.map_z_to_w(z)[:, 0].tolist()})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)})
+
 @app.route('/unload_model', methods=['GET'])
 def unload_model():
+    """
+    Remove the model from memory. Load it again with /load_model before generating images.
+
+    Returns
+    -------
+    dict
+        status : "success", or "error" if no model is loaded
+        message : result, or the reason for the error
+    """
     global gen_model
     try:
         if gen_model is None:
-            return jsonify({"status": "error", "message": "No model is currently loaded."}), 400
+            return jsonify({"status": "error", "message": "No model is currently loaded."})
         gen_model.unload_model()
         gen_model = None
         return jsonify({"status": "success", "message": "Model unloaded successfully."})
     except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
+        return jsonify({"status": "error", "message": str(e)})
 
-
-# UMAP-Endpunkt - wird nur einmal ausgeführt und speichert das Ergebnis
-UMAP_RESULT_PATH = "umap_visualization"
-UMAP_IMAGE_PATH = os.path.join(UMAP_RESULT_PATH, "stylegan3_latent_space_umap.png")
-UMAP_DATA_PATH = os.path.join(UMAP_RESULT_PATH, "reduced_vectors.npy")
-
-@app.route('/api/umap', methods=['GET'])
-def get_umap_visualization():
-    """
-    Visualisiert den latenten Raum des StyleGAN3-Modells mit UMAP.
-    Die Visualisierung wird nur einmal berechnet und dann zwischengespeichert.
-    """
-    # Ausgabeverzeichnis erstellen, falls es nicht existiert
-    os.makedirs(UMAP_RESULT_PATH, exist_ok=True)
-    
-    # Prüfen, ob die Visualisierung bereits existiert
-    if os.path.exists(UMAP_IMAGE_PATH) and os.path.exists(UMAP_DATA_PATH):
-        print(f"UMAP-Visualisierung existiert bereits unter {UMAP_IMAGE_PATH}")
-        
-        # Lese das vorhandene Bild ein
-        with open(UMAP_IMAGE_PATH, "rb") as img_file:
-            encoded_image = base64.b64encode(img_file.read()).decode('utf-8')
-        
-        return jsonify({
-            "status": "success",
-            "message": "UMAP visualization loaded from cache.",
-            "image": f"data:image/png;base64,{encoded_image}",
-            "path": UMAP_IMAGE_PATH,
-            "cached": True
-        })
-    
-    # UMAP-Visualisierung erstellen, wenn sie noch nicht existiert
-    try:
-        import umap
-        import matplotlib.pyplot as plt
-        from io import BytesIO
-        from datetime import datetime
-        
-        print("UMAP-Visualisierung wird erstellt...")
-        
-        # Modell laden vom Gen-Server
-        try:
-            print("Lade Modell vom Gen-Server...")
-            response = requests.get(f"{GEN_SERVER_URL}/load_model")
-            if response.status_code != 200:
-                return jsonify({"status": "error", "message": "Fehler beim Laden des Modells"}), 500
-        except Exception as e:
-            return jsonify({"status": "error", "message": f"Fehler beim Laden des Modells: {str(e)}"}), 500
-        
-        # Generiere Latent Vectors vom Gen-Server
-        try:
-            print("Generiere Latent Vectors...")
-            num_vecs = 5000  # Reduzierte Anzahl für schnellere Verarbeitung
-            
-            # Generiere Vektoren in Batches
-            batch_size = 100
-            num_batches = num_vecs // batch_size
-            all_w_vectors = []
-            
-            for i in range(num_batches):
-                print(f"Verarbeite Batch {i+1}/{num_batches}...")
-                # Generiere zufällige Z-Vektoren
-                z_vectors = np.random.randn(batch_size, 512).tolist()
-                
-                # Generiere W-Vektoren über den Gen-Server
-                response = requests.post(
-                    f"{GEN_SERVER_URL}/mapping",
-                    json={'latent_vectors': z_vectors},
-                    timeout=30
-                )
-                
-                if response.status_code == 200:
-                    w_vectors = np.array(response.json().get('w_vectors', []))
-                    all_w_vectors.append(w_vectors)
-                else:
-                    return jsonify({
-                        "status": "error", 
-                        "message": f"Fehler beim Generieren der W-Vektoren: {response.text}"
-                    }), 500
-            
-            # Kombiniere alle W-Vektoren
-            w_np = np.vstack(all_w_vectors)
-            print(f"W-Vektoren generiert mit Shape: {w_np.shape}")
-            
-            # UMAP-Dimensionsreduktion
-            print("Führe UMAP-Dimensionsreduktion durch...")
-            reducer = umap.UMAP(n_neighbors=15, min_dist=0.1, n_components=2, random_state=42)
-            reduced_vectors = reducer.fit_transform(w_np)
-            
-            # Speichere reduzierte Vektoren
-            np.save(UMAP_DATA_PATH, reduced_vectors)
-            
-            # Erstelle Visualisierung
-            plt.figure(figsize=(12, 10))
-            plt.scatter(reduced_vectors[:, 0], reduced_vectors[:, 1], s=3, alpha=0.7)
-            plt.title("UMAP-Projektion des StyleGAN3-Latent Space")
-            plt.xlabel("UMAP 1")
-            plt.ylabel("UMAP 2")
-            
-            # Speichere Plot als Bild
-            plt.savefig(UMAP_IMAGE_PATH, dpi=300, bbox_inches="tight")
-            
-            # Speichere Plot als Base64 für Rückgabe
-            buffer = BytesIO()
-            plt.savefig(buffer, format='png', dpi=300, bbox_inches="tight")
-            plt.close()
-            buffer.seek(0)
-            
-            # Base64-Kodierung des Bildes
-            encoded_image = base64.b64encode(buffer.getvalue()).decode('utf-8')
-            
-            # Erstelle Metadaten-Datei
-            with open(os.path.join(UMAP_RESULT_PATH, "metadata.txt"), "w") as f:
-                f.write(f"Anzahl der Vektoren: {num_vecs}\n")
-                f.write(f"UMAP-Parameter: n_neighbors=15, min_dist=0.1\n")
-                f.write(f"Erstellungsdatum: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
-            
-            return jsonify({
-                "status": "success",
-                "message": "UMAP visualization generated successfully.",
-                "image": f"data:image/png;base64,{encoded_image}",
-                "path": UMAP_IMAGE_PATH,
-                "cached": False
-            })
-            
-        except Exception as e:
-            return jsonify({"status": "error", "message": f"Fehler bei der UMAP-Visualisierung: {str(e)}"}), 500
-            
-    except ImportError as e:
-        return jsonify({
-            "status": "error",
-            "message": f"Benötigte Module nicht verfügbar: {str(e)}"
-        }), 500
-        return jsonify({"status": "error", "message": str(e)}), 500
-    
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=50010, debug=True)
+    app.run(host='0.0.0.0', port=50010)

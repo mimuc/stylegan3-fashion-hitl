@@ -19,25 +19,25 @@ class UserScaler:
         return (mn <= 10) and (mx >= 90)
 
     def get_ab(self):
-        if len(self.buf) < 8:  
+        if len(self.buf) < 8:  # Cold start: noch nicht genug Daten
             return 0.0, 100.0
         a = np.percentile(self.buf, self.p_low)
         b = np.percentile(self.buf, self.p_high)
-
-        # enforce minimal span
+        
+        # min. Spannweite erzwingen
         if b - a < self.min_span:
             mid = (a + b) / 2.0
             a = mid - self.min_span / 2.0
             b = mid + self.min_span / 2.0
             
-        # borders in ui
+        # harte Grenzen der UI
         a = max(0.0, a); b = min(100.0, b)
-        if a >= b:  # fallback
+        if a >= b:  # Fallback
             a, b = 0.0, 100.0
         return a, b
 
     def normalize(self, r):
-        # r in [0,100] raw user rating
+        # r in [0,100] (Rohwert vom Slider)
         self.buf.append(float(r))
         if self.extremes_used():
             a, b = 0.0, 100.0

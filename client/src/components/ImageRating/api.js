@@ -1,26 +1,100 @@
-export const createTask = async () => {
-    const response = await fetch("https://genfashioneeg.medien.ifi.lmu.de/api/create_task", {
+import { generatorError } from '../../locales/en';
+
+const API_ENTRY_POINT = "https://genfashioneeg.medien.ifi.lmu.de/api/"
+
+export const createTask = async (uuid) => {
+    console.log("[createTask] Starting task creation for UUID:", uuid);
+
+    const response = await fetch(`${API_ENTRY_POINT}create_task`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ "uuid": uuid }),
+    });
+
+    console.log("[createTask] Response status:", response.status);
+    console.log("[createTask] Response ok:", response.ok);
+
+    const result = await response.json();
+    console.log("[createTask] Response data:", result);
+    if (result.status !== "success") {
+        alert(generatorError);
+        throw new Error(result.message);
+    }
+
+    return result;
+};
+
+export const saveTextFile = async (uuid, taskId, text) => {
+    const response = await fetch(`${API_ENTRY_POINT}save_text`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ "uuid": uuid, "taskId": taskId, "text": text }),
+    });
+
+    return response.json();
+};
+
+export const skipTask = async (uuid, taskId, duration = null) => {
+    try {
+        const requestBody = { "uuid": uuid, "taskId": taskId };
+        if (duration !== null) {
+            requestBody.duration = duration;
+        }
+
+        const response = await fetch(`${API_ENTRY_POINT}skip_task`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(requestBody),
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (result.status === 'error') {
+            throw new Error(result.message);
+        }
+
+        return result;
+    } catch (error) {
+        console.error('Error in skipTask:', error);
+        throw error;
+    }
+};
+
+export const getTaskData = async (uuid, taskId) => {
+    const response = await fetch(`${API_ENTRY_POINT}ratings/get`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ "uuid": uuid, "taskId": taskId }),
     });
     return response.json();
 };
 
-export const getTaskData = async (taskId) => {
-    const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/ratings/${taskId}`);
-    return response.json();
-};
-
-export const getInitialImages = async (taskId) => {
-    const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/get_initial_images/${taskId}`);
+export const getInitialImages = async (uuid, taskId) => {
+    const response = await fetch(`${API_ENTRY_POINT}get_initial_images/`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ "uuid": uuid, "taskId": taskId }),
+    });
     return response.json();
 };
 
 export const submitRating = async (ratingData) => {
-    const response = await fetch("https://genfashioneeg.medien.ifi.lmu.de/api/ratings", {
+
+    const response = await fetch(`${API_ENTRY_POINT}ratings/set`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -30,13 +104,22 @@ export const submitRating = async (ratingData) => {
     return response.json();
 };
 
-export const getTaskImages = async (taskId, iterationNum) => {
-    const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/task_images/${taskId}/${iterationNum}`);
+export const getTaskImages = async (uuid, taskId, iterationNum) => {
+    const response = await fetch(`${API_ENTRY_POINT}image/${uuid}/${taskId}/${iterationNum}`);
+    return response.json();
+};
+
+export const markSatisfied = async ({ uuid, taskId, iteration, imageIndex, duration, decisionTime }) => {
+    const response = await fetch(`${API_ENTRY_POINT}task/mark_satisfied`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ uuid, taskId, iteration, imageIndex, duration, decisionTime }),
+    });
     return response.json();
 };
 
 export const deleteAllTasks = async () => {
-    const response = await fetch("https://genfashioneeg.medien.ifi.lmu.de/api/delete_all_taskIDs", {
+    const response = await fetch(`${API_ENTRY_POINT}deleteTaskData`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -46,30 +129,14 @@ export const deleteAllTasks = async () => {
     return response.json();
 };
 
-export const sendLSLMarker = async (marker) => {
+export const saveTaskDuration = async (uuid, taskId, duration) => {
     try {
-        await fetch('https://genfashioneeg.medien.ifi.lmu.de/api/ratings/marker', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ marker: marker }),
-        });
-        console.log(`Marker sent: ${marker}`);
-        return true;
-    } catch (error) {
-        console.error('Error connecting to marker server:', error);
-        return false;
-    }
-};
-  
-
-export const saveTaskDuration = async (taskId, duration) => {
-    try {
-        const response = await fetch(`https://genfashioneeg.medien.ifi.lmu.de/api/save_duration/${taskId}`, {
+        const response = await fetch(`${API_ENTRY_POINT}duration/set`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ duration }),
+            body: JSON.stringify({ "uuid": uuid, "taskId": taskId, "duration": duration }),
         });
 
         const data = await response.json();
@@ -80,8 +147,24 @@ export const saveTaskDuration = async (taskId, duration) => {
 
         return data;
     } catch (error) {
-        console.error("Fehler beim Speichern der Timer-Dauer:", error);
+        console.error("Error saving timer duration:", error);
         throw error;
     }
 };
-  
+
+
+export const getUUID = async () => {
+    // Latent space from the study link: ?space=w or ?space=z (default)
+    const space = new URLSearchParams(window.location.search).get("space") || "z";
+    // Page that starts the session: study, rate or free
+    const mode = window.location.pathname.split("/")[1];
+    const response = await fetch(`${API_ENTRY_POINT}uuid?space=${encodeURIComponent(space)}&mode=${mode}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    const data = await response.json();
+    if (data.status !== "success") throw new Error(data.message);
+    return data;
+};
