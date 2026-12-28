@@ -148,11 +148,15 @@ export const saveTaskDuration = async (uuid, taskId, duration) => {
 
 
 export const getUUID = async () => {
-    const response = await fetch(`${API_ENTRY_POINT}uuid`, {
+    // Latent space from the study link: ?space=w or ?space=z (default)
+    const space = new URLSearchParams(window.location.search).get("space") || "z";
+    const response = await fetch(`${API_ENTRY_POINT}uuid?space=${encodeURIComponent(space)}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
         },
     });
-    return response.json();
+    const data = await response.json();
+    if (data.status !== "success") throw new Error(data.message);
+    return data;
 };

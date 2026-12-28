@@ -9,7 +9,7 @@ from botorch.acquisition.logei import qLogNoisyExpectedImprovement
 from botorch.sampling import SobolQMCNormalSampler
 from botorch.models.transforms import Normalize, Standardize
 from utils import get_vectors_and_ratings
-from config import IMAGES_PER_ITERATION, WORK_IN_W_SPACE, W_DIM, Z_DIM
+from config import IMAGES_PER_ITERATION, Z_DIM
 from UserScaler import UserScaler
 
 import logging
@@ -25,7 +25,7 @@ def get_user_scaler(uuid):
         _user_scalers[uuid] = UserScaler(window=40, p_low=10, p_high=90, min_span=10)
     return _user_scalers[uuid]
 
-def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATION, decay_rate=None):
+def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATION, decay_rate=None, w_range=None):
     """
     Optimize the latent space for a given task.
     Ratings werden automatisch auf [0,1] normalisiert.
@@ -36,11 +36,12 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
         latent_dim: Latent dimension (W_DIM for w-space, Z_DIM for z-space)
         num_return: Number of latent vectors to return
         decay_rate: Decay rate for temporal weighting
+        w_range: Lowest and highest valid value of each dimension, only for w-space
     """
     
  
     if latent_dim is None:
-        latent_dim = W_DIM if WORK_IN_W_SPACE else Z_DIM
+        latent_dim = Z_DIM
     
 
     task_data = get_vectors_and_ratings(uuid, taskId)
@@ -133,6 +134,11 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
     x_std[x_std == 0] = adaptive_fallback
     x_min = train_x.min(dim=0)[0] - std_factor * x_std
     x_max = train_x.max(dim=0)[0] + std_factor * x_std
+    if w_range is not None:
+        # Outside the range of valid w vectors, the images are distorted
+        w_min, w_max = torch.tensor(w_range, dtype=train_x.dtype)
+        x_min = torch.maximum(x_min, w_min)
+        x_max = torch.minimum(x_max, w_max)
     bounds = torch.stack([x_min, x_max])
 
     logger.info(f"train_x: {train_x.shape}, train_y: {train_y.shape}")

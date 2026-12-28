@@ -19,6 +19,16 @@
 	7.	Check if frontend is visible at port
 	8.	See if server is running by console.logs or in another tab.
 
+***Latent space***
+
+The study link sets the latent space for a participant, it cannot change during a session:
+
+	?space=z	as in the user study (default)
+	?space=w	optimization in w-space
+
+Always update flask-server and gen-server together. The flask-server of the user study (tag `user-study`) sends vectors
+that a newer gen-server would read as w. To repeat the study setup, use the current version of both with `?space=z`.
+
 ***Stop Server***: 
 pkill -f "flask run"
 

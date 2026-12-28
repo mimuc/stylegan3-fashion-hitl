@@ -5,8 +5,8 @@ import random
 import requests
 import base64
 from io import BytesIO
-from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id, load_task_ratings
-from config import IMAGES_PER_ITERATION, WORK_IN_W_SPACE, Z_DIM, W_DIM
+from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id, load_task_ratings, load_latent_space
+from config import IMAGES_PER_ITERATION, Z_DIM, W_DIM, W_TRUNCATION_PSI
 import re
 import bo
 
@@ -25,6 +25,7 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
     global z_dim
     
     images_dir = ensure_directories(uuid)
+    latent_space = load_latent_space(uuid)
     filenames = []
 
     # Respect satisfaction flag: do not generate if task marked satisfied
@@ -46,12 +47,11 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
 
     logging.info("Load model")
     # Determine the latent dimension based on the working space
-    latent_dim = w_dim if WORK_IN_W_SPACE else z_dim
+    latent_dim = w_dim if latent_space == "w" else z_dim
     resp_load = requests.post(f'{gen_server_url}/load_model', json={
         "model_path": model_path, 
         "z_dim": z_dim,
-        "w_dim": w_dim,
-        "work_in_w_space": WORK_IN_W_SPACE
+        "w_dim": w_dim
     }, timeout=15)
     resp_load.raise_for_status()
     result_load = resp_load.json()
@@ -70,6 +70,8 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
         }
     
     logging.info(f"Model loading was successful: {result_load}")
+    if latent_space == "w" and "w_range" not in result_load:
+        raise RuntimeError('w-space needs a gen-server with w-space support; this one would read the vectors as z.')
     model_name = result_load.get('model_name')
     model_path = result_load.get('model_path')
 
@@ -77,18 +79,15 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
     if iteration == 0:
         # Generate initial vectors
         for i in range(num_images):
-            if WORK_IN_W_SPACE:
-                # Generate random W vector (more disentangled space)
-                w_optimized_list.append(np.random.randn(1, w_dim))
-            else:
-                # Generate random Z vector (original entangled space)
-                w_optimized_list.append(np.random.randn(1, z_dim))
+            # Always start with random Z vectors; for w-space, the gen-server returns the matching W vectors
+            w_optimized_list.append(np.random.randn(1, z_dim))
     else:
         logging.info(f"Debug: Starte Bayesian Optimization für task {task_id} (Typ: {type(task_id)}), Iteration {iteration}")
 
         # Use appropriate dimension for optimization
-        opt_dim = w_dim if WORK_IN_W_SPACE else z_dim
-        w_optimized_list = bo.optimize(uuid, task_id, latent_dim=opt_dim, num_return=num_images, decay_rate=0.2)
+        opt_dim = w_dim if latent_space == "w" else z_dim
+        w_optimized_list = bo.optimize(uuid, task_id, latent_dim=opt_dim, num_return=num_images, decay_rate=0.2,
+                                       w_range=result_load["w_range"] if latent_space == "w" else None)
         logging.info(f"Optimierte Vektoren erfolgreich generiert für task {task_id}, Iteration {iteration}")
 
         if len(w_optimized_list) != num_images:
@@ -118,12 +117,15 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
             
             # Gen-Server -> sende Vektor (W-space oder Z-space)
             print(f"Send generate request to {gen_server_url}/generate...")
+            gen_request = {
+                'latent_vector': latent_send,
+                'latent_space': 'z' if iteration == 0 else latent_space
+            }
+            if latent_space == "w":
+                gen_request['truncation_psi'] = W_TRUNCATION_PSI
             resp_gen = requests.post(
                 f'{gen_server_url}/generate',
-                json={
-                    'latent_vector': latent_send,
-                    'latent_space': 'w' if WORK_IN_W_SPACE else 'z'
-                },
+                json=gen_request,
                 timeout=30  # Timeout für Bildgenerierung
             )
             resp_gen.raise_for_status()
@@ -151,7 +153,9 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
                     filenames.append(filename)
                     
                     # Save the latent vector only if image generation was successful
-                    if "latent_vector" in result_gen:
+                    if latent_space == "w":
+                        return_vectors_from_server.append(np.array(result_gen["w"]))
+                    elif "latent_vector" in result_gen:
                         latent_receive = np.array(result_gen["latent_vector"])
                         return_vectors_from_server.append(latent_receive)
                     else:
@@ -181,7 +185,7 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
             filenames.append(filename)
             
             # Add fallback vector for error cases
-            if WORK_IN_W_SPACE:
+            if latent_space == "w":
                 fallback_vector = np.random.randn(1, w_dim)
             else:
                 fallback_vector = np.random.randn(1, z_dim)
@@ -201,6 +205,12 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
         "filenames": filenames,
         "vectors": return_vectors_from_server,
         "vectors_file": vectors_filename,
+        # Saved with each iteration in the task file
+        "generation": {
+            "latent_space": latent_space,
+            "truncation_psi": W_TRUNCATION_PSI if latent_space == "w" else 1.0,
+            "gen_version": result_load.get("gen_version")
+        },
         "iteration": iteration,
         "task_id": task_id
     }
@@ -224,25 +234,19 @@ def generate_initial_images_batch(num_images=13):
                   json={
                       "model_path": model_path, 
                       "z_dim": z_dim,
-                      "w_dim": w_dim,
-                      "work_in_w_space": WORK_IN_W_SPACE
+                      "w_dim": w_dim
                   })
     
     # Generiere Bilder
     for i in range(num_images):
-            # Zufälliger Vektor (W-space oder Z-space)
-            if WORK_IN_W_SPACE:
-                latent_random = np.random.randn(1, w_dim).tolist()
-                latent_space = 'w'
-            else:
-                latent_random = np.random.randn(1, z_dim).tolist()
-                latent_space = 'z'
-            
+            # Zufälliger Z Vektor
+            latent_random = np.random.randn(1, z_dim).tolist()
+
             # Generiere Bild
             resp = requests.post(f'{gen_server_url}/generate',
                                json={
                                    'latent_vector': latent_random,
-                                   'latent_space': latent_space
+                                   'latent_space': 'z'
                                })
             result = resp.json()
             

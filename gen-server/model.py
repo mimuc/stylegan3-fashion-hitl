@@ -78,7 +78,7 @@ class Model:
 
         # W-space vectors are already in the intermediate latent space
         # so we skip the mapping network and go directly to synthesis
-        w = torch.from_numpy(w).to(self.device)
+        w = torch.from_numpy(w).to(self.device, torch.float32)
         
         # Expand w to match the number of synthesis layers
         if w.dim() == 2:  # [batch_size, w_dim]

@@ -12,7 +12,7 @@ from config import IMAGES_PER_ITERATION
 import latent_manipulation_interface
 # import eeg_ratings
 
-from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy, load_task_vectors, save_task_vectors
+from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy, load_task_vectors, save_task_vectors, save_latent_space
 
 app = Flask(__name__)
 
@@ -39,12 +39,17 @@ def index():
 def get_uuid():
     """
     Endpoint to retrieve the UUID of the server.
+    The optional parameter "space" sets the latent space for this user: "z" (default, as in the user study) or "w".
 
     Returns
     -------
     str
         The UUID of the server. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
     """
+    latent_space = request.args.get("space", "z")
+    if latent_space not in ("z", "w"):
+        return jsonify({"status": "error", "message": "space must be 'z' or 'w'"}), 200
+
     # try:
     new_uuid = uuid.uuid4()
     counter = 0
@@ -59,6 +64,7 @@ def get_uuid():
         return jsonify({"status": "error", "message": "Could not generate a unique UUID after 1000 attempts"}), 200
     else:
         ensure_directories(new_uuid)
+        save_latent_space(new_uuid, latent_space)
         return jsonify({"status": "success",  "uuid": new_uuid }), 200
 
 @app.route('/api/members', methods=['GET'])
@@ -139,7 +145,8 @@ def create_task():
                 "decision_time": [],
                 # Initial images and vector file
                 "images": initial_images_info["filenames"],
-                "vectors_file": initial_images_info["vectors_file"]
+                "vectors_file": initial_images_info["vectors_file"],
+                **initial_images_info.get("generation", {})
             }
         }
         json.dump(initial_data, f, indent=2)
@@ -230,6 +237,7 @@ def ratings():
             if images_info and "filenames" in images_info and images_info["filenames"]:
                 task_ratings[iteration_key]["images"] = images_info["filenames"]
                 task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                task_ratings[iteration_key].update(images_info.get("generation", {}))
                 images = images_info["filenames"]
                 print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
             else:
@@ -295,7 +303,8 @@ def ratings():
                 "rating": [],
                 "decision_time": [],
                 "images": new_images_info["filenames"],
-                "vectors_file": new_images_info["vectors_file"]
+                "vectors_file": new_images_info["vectors_file"],
+                **new_images_info.get("generation", {})
             }
 
             response_data.update({
@@ -546,6 +555,7 @@ def get_task_iteration_images(uuid, task_id, iteration):
                 # Aktualisiere mit neuen Bildern
                 task_ratings[iteration_key]["images"] = images_info["filenames"]
                 task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                task_ratings[iteration_key].update(images_info.get("generation", {}))
                 save_task_ratings(uuid, task_id, task_ratings)
                 
                 print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
@@ -603,6 +613,7 @@ def get_task_iteration_images(uuid, task_id, iteration):
             if images_info and "filenames" in images_info and images_info["filenames"]:
                 task_ratings[iteration_key]["images"] = images_info["filenames"]
                 task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                task_ratings[iteration_key].update(images_info.get("generation", {}))
                 save_task_ratings(uuid, task_id, task_ratings)
                 print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
                 
@@ -708,11 +719,13 @@ def get_initial_images():
                     "rating": [],
                     "images": images_info["filenames"],
                     "vectors_file": images_info["vectors_file"],
+                    **images_info.get("generation", {}),
                     "error": ""
                 }
             else:
                 task_ratings[iteration_key]["images"] = images_info["filenames"]
                 task_ratings[iteration_key]["vectors_file"] = images_info["vectors_file"]
+                task_ratings[iteration_key].update(images_info.get("generation", {}))
         
             # Speichere die aktualisierten Benutzerdaten
             save_task_ratings(uuid, task_id, task_ratings)

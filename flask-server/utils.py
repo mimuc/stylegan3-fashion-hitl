@@ -132,6 +132,19 @@ def save_task_vectors(uuid, task_id, vectors_data):
     np.save(vectors_filepath, vectors_data)
     return vectors_filename
 
+def save_latent_space(uuid, latent_space):
+    """Saves which latent space ("z" or "w") is used for a user."""
+    with open(os.path.join(get_user_data_dir(uuid), "latent_space.txt"), "w") as f:
+        f.write(latent_space)
+
+def load_latent_space(uuid):
+    """Returns the latent space of a user, "z" (as in the user study) if none was saved."""
+    path = os.path.join(get_user_data_dir(uuid), "latent_space.txt")
+    if not os.path.exists(path):
+        return "z"
+    with open(path) as f:
+        return f.read()
+
 def get_task_data_dir():
     """
     Returns the directory where task data is stored.
