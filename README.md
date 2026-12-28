@@ -25,6 +25,24 @@
 	/study	complete user study (tutorial, nine target dresses, own dress)
 	/rate	one random target dress of the study
 	/free	free exploration with an own description
+	/admin	overview, sessions, system state and server log, after login
+
+***Admin page***
+
+The login is set in `flask-server/.env`, see `flask-server/.env.example`. It lasts 30 days per browser and ends when the login in `.env`
+changes. After 10 failed logins, nobody can log in for 15 minutes.
+
+* The admin page never deletes or changes session data or logs. Marks ("test", "exclude") and notes are saved in `flask-server/admin-data`.
+  The overview leaves marked sessions out. The CSV file contains them, with the columns `mark` and `note`.
+* In the CSV file, `iteration` and `image_index` start with 0, as in the file names of the images. The page shows iterations starting with 1.
+* A session without activity for 60 minutes counts as abandoned. "Not recorded" means that the end of a task was not saved, as for task 9
+  in the user study.
+* The log files are in `flask-server/logs`.
+
+***Versions***
+
+Client, flask-server and gen-server each have a version such as `0.2.0+08552df`: a number and the Git commit. Increase the number with every
+change, in `client/package.json`, `flask-server/version.py` and `gen-server/version.py`. All three are saved with every iteration.
 
 ***Latent space***
 

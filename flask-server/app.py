@@ -8,16 +8,39 @@ from flask_cors import CORS
 from flask_socketio import SocketIO, emit
 import uuid
 from functools import wraps
+import re
 from config import IMAGES_PER_ITERATION
 
 import latent_manipulation_interface
+import admin
 # import eeg_ratings
 
-from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy, load_task_vectors, save_task_vectors, save_latent_space, save_mode, session_lock
+from version import client_version
+from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy, load_task_vectors, save_task_vectors, save_latent_space, save_mode, save_start_time, session_lock
 
 app = Flask(__name__)
+admin.start_logging()
+app.register_blueprint(admin.admin)
 
-CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS"], "allow_headers": ["Content-Type"]}})
+CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS"], "allow_headers": ["Content-Type", "X-Client-Version"]}})
+
+@app.after_request
+def log_request(response):
+    """Logs every request for /admin, except the many image files. No IP addresses."""
+    if not request.path.startswith("/api/images/"):
+        client = client_version()
+        app.logger.info(f"{request.method} {request.path} -> {response.status_code}" + (f" (client {client})" if client else ""))
+    return response
+
+@app.before_request
+def check_ids():
+    """The session ID and task ID become part of file names, so they must not lead to other folders, such as admin-data."""
+    data = request.get_json(silent=True)
+    data = data if isinstance(data, dict) else {}
+    user = (request.view_args or {}).get("uuid", data.get("uuid"))
+    task_id = data.get("taskId")
+    if (user is not None and not re.fullmatch(r"[\w-]{1,64}", str(user))) or (task_id is not None and not re.fullmatch(r"-?\d{1,3}", str(task_id))):
+        return jsonify({"status": "error", "message": "Invalid uuid or taskId"}), 400
 
 def one_at_a_time(route):
     """For routes that can generate images: requests of the same user wait for each other."""
@@ -82,6 +105,7 @@ def get_uuid():
         ensure_directories(new_uuid)
         save_latent_space(new_uuid, latent_space)
         save_mode(new_uuid, mode)
+        save_start_time(new_uuid)
         return jsonify({"status": "success",  "uuid": new_uuid }), 200
 
 @app.route('/api/members', methods=['GET'])
@@ -267,9 +291,9 @@ def ratings():
                 images = images_info["filenames"]
                 print(f"Bilder erfolgreich neu generiert für task {task_id}, Iteration {iteration}")
             else:
-                print(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
+                app.logger.error(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
         except Exception as e:
-            print(f"Fehler bei Neugeneration der Bilder: {str(e)}")
+            app.logger.error(f"Fehler bei Neugeneration der Bilder: {str(e)}")
 
     # Speichern der vorherigen Anzahl von Bewertungen
     previous_ratings_count = len(indices)
@@ -413,59 +437,6 @@ def get_task_ratings():
         task_ratings = load_task_ratings(uuid, task_id)
         return jsonify(task_ratings)
 
-# Delete all 
-@app.route("/api/deleteTaskData", methods=["POST", "OPTIONS"])
-def deletetasks():
-    # CORS preflight request
-    if request.method == "OPTIONS":
-        response = app.make_default_options_response()
-        response.headers.add('Access-Control-Allow-Headers', 'Content-Type')
-        return response
-    
-    try:
-        import shutil
-        
-        # Server-Verzeichnis ermitteln
-        server_dir = get_task_data_dir()
-        print(f"Lösche alle Ordner in: {server_dir}")
-        
-        deleted_count = 0
-        deleted_folders = []
-        
-        # Alle Ordner in task-data durchgehen und löschen
-        for item in os.listdir(server_dir):
-            item_path = os.path.join(server_dir, item)
-            
-            # Nur Ordner löschen (UUID-Ordner)
-            if os.path.isdir(item_path):
-                try:
-                    shutil.rmtree(item_path)  # Löscht Ordner komplett mit allem Inhalt
-                    deleted_count += 1
-                    deleted_folders.append(item)
-                    print(f"Ordner gelöscht: {item}")
-                except Exception as e:
-                    print(f"Fehler beim Löschen von Ordner {item}: {str(e)}")
-        
-        # Erfolg melden
-        response = jsonify({
-            "status": "success",
-            "message": f"{deleted_count} folder(s) were deleted",
-            "deletedFolders": deleted_folders
-        })
-        
-        response.headers.add('Access-Control-Allow-Origin', '*')
-        return response
-    
-    except Exception as e:
-        print(f"Fehler beim Löschen der Ordner: {str(e)}")
-        response = jsonify({
-            "status": "error",
-            "message": f"Fehler beim Löschen der Ordner: {str(e)}"
-        }), 500
-        
-        response.headers.add('Access-Control-Allow-Origin', '*')
-        return response
-
 @app.route("/api/ratings/all", methods=["POST"])
 def get_all_ratings():
     """
@@ -601,13 +572,13 @@ def get_task_iteration_images(uuid, task_id, iteration):
                     "message": "Bilder wurden für diese Iteration neu generiert"
                 })
             else:
-                print(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
+                app.logger.error(f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}")
                 return jsonify({
                     "status": "error",
                     "message": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}"
                 }), 200
         except Exception as e:
-            print(f"Fehler bei Generierung der Bilder: {str(e)}")
+            app.logger.error(f"Fehler bei Generierung der Bilder: {str(e)}")
             return jsonify({
                 "status": "error",
                 "message": f"Fehler bei Generierung der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
@@ -663,7 +634,7 @@ def get_task_iteration_images(uuid, task_id, iteration):
                     "message": f"Fehler: Bilder konnten nicht neu generiert werden für task {task_id}, Iteration {iteration}"
                 }), 200
         except Exception as e:
-            print(f"Fehler bei Neugeneration der Bilder: {str(e)}")
+            app.logger.error(f"Fehler bei Neugeneration der Bilder: {str(e)}")
             return jsonify({
                 "status": "error",
                 "message": f"Fehler bei Neugeneration der Bilder für task {task_id}, Iteration {iteration}: {str(e)}"
@@ -742,7 +713,7 @@ def get_initial_images():
             images_info = latent_manipulation_interface.generate_new_images_for_iteration_from_gen_server(uuid, task_id, highest_iteration)
         except Exception as e:
             error = str(e)
-            print(f"Error when generating images for task {task_id}, iteration {highest_iteration}: {error}")
+            app.logger.error(f"Error when generating images for task {task_id}, iteration {highest_iteration}: {error}")
             
        
         if images_info != None:
@@ -771,7 +742,7 @@ def get_initial_images():
                 "iteration": highest_iteration
             })
         else:
-            print(f"Error generating images for task {task_id}, iteration {highest_iteration}")
+            app.logger.error(f"Error generating images for task {task_id}, iteration {highest_iteration}")
             return jsonify({
                 "status": "error",
                 "message": f"Error when generating images for task {task_id}, iteration {highest_iteration} – {error}",
@@ -888,12 +859,13 @@ def save_text():
         })
         
     except Exception as e:
-        print(f"Error saving text: {str(e)}")
+        app.logger.error(f"Error saving text: {str(e)}")
         import traceback
         traceback.print_exc()
         return jsonify({"error": f"Failed to save text: {str(e)}"}), 500
 
 @app.route("/api/gen-server/status", methods=["GET", "POST"])
+@admin.login_required
 def generate_server_status():
     '''
     Get the status of the generation server
@@ -939,6 +911,7 @@ def load_generation_model():
         return jsonify({"status": "error", "message": str(e)}), 200
 
 @app.route("/api/gen-server/unload_model", methods=["GET", "POST"])
+@admin.login_required
 def unload_generation_model():
     '''
     Trigger the model unloading on the generation server
@@ -959,6 +932,7 @@ def unload_generation_model():
         return jsonify({"status": "error", "message": str(e)}), 200
 
 @app.route("/api/gen-server/generate", methods=["GET", "POST"])
+@admin.login_required
 def generate():
     '''
     Trigger the model unloading on the generation server
@@ -1027,7 +1001,7 @@ def skip_task():
         return response
 
     except Exception as e:
-        print(f"Error in skip_task: {str(e)}")  # Add logging
+        app.logger.error(f"Error in skip_task: {str(e)}")  # Add logging
         response = jsonify({"status": "error", "message": f"Error skipping task: {e}"})
         response.headers.add('Access-Control-Allow-Origin', '*')
         return response, 500

@@ -30,11 +30,16 @@ client/coverage/
 
 
 # environment variables
+flask-server/.env
 client/.env
 client/.env.*.local
 !client/.env.example
 
 # logs
+flask-server/logs/
+
+# marks, failed logins and cookie key of the admin page
+flask-server/admin-data/
 client/npm-debug.log*
 client/yarn-debug.log*
 client/yarn-error.log*

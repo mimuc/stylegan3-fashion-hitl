@@ -15,7 +15,6 @@ import { useNavigate } from 'react-router-dom';
 import {
     createTask,
     saveTaskDuration,
-    deleteAllTasks,
     skipTask
 } from './ImageRating/api';
 
@@ -26,8 +25,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
     const navigate = useNavigate();
     const {
         taskId,
-        setTaskId,
-        resetAllTaskData
+        setTaskId
     } = useTaskData();
 
     const [showInitialImage, setShowInitialImage] = useState(true);
@@ -121,40 +119,6 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
         }
     };
 
-    const resetTaskId = async () => {
-        if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
-            try {
-                console.log('Starting reset process...');
-
-                // Reset frontend state first
-                resetAllTaskData();
-                console.log('Frontend state reset complete');
-                const deleteResult = await deleteAllTasks();
-                console.log('deleteAllTasks result:', deleteResult);
-
-                // Create new task
-                console.log('Creating new task...');
-                const taskData = await createTask(uuid);
-                console.log('New task created:', taskData);
-
-                // Set new task ID
-                setTaskId(taskData.taskId);
-                localStorage.setItem('currentTaskId', taskData.taskId.toString());
-                setTaskAndIteration(taskData.taskId, 0);
-
-                showMessage("Confirmation", `New task with ID ${taskData.taskId} has been created.`, "info");
-
-                if (timer && typeof timer.start === 'function') {
-                    timer.start();
-                    console.log(`Timer started for new Task ${taskData.taskId}`);
-                }
-            } catch (error) {
-                console.error('Error resetting tasks:', error);
-                showMessage("Error", "Failed to reset tasks: " + error.message, "error");
-            }
-        }
-    };
-
     return (
         <Box sx={{
             marginTop: { xs: '2rem', sm: '2rem', lg: '4rem' },
@@ -212,7 +176,6 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                 <TaskControls
                     uuid={uuid}
                     taskId={taskId}
-                    onResetTasks={resetTaskId}
                     onToggleInitialImage={() => setShowInitialImage(prev => !prev)}
                     showInitialImage={showInitialImage}
                     debugging={debugging}

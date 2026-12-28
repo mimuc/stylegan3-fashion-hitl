@@ -9,6 +9,7 @@ from utils import ensure_directories, load_task_vectors, save_task_vectors, get_
 from config import IMAGES_PER_ITERATION, Z_DIM, W_DIM, W_TRUNCATION_PSI
 import re
 import bo
+from version import VERSION, client_version
 
 
 import logging
@@ -174,7 +175,9 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
         "generation": {
             "latent_space": latent_space,
             "truncation_psi": W_TRUNCATION_PSI if latent_space == "w" else 1.0,
-            "gen_version": result_load.get("gen_version")
+            "gen_version": result_load.get("gen_version"),
+            "server_version": VERSION,
+            "client_version": client_version()
         },
         "iteration": iteration,
         "task_id": task_id

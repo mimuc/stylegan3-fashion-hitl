@@ -5,6 +5,7 @@ import glob
 import re
 import fcntl
 from contextlib import contextmanager
+from datetime import datetime
 
 import numpy as np
 import pandas
@@ -148,6 +149,11 @@ def save_mode(uuid, mode):
     """Saves which page started the session: "study", "rate" or "free"."""
     with open(os.path.join(get_user_data_dir(uuid), "mode.txt"), "w") as f:
         f.write(mode)
+
+def save_start_time(uuid):
+    """Saves when the session started."""
+    with open(os.path.join(get_user_data_dir(uuid), "started.txt"), "w") as f:
+        f.write(datetime.now().astimezone().isoformat(timespec="seconds"))
 
 def save_latent_space(uuid, latent_space):
     """Saves which latent space ("z" or "w") is used for a user."""

@@ -1,6 +1,12 @@
 import { generatorError } from '../../locales/en';
 
-const API_ENTRY_POINT = "https://genfashioneeg.medien.ifi.lmu.de/api/"
+export const API_ENTRY_POINT = "https://genfashioneeg.medien.ifi.lmu.de/api/"
+
+export const CLIENT_VERSION = __CLIENT_VERSION__;  // set in vite.config.mjs
+
+// Every request tells the version of the client, the server saves it with the data
+const fetch = (url, options = {}) =>
+    window.fetch(url, { ...options, headers: { ...options.headers, "X-Client-Version": CLIENT_VERSION } });
 
 export const createTask = async (uuid) => {
     console.log("[createTask] Starting task creation for UUID:", uuid);
@@ -114,17 +120,6 @@ export const markSatisfied = async ({ uuid, taskId, iteration, imageIndex, durat
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ uuid, taskId, iteration, imageIndex, duration, decisionTime }),
-    });
-    return response.json();
-};
-
-export const deleteAllTasks = async () => {
-    const response = await fetch(`${API_ENTRY_POINT}deleteTaskData`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({}),
     });
     return response.json();
 };

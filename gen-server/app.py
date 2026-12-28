@@ -34,6 +34,8 @@ from datetime import datetime
 import logging
 import threading
 
+from version import VERSION
+
 app = Flask(__name__)
 
 # Current model, set by /load_model
@@ -45,7 +47,7 @@ w_range = None  # 1% and 99% quantile of each w dimension
 
 load_lock = threading.Lock()  # prevents loading the model twice at the same time
 
-gen_version = "0.1"  # increase with every change of the gen-server
+gen_version = VERSION  # number in version.py and Git commit
 
 @app.route('/')
 def index():

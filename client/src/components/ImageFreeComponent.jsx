@@ -11,7 +11,6 @@ import { getCompletedPath } from './ImageRating/utils';
 import { useNavigate } from "react-router-dom";
 
 import {
-    createTask,
     saveTaskDuration,
     skipTask
 } from './ImageRating/api';
@@ -91,30 +90,6 @@ export default function ImageFreeComponent({ uuid, timer, debugging, standalone 
         }
     };
 
-
-    const resetTaskId = async () => {
-        if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
-
-            setTaskId(0);
-
-            // await deleteAllTasks();
-
-            const taskData = await createTask(uuid);
-            // const
-            // Set new task ID first, before loading data
-            setTaskId(taskData.taskId);
-            localStorage.setItem('currentTaskId', taskData.taskId.toString());
-            setTaskAndIteration(taskData.taskId, 0);
-
-            showMessage("Confirmation", `New task with ID ${taskData.taskId} has been created.`, "info");
-
-            if (timer && typeof timer.start === 'function') {
-                timer.start();
-                console.log(`Timer started for new Task ${taskData.taskId}`);
-            }
-        }
-    };
-
     return (
         <Box sx={{
             marginTop: { xs: '2rem', sm: '2rem', lg: '4rem' },
@@ -166,7 +141,6 @@ export default function ImageFreeComponent({ uuid, timer, debugging, standalone 
                 <TaskControls
                     uuid={uuid}
                     taskId={taskId}
-                    onResetTasks={resetTaskId}
                     onToggleInitialImage={() => setShowInitialImage(prev => !prev)}
                     showInitialImage={showInitialImage}
                     debugging={debugging}

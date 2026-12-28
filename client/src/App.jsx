@@ -1,6 +1,6 @@
 import './App.css';
 import './mobile.css';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { FooterProvider, useFooter } from "./components/FooterContext";
 import Footer from "./components/Footer";
@@ -14,6 +14,9 @@ import LandingComponent from './components/LandingComponent';
 
 // Timer importieren
 import createTimer from './components/ImageRating/Timer';
+
+// Loaded only on /admin, so that visitors do not get its code
+const AdminComponent = lazy(() => import('./components/Admin/AdminComponent'));
 
 function App() {
   const [data, setData] = useState([{}])
@@ -33,8 +36,8 @@ function App() {
   let hasRequestedUUID = false;
 
   useEffect(() => {
-    // The landing page only links to the modes, each mode then starts its own session
-    if (window.location.pathname === '/') return;
+    // No session needed: the landing page only links to the modes, each mode then starts its own session
+    if (['/', '/admin'].includes(window.location.pathname.replace(/(.)\/$/, '$1'))) return;
     if (hasRequestedUUID) return;
     hasRequestedUUID = true;
 
@@ -67,6 +70,7 @@ function App() {
         <Router>
           <Routes>
             <Route path="/" element={<LandingComponent />} />
+            <Route path="/admin" element={<Suspense fallback={null}><AdminComponent /></Suspense>} />
 
             {/* Complete user study */}
             <Route path="/study" element={
