@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { BORDER, INK, INK_SECONDARY } from './theme';
 
-const INK = '#191919';
-const INK_SECONDARY = '#666666';
-const GRID = '#e6e6e6';
+const GRID = BORDER;
 const HEIGHT = 220;
 const MARGIN = { top: 18, right: 16, bottom: 38, left: 42 };
 
 export const Card = ({ title, children, sx }) => (
-  <Box sx={{ backgroundColor: 'white', border: '1px solid #dddddd', borderRadius: '0.5rem', padding: '16px', minWidth: 0, ...sx }}>
+  <Box sx={{ backgroundColor: 'white', border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '16px', minWidth: 0, ...sx }}>
     {title && <Typography component="h2" sx={{ fontWeight: 'bold', fontSize: '1rem' }}>{title}</Typography>}
     {children}
   </Box>
@@ -27,7 +26,7 @@ const Legend = ({ series, line }) => (
 const Tooltip = ({ x, y, width, title, rows }) => (
   <Box role="status" sx={{
     position: 'absolute', left: Math.min(Math.max(x, 80), Math.max(width - 80, 80)), top: y, transform: 'translate(-50%, -100%)', pointerEvents: 'none', zIndex: 1,
-    backgroundColor: 'white', border: '1px solid #cccccc', borderRadius: '6px', padding: '6px 10px', fontSize: '0.8rem', whiteSpace: 'nowrap', textAlign: 'left',
+    backgroundColor: 'white', border: '1px solid #d9c3c8', borderRadius: '6px', padding: '6px 10px', fontSize: '0.8rem', whiteSpace: 'nowrap', textAlign: 'left',
     boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
   }}>
     <Box sx={{ color: INK_SECONDARY }}>{title}</Box>
@@ -122,7 +121,7 @@ export const XYChart = ({ type, data, xKey, xLabel, xTitle = (x) => x, series, m
             <text key={d[xKey]} x={x(i)} y={HEIGHT - 22} textAnchor="middle" fontSize="12" fill={INK_SECONDARY}>{d[xKey]}</text>
           ))}
           <text x={MARGIN.left + plotWidth / 2} y={HEIGHT - 5} textAnchor="middle" fontSize="12" fill={INK_SECONDARY}>{xLabel}</text>
-          {type === 'line' && active !== null && <line x1={x(active)} x2={x(active)} y1={MARGIN.top} y2={y(0)} stroke="#999999" />}
+          {type === 'line' && active !== null && <line x1={x(active)} x2={x(active)} y1={MARGIN.top} y2={y(0)} stroke={INK_SECONDARY} />}
           {type === 'bar' && data.map((d, i) => series.map((s, k) => d[s.key] > 0 && (
             <path key={`${d[xKey]}${s.key}`} fill={s.color} opacity={active === null || active === i ? 1 : 0.55}
               d={bar(d[s.key], x(i) - (series.length * (barWidth + 2) - 2) / 2 + k * (barWidth + 2))} />

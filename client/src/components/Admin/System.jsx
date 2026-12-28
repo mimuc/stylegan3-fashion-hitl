@@ -27,7 +27,7 @@ const System = ({ system, onRefresh }) => {
       <Card title="Generator">
         <Typography>State: <strong>{generatorState(system)}</strong></Typography>
         <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{generator.model || generator.message}</Typography>
-        {generator.reachable && !generator.model_loaded && <Button variant="contained" color="white" onClick={load} sx={{ marginTop: '12px' }}>Load model</Button>}
+        {generator.reachable && !generator.model_loaded && <Button variant="outlined" onClick={load} sx={{ marginTop: '12px' }}>Load model</Button>}
         {message && <Typography variant="body2" role="status" sx={{ marginTop: '8px' }}>{message}</Typography>}
       </Card>
       <Card title="Versions">

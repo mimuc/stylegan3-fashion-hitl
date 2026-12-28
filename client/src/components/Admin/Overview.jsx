@@ -3,15 +3,16 @@ import { Box, Typography } from '@mui/material';
 import { Card, ChartCard, StackedRows, XYChart } from './Charts';
 import { formatDuration, formatNumber, PAGES } from './format';
 import { targetUrl } from './api';
+import { INK_SECONDARY, RED, RESULT_COLORS, TASK_COLORS } from './theme';
 
-const TASKS = [{ key: 'A', name: 'Task A (target dress)', color: '#257de0' }, { key: 'B', name: 'Task B (own dress)', color: '#f47230' }];
-const RESULTS = [{ key: 'satisfied', name: 'Satisfied', color: '#00b894' }, { key: 'skipped', name: 'Skipped', color: '#f2a600' }, { key: 'abandoned', name: 'Abandoned', color: '#ee7fac' }];
+const TASKS = [{ key: 'A', name: 'Task A (target dress)', color: TASK_COLORS.A }, { key: 'B', name: 'Task B (own dress)', color: TASK_COLORS.B }];
+const RESULTS = [{ key: 'satisfied', name: 'Satisfied', color: RESULT_COLORS.satisfied }, { key: 'skipped', name: 'Skipped', color: RESULT_COLORS.skipped }, { key: 'abandoned', name: 'Abandoned', color: RESULT_COLORS.abandoned }];
 
 const Figure = ({ label, value, detail }) => (
   <Card>
-    <Typography variant="body2" sx={{ color: '#666666' }}>{label}</Typography>
+    <Typography variant="body2" sx={{ color: INK_SECONDARY }}>{label}</Typography>
     <Typography sx={{ fontSize: '1.6rem', fontWeight: 600 }}>{value}</Typography>
-    <Typography variant="body2" sx={{ color: '#666666' }}>{detail}</Typography>
+    <Typography variant="body2" sx={{ color: INK_SECONDARY }}>{detail}</Typography>
   </Card>
 );
 
@@ -51,7 +52,7 @@ const Overview = ({ data }) => {
 
       <Box sx={{ display: 'grid', gap: '16px', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } }}>
         <ChartCard title="Sessions per day" series={[{ key: 'sessions' }]} columns={['Day', 'Sessions']} rows={days.map((d) => [d.day, d.sessions])}>
-          <XYChart type="bar" data={days} xKey="day" xLabel="Day" series={[{ key: 'sessions', name: 'sessions', color: '#257de0' }]} />
+          <XYChart type="bar" data={days} xKey="day" xLabel="Day" series={[{ key: 'sessions', name: 'sessions', color: RED }]} />
         </ChartCard>
 
         <ChartCard title="Mean rating per iteration" note="Later iterations contain only the tasks that went on that long." line series={used(ratings)}

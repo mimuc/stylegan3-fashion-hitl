@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
 import { getLogs } from './api';
+import { BORDER, RED } from './theme';
 
 const LEVELS = ['All', 'Warnings and errors'];
 
@@ -38,10 +39,10 @@ const Logs = ({ refresh, onError }) => {
       <Typography variant="body2" sx={{ marginBottom: '0.5rem' }}>{shown.length} of {entries.length} entries, newest first</Typography>
       <Box component="pre" sx={{
         margin: 0, padding: '12px', height: '65vh', overflow: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-        fontSize: '0.8rem', backgroundColor: 'white', border: '1px solid #dddddd', borderRadius: '0.5rem'
+        fontSize: '0.8rem', backgroundColor: 'white', border: `1px solid ${BORDER}`, borderRadius: '14px'
       }}>
         {shown.map((entry, i) => (
-          <Box key={shown.length - i} component="span" sx={{ display: 'block', color: isProblem(entry) ? '#c62828' : 'inherit' }}>{entry}</Box>
+          <Box key={shown.length - i} component="span" sx={{ display: 'block', color: isProblem(entry) ? RED : 'inherit' }}>{entry}</Box>
         ))}
       </Box>
     </Box>

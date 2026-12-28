@@ -19,6 +19,7 @@ import createTimer from './components/ImageRating/Timer';
 const AdminComponent = lazy(() => import('./components/Admin/AdminComponent'));
 
 function App() {
+  const hasOwnTitle = ['/', '/admin'].includes(window.location.pathname.replace(/(.)\/$/, '$1'));
   const [data, setData] = useState([{}])
   const [debugging, setDebugging] = useState(false);
   // Timer-Instanz erstellen
@@ -37,7 +38,7 @@ function App() {
 
   useEffect(() => {
     // No session needed: the landing page only links to the modes, each mode then starts its own session
-    if (['/', '/admin'].includes(window.location.pathname.replace(/(.)\/$/, '$1'))) return;
+    if (hasOwnTitle) return;
     if (hasRequestedUUID) return;
     hasRequestedUUID = true;
 
@@ -63,8 +64,8 @@ function App() {
 
   return (
     <div className="App">
-      {/* The landing page has its own title. Links from and to it load the page anew, so this is always up to date. */}
-      {window.location.pathname !== '/' && (
+      {/* The landing page and the admin page have their own title. Links from and to it load the page anew, so this is always up to date. */}
+      {!hasOwnTitle && (
         <header className="App-Header">
           <strong>AI-Dress Designer: Couture Revée</strong>
         </header>

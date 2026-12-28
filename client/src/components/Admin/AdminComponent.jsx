@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert, Box, Button, MenuItem, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { ThemeProvider } from '@mui/material/styles';
 import { csvUrl, getSessions, getSystem, login, logout } from './api';
 import { PAGES, RESULTS } from './format';
 import Overview from './Overview';
@@ -8,10 +9,14 @@ import Sessions from './Sessions';
 import SessionDetail from './SessionDetail';
 import System, { diskWarning, generatorState } from './System';
 import Logs from './Logs';
+import { INK, ROSE, theme, TINT } from './theme';
 
 const SYSTEM_INTERVAL_MS = 30000;
 const TABS = { overview: 'Overview', sessions: 'Sessions', system: 'System', logs: 'Logs' };
+const PAGE_WIDTH = { boxSizing: 'border-box', maxWidth: '1400px', margin: '0 auto', paddingLeft: '20px', paddingRight: '20px' };
 const NO_FILTER = { from: '', to: '', page: '', result: '' };
+
+const Title = () => <Typography component="h1" sx={{ fontSize: '2rem', fontWeight: 'bold', lineHeight: 1.1, letterSpacing: '-0.025em' }}>Admin</Typography>;
 
 const Login = ({ onLogin }) => {
   const [user, setUser] = useState('');
@@ -22,14 +27,17 @@ const Login = ({ onLogin }) => {
     login(user, password).then(onLogin).catch((err) => setError(err.message));
   };
   return (
-    <Box component="form" onSubmit={submit} sx={{
-      display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', maxWidth: '320px', margin: '0 auto', padding: '7rem 15px 2rem'
-    }}>
-      <Typography variant="h5" component="h1" sx={{ fontFamily: 'Arial, sans-serif', fontWeight: 'bold' }}>Admin</Typography>
-      <TextField label="User name" autoComplete="username" value={user} onChange={(e) => setUser(e.target.value)} />
-      <TextField label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-      {error && <Alert severity="error">{error}</Alert>}
-      <Button type="submit" variant="contained" color="white" disabled={!user || !password}>Log in</Button>
+    <Box sx={{ width: '100%', minHeight: '100vh', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px', backgroundColor: ROSE }}>
+      <Box component="form" onSubmit={submit} sx={{
+        display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', maxWidth: '380px', boxSizing: 'border-box', padding: '32px',
+        backgroundColor: 'white', color: INK, borderRadius: '14px', textAlign: 'left'
+      }}>
+        <div><strong>AI-Dress Designer</strong><Title /></div>
+        <TextField label="User name" autoComplete="username" value={user} onChange={(e) => setUser(e.target.value)} />
+        <TextField label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <Alert severity="error">{error}</Alert>}
+        <Button type="submit" variant="contained" disabled={!user || !password}>Log in</Button>
+      </Box>
     </Box>
   );
 };
@@ -78,44 +86,53 @@ const Admin = () => {
   const onLogout = () => logout().then(() => { setData(null); setSystem(null); setLoggedIn(false); }).catch(onError);
 
   return (
-    <Box sx={{ width: '100%', minWidth: 0, boxSizing: 'border-box', maxWidth: '1400px', margin: '0 auto', padding: '4rem 15px 2rem', textAlign: 'left', userSelect: 'text', WebkitUserSelect: 'text' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-        <Typography variant="h5" component="h1" sx={{ fontFamily: 'Arial, sans-serif', fontWeight: 'bold' }}>Admin</Typography>
-        <Typography variant="body2" sx={{ flexGrow: 1 }}>{system && <>Generator: <strong>{generatorState(system)}</strong></>}</Typography>
-        <Button variant="contained" color="white" onClick={() => { setError(''); setRefresh(refresh + 1); }}>Refresh</Button>
-        <Button variant="contained" color="white" onClick={onLogout}>Log out</Button>
-      </Box>
-      <Tabs value={tab} onChange={(e, value) => setParams({ tab: value })} sx={{ marginBottom: '1rem' }}>
-        {Object.entries(TABS).map(([key, name]) => <Tab key={key} value={key} label={name} sx={{ textTransform: 'none' }} />)}
-      </Tabs>
-
-      {system && diskWarning(system) && <Alert severity="warning" sx={{ marginBottom: '1rem' }}>{diskWarning(system)}</Alert>}
-      {error && <Alert severity="error" sx={{ marginBottom: '1rem' }}>{error}</Alert>}
-
-      {needsData && (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '1rem' }}>
-          <TextField type="date" size="small" label="From" value={filter.from} onChange={set('from')} slotProps={{ inputLabel: { shrink: true } }} />
-          <TextField type="date" size="small" label="To" value={filter.to} onChange={set('to')} slotProps={{ inputLabel: { shrink: true } }} />
-          <TextField select size="small" label="Page" value={filter.page} onChange={set('page')} sx={{ minWidth: 150 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
-            <MenuItem value="">All</MenuItem>
-            {Object.entries(PAGES).map(([key, name]) => <MenuItem key={key} value={key}>{name}</MenuItem>)}
-          </TextField>
-          <TextField select size="small" label="Result" value={filter.result} onChange={set('result')} sx={{ minWidth: 150 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
-            <MenuItem value="">All</MenuItem>
-            {RESULTS.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
-          </TextField>
-          <Button variant="contained" color="white" onClick={() => setFilter(NO_FILTER)}>Reset</Button>
-          <Button variant="contained" color="white" href={csvUrl(filter)}>Download ratings as CSV</Button>
+    <Box sx={{ width: '100%', minWidth: 0, minHeight: '100vh', backgroundColor: TINT, color: INK, textAlign: 'left', userSelect: 'text', WebkitUserSelect: 'text' }}>
+      <Box component="header" sx={{ backgroundColor: ROSE }}>
+        <Box sx={{ ...PAGE_WIDTH, paddingTop: '20px' }}>
+          <strong>AI-Dress Designer</strong>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', margin: '8px 0' }}>
+            <Title />
+            <Typography variant="body2" sx={{ flexGrow: 1 }}>{system && <>Generator: <strong>{generatorState(system)}</strong></>}</Typography>
+            <Button variant="outlined" onClick={() => { setError(''); setRefresh(refresh + 1); }}>Refresh</Button>
+            <Button variant="outlined" onClick={onLogout}>Log out</Button>
+          </Box>
+          <Tabs value={tab} onChange={(e, value) => setParams({ tab: value })}>
+            {Object.entries(TABS).map(([key, name]) => <Tab key={key} value={key} label={name} />)}
+          </Tabs>
         </Box>
-      )}
+      </Box>
 
-      {tab === 'overview' && data && <Overview data={data.overview} />}
-      {tab === 'sessions' && !session && data && <Sessions sessions={data.sessions} onOpen={(uuid) => setParams({ tab: 'sessions', session: uuid })} />}
-      {session && <SessionDetail key={`${session}${refresh}`} uuid={session} onBack={() => setParams({ tab: 'sessions' })} onError={onError} />}
-      {tab === 'system' && system && <System system={system} onRefresh={loadSystem} />}
-      {tab === 'logs' && <Logs refresh={refresh} onError={onError} />}
+      <Box sx={{ ...PAGE_WIDTH, paddingTop: '24px', paddingBottom: '48px' }}>
+        {system && diskWarning(system) && <Alert severity="warning" sx={{ marginBottom: '1rem' }}>{diskWarning(system)}</Alert>}
+        {error && <Alert severity="error" sx={{ marginBottom: '1rem' }}>{error}</Alert>}
+
+        {needsData && (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '1rem' }}>
+            <TextField type="date" size="small" label="From" value={filter.from} onChange={set('from')} slotProps={{ inputLabel: { shrink: true } }} />
+            <TextField type="date" size="small" label="To" value={filter.to} onChange={set('to')} slotProps={{ inputLabel: { shrink: true } }} />
+            <TextField select size="small" label="Page" value={filter.page} onChange={set('page')} sx={{ minWidth: 150 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
+              <MenuItem value="">All</MenuItem>
+              {Object.entries(PAGES).map(([key, name]) => <MenuItem key={key} value={key}>{name}</MenuItem>)}
+            </TextField>
+            <TextField select size="small" label="Result" value={filter.result} onChange={set('result')} sx={{ minWidth: 150 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
+              <MenuItem value="">All</MenuItem>
+              {RESULTS.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
+            </TextField>
+            <Button variant="outlined" onClick={() => setFilter(NO_FILTER)}>Reset</Button>
+            <Button variant="outlined" href={csvUrl(filter)}>Download ratings as CSV</Button>
+          </Box>
+        )}
+
+        {tab === 'overview' && data && <Overview data={data.overview} />}
+        {tab === 'sessions' && !session && data && <Sessions sessions={data.sessions} onOpen={(uuid) => setParams({ tab: 'sessions', session: uuid })} />}
+        {session && <SessionDetail key={`${session}${refresh}`} uuid={session} onBack={() => setParams({ tab: 'sessions' })} onError={onError} />}
+        {tab === 'system' && system && <System system={system} onRefresh={loadSystem} />}
+        {tab === 'logs' && <Logs refresh={refresh} onError={onError} />}
+      </Box>
     </Box>
   );
 };
 
-export default Admin;
+const ThemedAdmin = () => <ThemeProvider theme={theme}><Admin /></ThemeProvider>;
+
+export default ThemedAdmin;

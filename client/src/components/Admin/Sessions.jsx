@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Link, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { formatTime, PAGES } from './format';
+import { BORDER } from './theme';
 
 const COLUMNS = ['Start', 'Page', 'Space', 'Result', 'Tasks', 'Iterations', 'Ratings', 'Last activity', 'Client', 'Server', 'Generator', 'Mark'];
 
@@ -9,9 +10,9 @@ const Sessions = ({ sessions, onOpen }) => (
     <Typography variant="body2" sx={{ marginBottom: '0.5rem' }}>
       {sessions.length} sessions, newest first. Choose the result &quot;not started&quot; to see sessions without any rating.
     </Typography>
-    <Box sx={{ overflow: 'auto', backgroundColor: 'white', border: '1px solid #dddddd', borderRadius: '0.5rem' }}>
+    <Box sx={{ overflow: 'auto', backgroundColor: 'white', border: `1px solid ${BORDER}`, borderRadius: '14px' }}>
       <Table size="small">
-        <TableHead><TableRow>{COLUMNS.map((c) => <TableCell key={c} sx={{ fontWeight: 'bold' }}>{c}</TableCell>)}</TableRow></TableHead>
+        <TableHead><TableRow>{COLUMNS.map((c) => <TableCell key={c}>{c}</TableCell>)}</TableRow></TableHead>
         <TableBody>
           {sessions.map((s) => (
             <TableRow key={s.uuid} hover sx={{ opacity: s.mark ? 0.55 : 1 }}>
