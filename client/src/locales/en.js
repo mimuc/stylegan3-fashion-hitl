@@ -124,7 +124,6 @@ export const landingNav = [
   { href: "#try", text: "Try it" },
   { href: "#example", text: "Example" },
   { href: "#method", text: "How it works" },
-  { href: "#findings", text: "Findings" },
   { href: "#team", text: "Team" },
 ];
 
@@ -167,27 +166,12 @@ export const methodSteps = [
 
 export const methodRepeat = "These three steps are one iteration. They repeat until you are satisfied, for up to 15 iterations.";
 
-export const findingsTitle = "What we found";
-
-export const findingsText = "We tested the tool in an online study. Each participant searched for nine target dresses and one dress of their own.";
-
-export const findingsNumbers = [
-  { value: "18", text: "people took part and rated 8,957 dresses" },
-  { value: "45", text: "ratings on average until they were satisfied, in successful searches" },
-  { value: "4.8", text: "minutes on average for one dress" },
-  { value: "13 of 18", text: "tended to agree that the search took too long" },
-];
-
-export const findingsLists = [
-  { title: "What worked", items: ["On average, the dresses became more similar to the target over the iterations.", "Participants found the tool easy to learn.", "They tended to find the slider less stressful than typing a prompt."] },
-  { title: "What needs work", items: ["The search has to become faster.", "Participants felt only moderately in control.", "Unusual details, such as decorations, are hard to reach."] },
-];
-
 export const teamTitle = "Team";
 
 // Researchers of the project, shown in this order
 export const team = [
-  { name: "Sven Mayer", role: "Human-AI Interaction, TU Dortmund University", url: "https://haii.cs.tu-dortmund.de/" },
+  { name: "Fiona Lau", role: "Human-AI Interaction, TU Dortmund University", url: "https://haii.cs.tu-dortmund.de/team/fiona-lau/" },
+  { name: "Sven Mayer", role: "Human-AI Interaction, TU Dortmund University", url: "https://haii.cs.tu-dortmund.de/team/sven-mayer/" },
 ];
 
 export const resourcesTitle = "Resources";

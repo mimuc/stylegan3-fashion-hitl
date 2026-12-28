@@ -60,7 +60,7 @@ const LinkList = ({ title, items }) => (
   <div>
     <h2>{title}</h2>
     <ul className="landing-links">
-      {items.map(({ name, role, url }) => <li key={name}><External href={url}>{name}</External><span>{role}</span></li>)}
+      {items.map(({ name, role, url }) => <li key={name}>{url ? <External href={url}>{name}</External> : <strong>{name}</strong>}{role && <span>{role}</span>}</li>)}
     </ul>
   </div>
 );
@@ -152,20 +152,7 @@ const Landing = () => {
         <p className="landing-lead">{text.methodRepeat}</p>
       </section>
 
-      <section id="findings" className="landing-band dark">
-        <h2>{text.findingsTitle}</h2>
-        <p className="landing-lead">{text.findingsText}</p>
-        <dl className="landing-numbers">
-          {text.findingsNumbers.map(({ value, text: description }) => <div key={value}><dt>{value}</dt><dd>{description}</dd></div>)}
-        </dl>
-        <div className="landing-lists">
-          {text.findingsLists.map(({ title, items }) => (
-            <div key={title}><h3>{title}</h3><ul>{items.map((item) => <li key={item}>{item}</li>)}</ul></div>
-          ))}
-        </div>
-      </section>
-
-      <section id="team" className="landing-band landing-people">
+      <section id="team" className="landing-band dark landing-people">
         <LinkList title={text.teamTitle} items={text.team} />
         <LinkList title={text.resourcesTitle} items={text.resources} />
       </section>

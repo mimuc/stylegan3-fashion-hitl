@@ -85,24 +85,18 @@ html:has(.landing) { scroll-behavior: smooth; }
 .landing-steps h3::before { content: counter(step) ". "; }
 .landing-steps p { padding-top: 8px; }
 
-.landing-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 36px; padding: 40px 0 48px !important; }
-.landing-numbers dt { color: var(--rose); font-size: clamp(2.2rem, 4vw, 3.3rem); font-weight: bold; line-height: 1.1; letter-spacing: -0.03em; white-space: nowrap; }
-.landing-numbers dd { padding-top: 6px; }
-.landing-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 56px; }
-.landing-lists li { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.25); }
-
 .landing-people { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
 .landing-links { padding-top: 14px !important; }
 .landing-links li { padding: 10px 0; }
-.landing-links a { font-weight: bold; font-size: 1.1rem; }
+.landing-links a, .landing-links strong { font-weight: bold; font-size: 1.1rem; }
+.landing-band.dark a:focus-visible { outline-color: white; }
 .landing-links span { display: block; }
 
 .landing-footer { display: flex; justify-content: space-between; gap: 20px; padding: 24px var(--side); background: var(--rose); }
 
 @media (max-width: 800px) {
-  .landing-intro, .landing-idea, .landing-options, .landing-steps, .landing-lists, .landing-people { grid-template-columns: 1fr; }
+  .landing-intro, .landing-idea, .landing-options, .landing-steps, .landing-people { grid-template-columns: 1fr; }
   .landing-intro h1 { grid-row: auto; }
-  .landing-numbers { grid-template-columns: 1fr 1fr; }
   .landing-run { grid-template-columns: 1fr; }
   .landing-target { width: 150px; }
   .landing-dresses { gap: 8px; }
