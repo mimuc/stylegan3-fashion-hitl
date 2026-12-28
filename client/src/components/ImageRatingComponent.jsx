@@ -143,7 +143,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     alignItems: 'center',
                     marginBottom: { xs: '15px', sm: '15px', lg: '20px' }
                 }}>
-                    <Typography variant="h3" component="h3" sx={{
+                    <Typography variant="h3" component="h1" sx={{
                         marginBottom: { xs: '8px', sm: '10px', lg: '16px' },
                         fontSize: { xs: '1rem', sm: '1.2rem', lg: '1.5rem' },
                         fontFamily: 'Arial, sans-serif',

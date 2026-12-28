@@ -98,7 +98,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
         justifyContent: 'space-between',
         mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 }
       }}>
-        <Typography variant="h6" sx={{
+        <Typography variant="h6" component="h2" sx={{
           fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
           textAlign: 'left',
           fontFamily: 'Arial, sans-serif',
@@ -107,7 +107,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
           {textNewDress}
         </Typography>
         {!tutorial && (
-          <Typography variant="h6" sx={{
+          <Typography variant="h6" component="p" sx={{
             fontSize: { xs: '0.5rem', sm: '0.75rem', md: '0.9rem', lg: '0.9rem' },
             textAlign: 'right',
             fontFamily: 'Arial, sans-serif',
@@ -133,7 +133,7 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
         alignItems: 'center',
         justifyContent: 'center'
       }}>
-        {((!loaded && !error) || isTransition) && <CircularProgress />}
+        {((!loaded && !error) || isTransition) && <CircularProgress aria-label="Loading the dress" />}
         {loaded && !error && !isTransition && (
           <Box
             component="img"

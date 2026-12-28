@@ -63,11 +63,13 @@ function App() {
 
   return (
     <div className="App">
-      <div className="App-Header">
+      <header className="App-Header">
         <strong>AI-Dress Designer: Couture Revée</strong>
-      </div>
+      </header>
       <FooterProvider>
         <Router>
+          {/* display: contents, so that the pages are laid out as if <main> was not there */}
+          <main style={{ display: 'contents' }}>
           <Routes>
             <Route path="/" element={<LandingComponent />} />
             <Route path="/admin" element={<Suspense fallback={null}><AdminComponent /></Suspense>} />
@@ -101,6 +103,7 @@ function App() {
             } />
             <Route path="/free/completed" element={<TaskCompleted uuid={uuid} standalone={true} />} />
           </Routes>
+          </main>
         </Router>
         <Footer debugging={debugging} />
       </FooterProvider>

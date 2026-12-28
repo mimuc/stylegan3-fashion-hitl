@@ -54,7 +54,7 @@ const ImageDisplayTarget = ({ uuid, taskId }) => {
       display: 'flex',
       flexDirection: 'column'
     }}>
-      <Typography variant="h6" sx={{
+      <Typography variant="h6" component="h2" sx={{
         mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 },
         fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
         textAlign: 'center',
@@ -78,7 +78,7 @@ const ImageDisplayTarget = ({ uuid, taskId }) => {
         justifyContent: 'center'
       }}>
         {/* Spinner while loading */}
-        {!loaded && !error && <CircularProgress />}
+        {!loaded && !error && <CircularProgress aria-label="Loading the target dress" />}
 
         {/* Show image once loaded */}
         {loaded && !error && (

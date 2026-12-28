@@ -48,7 +48,7 @@ const Welcome = ({ debugging }) => {
       padding: { xs: '15px', sm: '20px', lg: '0' },
       paddingTop: { xs: '3.5rem', sm: '3.5rem', lg: '3.5rem' }
     }}>
-      <Typography variant="h3" component="h3" sx={{
+      <Typography variant="h3" component="h1" sx={{
         marginBottom: { xs: '1rem', sm: '1.5rem', lg: '2rem' },
         textAlign: 'center',
         fontSize: { xs: '1.2rem', sm: '1.5rem', lg: '2.125rem' },

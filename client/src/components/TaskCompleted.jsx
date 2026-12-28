@@ -17,7 +17,7 @@ const TaskCompleted = ({ uuid, standalone }) => {
         return (
             <div className='main completed-page'>
                 <Box sx={{ textAlign: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
-                    <h2>{standaloneDone}</h2>
+                    <h1 style={{ fontSize: '1.5em', margin: '0.83em 0' }}>{standaloneDone}</h1>
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '3rem' }}>
                         <Button variant="contained" color="white" href={getStartPath(mode)}>{buttonTryAgain}</Button>
                         <Button variant="contained" color="white" href={getStartPath('/')}>{buttonBackToStart}</Button>
@@ -30,7 +30,7 @@ const TaskCompleted = ({ uuid, standalone }) => {
     return (
         <div className='main completed-page'>
             <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
-                <h2>Completed Tool Test</h2>
+                <h1 style={{ fontSize: '1.5em', margin: '0.83em 0' }}>Completed Tool Test</h1>
                 <p>{YourDone}</p>
                 <Button
                     variant="contained"

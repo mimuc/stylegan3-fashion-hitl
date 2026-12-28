@@ -16,7 +16,7 @@ const Sessions = ({ sessions, onOpen }) => (
           {sessions.map((s) => (
             <TableRow key={s.uuid} hover sx={{ opacity: s.mark ? 0.55 : 1 }}>
               <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                <Link component="button" onClick={() => onOpen(s.uuid)} title={s.uuid}>{formatTime(s.started)}</Link>
+                <Link component="button" type="button" onClick={() => onOpen(s.uuid)} title={s.uuid}>{formatTime(s.started)}</Link>
               </TableCell>
               <TableCell sx={{ whiteSpace: 'nowrap' }}>{PAGES[s.page] || s.page}</TableCell>
               <TableCell>{s.latent_space}</TableCell>

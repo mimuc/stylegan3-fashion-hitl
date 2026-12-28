@@ -1,6 +1,6 @@
 
 import * as React from 'react';
-import { useState } from 'react';
+import { useId } from 'react';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { getCompletedPath } from './utils';
 
 export function ConfirmDialog(props) {
+  const textId = useId();
   const { tutorial } = props;
   const { uuid } = props;
   const { currentIteration } = props;
@@ -29,8 +30,8 @@ export function ConfirmDialog(props) {
   };
 
   return (
-    <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
-      <DialogContent>
+    <Dialog open={props.open} aria-labelledby={textId} sx={{ backdropFilter: "blur(5px)" }}>
+      <DialogContent id={textId}>
         {!tutorial && (
           <p>{confirmSatisfiedQuesion}</p>
         )}
@@ -53,6 +54,7 @@ export function ConfirmDialog(props) {
 }
 
 export function DoneDialog(props) {
+  const textId = useId();
   const navigate = useNavigate();
 
   const handleStudyDone = () => {
@@ -60,8 +62,8 @@ export function DoneDialog(props) {
   };
 
   return (
-    <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
-      <DialogContent>
+    <Dialog open={props.open} aria-labelledby={textId} sx={{ backdropFilter: "blur(5px)" }}>
+      <DialogContent id={textId}>
         {navigateToCompletedText}
       </DialogContent>
       <DialogActions>
@@ -74,6 +76,7 @@ export function DoneDialog(props) {
 }
 
 export function ClickIamSatisfiedButtoDialog(props) {
+  const textId = useId();
 
   const handleClose = () => {
     props.cancel();
@@ -83,8 +86,8 @@ export function ClickIamSatisfiedButtoDialog(props) {
   };
 
   return (
-    <Dialog open={props.open} sx={{ backdropFilter: "blur(5px)" }}>
-      <DialogContent>
+    <Dialog open={props.open} aria-labelledby={textId} sx={{ backdropFilter: "blur(5px)" }}>
+      <DialogContent id={textId}>
         <p> Nice, you got it! 😊 Now click the I am satisfied button to finish a task. Exit this dialog by clicking the close button.</p>
       </DialogContent>
       <DialogActions>

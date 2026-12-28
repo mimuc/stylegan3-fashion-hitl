@@ -134,7 +134,7 @@ export const XYChart = ({ type, data, xKey, xLabel, xTitle = (x) => x, series, m
             </g>
           ))}
           {data.map((d, i) => (
-            <rect key={d[xKey]} x={x(i) - band / 2} y={0} width={band} height={HEIGHT} fill="transparent" tabIndex={0} style={{ outline: 'none' }}
+            <rect key={d[xKey]} x={x(i) - band / 2} y={0} width={band} height={HEIGHT} fill="transparent" tabIndex={0} role="img" style={{ outline: 'none' }}
               aria-label={`${xTitle(d[xKey])}: ${series.map((s) => `${s.name} ${d[s.key] == null ? '–' : format(d[s.key])}`).join(', ')}`}
               onPointerMove={() => setActive(i)} onFocus={() => setActive(i)} onBlur={() => setActive(null)} />
           ))}

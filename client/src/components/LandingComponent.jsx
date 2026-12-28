@@ -41,14 +41,14 @@ const Landing = () => {
 
     {!ready && (
       <Box role="status" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', marginBottom: '2.5rem' }}>
-        <CircularProgress size={20} />
+        <CircularProgress size={20} aria-hidden="true" />
         <Typography variant="body1" sx={{ fontWeight: 'bold' }}>{generatorStatusText[status] || generatorStatusText.error}</Typography>
       </Box>
     )}
 
     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: '20px' }}>
       {landingOptions.map(({ path, title, text }) => (
-        <Box key={path} sx={{
+        <Box key={path} component="section" sx={{
           flex: 1,
           display: 'flex',
           flexDirection: 'column',

@@ -109,6 +109,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
           value={sliderValue}
           onChange={handleSliderChange}
           disabled={isTransition}
+          aria-label={textTaskStatement || 'Similarity'}
         />
       </Box>
 

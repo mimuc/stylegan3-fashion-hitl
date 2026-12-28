@@ -7,7 +7,7 @@ const Tutorial = ({ uuid, debugging }) => {
 
   return (
     <div className='main rating-page'>
-      <h2>Tutorial</h2>
+      <h1 style={{ fontSize: '1.5em', margin: '0.83em 0' }}>Tutorial</h1>
       <Box sx={{
         display: 'flex',
         flexDirection: 'column',
@@ -24,21 +24,20 @@ const Tutorial = ({ uuid, debugging }) => {
         }}>
           <Typography
             variant="body1"
-            component="div"
+            component="ol"
             sx={{
               fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.85rem', lg: '0.95rem' },
               lineHeight: 1.1,
               textAlign: 'left',
               paddingBottom: '3%',
-              paddingLeft: '1rem'
+              paddingLeft: '1rem',
+              margin: 0,
+              listStylePosition: 'inside',
+              '& li::marker': { fontWeight: 'bold' }
             }}
           >
             {taskSteps2.map((step, index) => (
-              <div key={index} style={{
-                paddingLeft: '2.5rem'
-              }}>
-                <strong>{index + 1}. </strong> {step}
-              </div>
+              <li key={index} style={{ paddingLeft: '2.5rem' }}>{step}</li>
             ))}
           </Typography>
         </Box>

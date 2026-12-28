@@ -22,6 +22,7 @@ export default function Footer({ debugging }) {
 
   return (
     <Box
+      component="footer"
       sx={{
         width: "100%",
         backgroundColor: bg,
@@ -38,7 +39,7 @@ export default function Footer({ debugging }) {
       }}
     >
       <Box sx={{ flex: 1, textAlign: "center" }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+        <Typography variant="subtitle1" component="p" sx={{ fontWeight: 600 }}>
           {message.title}
         </Typography>
         {message.description && (

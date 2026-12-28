@@ -78,7 +78,7 @@ const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
             display: 'flex',
             flexDirection: 'column',
         }}>
-            <Typography variant="h6" sx={{
+            <Typography variant="h6" component="h2" id="description-label" sx={{
                 mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 },
                 fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
                 textAlign: 'left',
@@ -106,6 +106,7 @@ const TextInput = ({ uuid, taskId, currentIteration, onSavedChange }) => {
                     fullWidth
                     variant="outlined"
                     placeholder={describeDress}
+                    slotProps={{ htmlInput: { 'aria-labelledby': 'description-label' } }}
                     value={text}
                     onChange={handleTextChange}
                     sx={{

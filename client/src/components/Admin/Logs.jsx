@@ -41,7 +41,7 @@ const Logs = ({ refresh, onError }) => {
         fontSize: '0.8rem', backgroundColor: 'white', border: '1px solid #dddddd', borderRadius: '0.5rem'
       }}>
         {shown.map((entry, i) => (
-          <Box key={shown.length - i} component="div" sx={{ color: isProblem(entry) ? '#c62828' : 'inherit' }}>{entry}</Box>
+          <Box key={shown.length - i} component="span" sx={{ display: 'block', color: isProblem(entry) ? '#c62828' : 'inherit' }}>{entry}</Box>
         ))}
       </Box>
     </Box>
