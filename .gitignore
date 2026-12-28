@@ -19,7 +19,7 @@ vectors/
 images/
 **/images/
 # dependencies
-client/node_modules/
+node_modules/
 
 # production build
 client/dist/
