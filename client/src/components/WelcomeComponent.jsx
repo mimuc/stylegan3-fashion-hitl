@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button, styled, Box } from '@mui/material';
 import { Typography, List, ListItem, ListItemText } from "@mui/material";
-import { taskIntro, taskSteps, buttonStartText, welcomeText, welcomeThanks } from "../locales/en";
+import { taskIntro, buttonStartText, welcomeText, welcomeThanks } from "../locales/en";
 import { useNavigate } from "react-router-dom";
 import ImageDisplay from './ImageRating/ImageDisplay';
 
