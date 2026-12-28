@@ -63,9 +63,12 @@ function App() {
 
   return (
     <div className="App">
-      <header className="App-Header">
-        <strong>AI-Dress Designer: Couture Revée</strong>
-      </header>
+      {/* The landing page has its own title. Links from and to it load the page anew, so this is always up to date. */}
+      {window.location.pathname !== '/' && (
+        <header className="App-Header">
+          <strong>AI-Dress Designer: Couture Revée</strong>
+        </header>
+      )}
       <FooterProvider>
         <Router>
           {/* display: contents, so that the pages are laid out as if <main> was not there */}
