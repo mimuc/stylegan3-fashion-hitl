@@ -7,6 +7,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import { confirmSatisfiedQuesion, confirmSatisfiedButtonCancel, confirmSatisfiedButtonConfirm, navigateToCompletedText } from "../../locales/en";
 import { useNavigate } from 'react-router-dom';
+import { getCompletedPath } from './utils';
 
 export function ConfirmDialog(props) {
   const { tutorial } = props;
@@ -16,7 +17,7 @@ export function ConfirmDialog(props) {
   const maxIterationTutorial = 2;
 
   const handleTutorialDone = () => {
-    navigate('/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=1&iteration=0');
+    navigate('/study/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=1&iteration=0');
   };
 
   const handleConfirm = () => {
@@ -52,11 +53,10 @@ export function ConfirmDialog(props) {
 }
 
 export function DoneDialog(props) {
-  const { uuid, taskid, iteration } = props;
   const navigate = useNavigate();
 
   const handleStudyDone = () => {
-    navigate(`/completed?uuid=${uuid}&taskid=${taskid}&iteration=${iteration}`)
+    navigate(getCompletedPath())
   };
 
   return (

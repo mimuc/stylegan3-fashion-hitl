@@ -1,13 +1,29 @@
 import React from 'react';
 import { Button, Box } from '@mui/material';
-import { YourDone, completeInstruction } from '../locales/en';
+import { YourDone, completeInstruction, standaloneDone, buttonTryAgain, buttonBackToStart } from '../locales/en';
+import { getStartPath } from './ImageRating/utils';
 
-const TaskCompleted = ({ uuid }) => {
+const TaskCompleted = ({ uuid, standalone }) => {
 
     const postMessage = () => {
         window.parent.postMessage(
             { type: "toolDone", uuid: uuid },
             "*"
+        );
+    }
+
+    if (standalone) {
+        const mode = `/${window.location.pathname.split('/')[1]}`;
+        return (
+            <div className='main completed-page'>
+                <Box sx={{ textAlign: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
+                    <h2>{standaloneDone}</h2>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '3rem' }}>
+                        <Button variant="contained" color="white" href={getStartPath(mode)}>{buttonTryAgain}</Button>
+                        <Button variant="contained" color="white" href={getStartPath('/')}>{buttonBackToStart}</Button>
+                    </Box>
+                </Box>
+            </div>
         );
     }
 

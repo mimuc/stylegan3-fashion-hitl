@@ -1,4 +1,14 @@
 
+// "/study/free" -> "/study/completed", "/rate" -> "/rate/completed", "/free" -> "/free/completed"
+export const getCompletedPath = () =>
+    `/${window.location.pathname.split('/')[1]}/completed${window.location.search}`;
+
+// Link that starts a new session and keeps the latent space of the current link
+export const getStartPath = (path) => {
+    const space = new URLSearchParams(window.location.search).get('space');
+    return space ? `${path}?space=${space}` : path;
+};
+
 export const getInitialImageForTaskId = (uuid, taskId) => {
 
     // Create image path

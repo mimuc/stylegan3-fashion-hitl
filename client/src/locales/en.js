@@ -114,5 +114,22 @@ export const textTask = "Please envision a dress. Describe it here in a few sent
 
 export const completeInstruction = ["Thanks for clicking the button above! Please complete the second part of the questionnaire 📝 😊! To do so, scroll down and click on the black button in the lower right corner of the main window to continue with the questions about the application."];
 
+export const landingTitle = "Welcome to AI-Dress Designer!";
 
+export const landingText = "Rate dresses with a slider and let the AI improve them step by step. What would you like to do?";
 
+export const rateTitle = "Match a Target Dress";
+
+export const freeTitle = "Free Exploration";
+
+export const landingOptions = [
+  { path: "/rate", title: rateTitle, text: "Get a random target dress from our study and guide the AI until the generated dress looks like it." },
+  { path: "/free", title: freeTitle, text: "Describe a dress you have in mind and guide the AI towards it." },
+  { path: "/study", title: "Full Study", text: "Go through the complete study: a tutorial, nine target dresses, and one dress of your own." },
+];
+
+export const standaloneDone = "Your dress is done 🎉!";
+
+export const buttonTryAgain = "Try again";
+
+export const buttonBackToStart = "Back to start";

@@ -2,6 +2,7 @@ import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'rea
 import { Button, Typography, Box } from '@mui/material';
 import { useNavigate } from "react-router-dom";
 import { skipTask } from './api';
+import { getCompletedPath } from './utils';
 
 const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, tutorial, free, currentIteration, textTaskStatement, isTransition, textSaved, handleSkip, taskId, timer }, ref) => {
 
@@ -34,13 +35,13 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
                 // navigate to free mode
                 setIsMaxIteration(true);
                 const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-                navigate(`/free?uuid=${currentUuid}&taskid=10&iteration=0`);
+                navigate(`/study/free?uuid=${currentUuid}&taskid=10&iteration=0`);
             } catch (error) {
                 console.error('Error skipping task 9:', error);
                 // Still navigate even if skip fails
                 setIsMaxIteration(true);
                 const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-                navigate(`/free?uuid=${currentUuid}&taskid=10&iteration=0`);
+                navigate(`/study/free?uuid=${currentUuid}&taskid=10&iteration=0`);
             }
             return;
         }
@@ -59,14 +60,12 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
 
                 // Navigate to completed page
                 setIsMaxIteration(true);
-                const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-                navigate(`/completed?uuid=${currentUuid}`);
+                navigate(getCompletedPath());
             } catch (error) {
                 console.error('Error skipping task 10:', error);
                 // Still navigate to completed 
                 setIsMaxIteration(true);
-                const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-                navigate(`/completed?uuid=${currentUuid}`);
+                navigate(getCompletedPath());
             }
             return;
         }

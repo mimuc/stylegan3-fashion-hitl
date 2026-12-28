@@ -6,9 +6,11 @@ import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
 import { textTaskStatementTarget, textTaskStatementFree } from '../locales/en';
 import { useFooter } from './FooterContext';
 import IterateController from './ImageRating/IterateController';
-import { ratingText } from '../locales/en'
+import { ratingText, rateTitle } from '../locales/en'
 import { Typography, Box } from '@mui/material';
 import ResetAndNotworkInput from './ImageRating/ResetAndNotworkInput';
+import { getCompletedPath } from './ImageRating/utils';
+import { useNavigate } from 'react-router-dom';
 
 import {
     createTask,
@@ -18,9 +20,10 @@ import {
 } from './ImageRating/api';
 
 
-export default function ImageRatingComponent({ uuid, timer, debugging, tutorial, free }) {
+export default function ImageRatingComponent({ uuid, timer, debugging, tutorial, free, standalone }) {
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
+    const navigate = useNavigate();
     const {
         taskId,
         setTaskId,
@@ -64,6 +67,12 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
             return;
         }
 
+        // Only one task outside of the study
+        if (standalone) {
+            navigate(getCompletedPath());
+            return;
+        }
+
         // try {
         const data = await createTask(uuid);
         const newTaskId = data.taskId;
@@ -89,6 +98,11 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
 
             // First, skip the current task (adds the discontinued flag) with duration
             await skipTask(uuid, taskId, taskDuration);
+
+            if (standalone) {
+                navigate(getCompletedPath());
+                return;
+            }
 
             // Then create a new task (just like handleSatisfyChange)
             const data = await createTask(uuid);
@@ -171,7 +185,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                         fontFamily: 'Arial, sans-serif',
                         fontWeight: 'bold'
                     }}>
-                        Application Task: {taskId}/10
+                        {standalone ? rateTitle : `Application Task: ${taskId}/10`}
                     </Typography>
                     <Box sx={{
                         width: {
@@ -243,6 +257,7 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     timer={timer}
                     tutorial={tutorial}
                     free={free}
+                    standalone={standalone}
                     saveTaskDuration={saveTaskDuration}
                     onSatisfyChange={handleSatisfyChange}
                     textTaskStatement={taskId === "10" || taskId === 10 ? textTaskStatementFree : textTaskStatementTarget}

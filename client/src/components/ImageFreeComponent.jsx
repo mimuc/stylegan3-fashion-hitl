@@ -2,11 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import TaskControls from './ImageRating/TaskControls';
 import useTaskData from './ImageRating/useTaskData';
 import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
-import { textTaskStatementTarget, textTaskStatementFree, textTask } from '../locales/en';
+import { textTaskStatementTarget, textTaskStatementFree, textTask, freeTitle } from '../locales/en';
 import { useFooter } from './FooterContext';
 import { Typography, Box, Button } from '@mui/material';
 import IterateController from './ImageRating/IterateController';
 import TextInput from './ImageRating/TextInput';
+import { getCompletedPath } from './ImageRating/utils';
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -16,16 +17,14 @@ import {
 } from './ImageRating/api';
 
 
-export default function ImageFreeComponent({ uuid, timer, debugging }) {
+export default function ImageFreeComponent({ uuid, timer, debugging, standalone }) {
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
     const navigate = useNavigate();
 
     const {
         taskId,
-        setTaskId,
-        setCurrentImages,
-        currentImages
+        setTaskId
     } = useTaskData();
 
     const [showInitialImage, setShowInitialImage] = useState(true);
@@ -84,11 +83,11 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
             console.log(`Task ${taskId} marked as discontinued with duration - navigating to completed`);
 
             // Navigate to completed page (final task)
-            navigate(`/completed?uuid=${uuid}`);
+            navigate(getCompletedPath());
         } catch (error) {
             console.error('Error skipping task 13:', error);
             // Still navigate to completed even if skip fails
-            navigate(`/completed?uuid=${uuid}`);
+            navigate(getCompletedPath());
         }
     };
 
@@ -96,13 +95,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
     const resetTaskId = async () => {
         if (window.confirm("Do you really want to delete all task data? This process cannot be undone.")) {
 
-            // Immediately hide/clear current content to prevent flashing old images
-            setCurrentImages([]);
-            resetIndex();
             setTaskId(0);
-
-            // Reset all other states
-            setRatedImages({});
 
             // await deleteAllTasks();
 
@@ -146,7 +139,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                 fontFamily: 'Arial, sans-serif',
                 fontWeight: 'bold'
             }}>
-                Application Task 10/10
+                {standalone ? freeTitle : 'Application Task 10/10'}
             </Typography>
 
             <Box sx={{
@@ -216,6 +209,7 @@ export default function ImageFreeComponent({ uuid, timer, debugging }) {
                 <IterateController
                     uuid={uuid}
                     free={true}
+                    standalone={standalone}
                     taskId={taskId}
                     timer={timer}
                     saveTaskDuration={saveTaskDuration}

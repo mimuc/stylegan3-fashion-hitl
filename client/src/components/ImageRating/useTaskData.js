@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 
 export default function useTaskData() {
-    const [taskId, setTaskId] = useState(1);
+    // Start with the task of the URL. Any other start value would load that task first and overwrite its duration.
+    const [taskId, setTaskId] = useState(
+        () => parseInt(new URLSearchParams(window.location.search).get("taskid"), 10) || 0
+    );
     // const [taskDataInitialized, setTaskDataInitialized] = useState(false);
 
     useEffect(() => {
@@ -18,15 +21,6 @@ export default function useTaskData() {
         setTaskId(0);
         localStorage.removeItem('currentTaskId');
         localStorage.removeItem('currentIteration');
-    };
-
-    const resetImages = () => {
-        setCurrentImages([]);
-        setCurrentImageIndex(0);
-    };
-
-    const resetRatings = () => {
-        setRatedImages({});
     };
 
     return {

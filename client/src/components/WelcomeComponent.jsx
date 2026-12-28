@@ -14,19 +14,19 @@ const Welcome = ({ debugging }) => {
   }, [message]);
   const navigate = useNavigate();
   const handleStart = () => {
-    navigate('/tutorial?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=-1&iteration=0');
+    navigate('/study/tutorial?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=-1&iteration=0');
   };
 
   const handleDebugTutorial = () => {
-    window.location.href = '/tutorial?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0';
+    window.location.href = '/study/tutorial?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0';
   };
 
   const handleDebugRating = () => {
-    window.location.href = '/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0';
+    window.location.href = '/study/rating?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=0&iteration=0';
   };
 
   const handleDebugFree = () => {
-    window.location.href = '/free?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=99&iteration=0';
+    window.location.href = '/study/free?uuid=' + new URLSearchParams(window.location.search).get('uuid') + '&taskid=99&iteration=0';
   };
 
 

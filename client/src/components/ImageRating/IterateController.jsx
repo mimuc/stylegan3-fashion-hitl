@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getInitialImageForTaskId } from './utils';
+import { getInitialImageForTaskId, getCompletedPath } from './utils';
 import ImageDisplay from './ImageDisplay';
 import RatingInput from './RatingInput';
 import { useFooter } from "../FooterContext";
@@ -11,7 +11,7 @@ import { CONFIG } from '../../config';
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
 
-export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial, free, textSaved, isTransition: parentIsTransition, setIsTransition: setParentIsTransition }) {
+export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial, free, standalone, textSaved, isTransition: parentIsTransition, setIsTransition: setParentIsTransition }) {
     const navigate = useNavigate();
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage: originalShowMessage } = useFooter();
@@ -146,7 +146,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
             const MAX_ITERATIONS = 14;
 
             if (currentIteration >= MAX_ITERATIONS) {
-                showMessage("Info", `Maximum iterations (${MAX_ITERATIONS}) reached. Moving to next task.`, "info");
+                showMessage("Info", `Maximum iterations (${MAX_ITERATIONS}) reached.${standalone ? '' : ' Moving to next task.'}`, "info");
 
                 // Capture task duration before skipping
                 let taskDuration = null;
@@ -157,7 +157,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
                 try {
                     // Use skip functionality instead of satisfaction
-                    alert(`You have reached the maximum number of iterations for this task. The system will now move you to the next task.`);
+                    alert(`You have reached the maximum number of iterations for this task.${standalone ? '' : ' The system will now move you to the next task.'}`);
                     await skipTask(uuid, taskId, taskDuration);
                     console.log(`Task ${taskId} marked as discontinued due to max iterations`);
                 } catch (error) {
@@ -166,8 +166,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
                 // Special handling for task 10 (free mode) - navigate to completed
                 if (taskId === 10) {
-                    const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-                    navigate(`/completed?uuid=${currentUuid}`);
+                    navigate(getCompletedPath());
                     return;
                 }
 
@@ -402,7 +401,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
         if (taskId === 9) {
             const currentUuid = new URLSearchParams(window.location.search).get('uuid');
-            navigate(`/free?uuid=${currentUuid}&taskid=10&iteration=0`);
+            navigate(`/study/free?uuid=${currentUuid}&taskid=10&iteration=0`);
             return;
         }
         let taskDuration = 0;
