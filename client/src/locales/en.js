@@ -12,9 +12,9 @@ export const taskSteps2 = [
   "After 8 ratings, the AI updates and shows new design versions 👗.",
   "At first, dresses are random; later, they get more accurate.",
   "A loading circle means that a new iteration starts: The AI stylist is searching in a big room full of dresses for 8 new ones -  it takes a few seconds.",
-  "We recommend doing about 5-14 iterations for each application task.",
-  "In the last task, describe your dream dress in text form and rate it as before.",
-  "Scroll down and try it. On the next page, the actual application test starts 😊."
+  "We recommend doing about 5-14 iterations for each dress.",
+  "For the last dress, describe your dream dress in text form and rate as before.",
+  "Scroll down and try it. On the next page, you start with the first dress 😊."
 
 ];
 
@@ -26,13 +26,11 @@ export const tutorialText = [
 
 
 
-export const ratingText = [`
+export const rateHeading = "Match the target dress";
 
-Please provide feedback about AI-designed dresses using the slider to tell how similar the enhanced dresses are, compared to the original 👗. According to your feedback, the AI running in the background will improve the enhanced dresses iteratively. You can click the "I'm satisfied" button to terminate if you think the dress is similar to the original one.`
+export const freeHeading = "Design your own dress";
 
-
-
-]
+export const ratingText = "Rate each new dress. The AI uses your ratings to create the next ones, until you are satisfied.";
 
 export const welcomeText = [
 
@@ -44,7 +42,7 @@ export const welcomeText = [
 
 export const welcomeThanks = [
 
-  `Thanks for taking part in our study! 🎉`
+  `Thanks for taking part! 🎉`
 
 ];
 
@@ -52,19 +50,19 @@ export const welcomeThanks = [
 
 export const YourDone = [
 
-  `Congratulations on your creativity 🎨 🖼️ - you're done with the application tasks!`
+  `Congratulations on your creativity 🎨 🖼️`
 
 ];
 
 
 
-export const navigateToCompletedText = `You have completed all tasks 🎉!`;
+export const navigateToCompletedText = `You are done 🎉!`;
 
 export const buttonStartText = "Start";
 
-export const textTargetDress = "Target Dress";
+export const textTargetDress = "Target dress";
 
-export const textNewDress = "Newly Generated Dress";
+export const textNewDress = "New dress";
 
 
 
@@ -76,9 +74,9 @@ export const confirmSatisfiedButtonConfirm = "Confirm";
 
 
 
-export const textTaskStatementTarget = "How similar is the newly generated dress to the target dress?";
+export const textTaskStatementTarget = "How similar is the new dress to the target dress?";
 
-export const textTaskStatementFree = "How similar is the newly generated dress to the envisioned dress described in your text?";
+export const textTaskStatementFree = "How similar is the new dress to the one you described?";
 
 
 
@@ -98,9 +96,25 @@ export const veryStrict = "Narrow";
 
 
 
-export const buttonSubmitFeedback = "Submit Feedback";
+export const buttonSubmitFeedback = "Submit rating";
 
-export const buttonConfirmSatisfied = "I am Satisfied";
+export const buttonConfirmSatisfied = "I am satisfied";
+
+export const buttonSkip = "Skip this dress";
+
+export const skipTitle = "Skip this dress?";
+
+export const skipWarning = "Your search for this dress ends here, and you cannot come back to it.";
+
+export const buttonKeepRating = "Keep rating";
+
+export const textDescription = "Your description";
+
+export const textNextDresses = "The AI creates the next 8 dresses ...";
+
+export const tutorialHintRate = "Rate the new dress with the slider.";
+
+export const tutorialHintSubmit = "Now submit your rating. Click \"I am satisfied\" once a new dress is close enough to the target dress.";
 
 export const describeDress = "Example dress description: A green dress with short sleeves, a V-neckline, a flowy knee-length skirt, and a light floral pattern.";
 
@@ -108,7 +122,7 @@ export const describeDress = "Example dress description: A green dress with shor
 
 export const pleaseRateImage = "Rate the similarity of the Newly Generated Dress to the target dress";
 
-export const textTask = "Please envision a dress. Describe it here in a few sentences, then hit the save button. Next, rate the images with the slider until you are satisfied with how closely the newly designed dress matches your envisioned dress. When you are satisfied, hit the 'I am satisfied' button.";
+export const textTask = "Describe a dress you have in mind and save it. Then rate each new dress until you are satisfied.";
 
 
 

@@ -19,8 +19,8 @@ const TaskCompleted = ({ uuid, standalone }) => {
                 <Box sx={{ textAlign: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
                     <h1 style={{ fontSize: '1.5em', margin: '0.83em 0' }}>{standaloneDone}</h1>
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '3rem' }}>
-                        <Button variant="contained" color="white" href={getStartPath(mode)}>{buttonTryAgain}</Button>
-                        <Button variant="contained" color="white" href={getStartPath('/')}>{buttonBackToStart}</Button>
+                        <Button variant="contained" href={getStartPath(mode)}>{buttonTryAgain}</Button>
+                        <Button variant="outlined" href={getStartPath('/')}>{buttonBackToStart}</Button>
                     </Box>
                 </Box>
             </div>
@@ -29,18 +29,17 @@ const TaskCompleted = ({ uuid, standalone }) => {
 
     return (
         <div className='main completed-page'>
-            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
-                <h1 style={{ fontSize: '1.5em', margin: '0.83em 0' }}>Completed Tool Test</h1>
+            <div style={{ alignSelf: 'stretch', minWidth: 0, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
+                <h1 style={{ fontSize: '1.5em', margin: '0.83em 0' }}>All your dresses are done 🎉</h1>
                 <p>{YourDone}</p>
                 <Button
-                    variant="contained"
-                    color="white"
+                    variant="outlined"
                     onClick={postMessage}
-                    style={{ marginTop: '3rem', marginBottom: '3rem', color: 'black', backgroundColor: 'white' }}
+                    style={{ marginTop: '3rem', marginBottom: '3rem' }}
                 >
                     Please click here to activate the survey and continue.
                 </Button>
-                <Box sx={{ lineHeight: '1.2' }} style={{ fontSize: '0.99rem', paddingLeft: '2rem', textAlign: 'center', width: '38rem', marginLeft: 'auto', marginRight: 'auto' }}>
+                <Box sx={{ lineHeight: '1.2' }} style={{ fontSize: '0.99rem', textAlign: 'center', width: '38rem', maxWidth: '100%', boxSizing: 'border-box', marginLeft: 'auto', marginRight: 'auto' }}>
                     <p>{completeInstruction}</p>
                 </Box>
             </div>

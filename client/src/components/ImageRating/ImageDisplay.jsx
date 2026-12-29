@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Box, CircularProgress, Typography } from "@mui/material";
+import { CircularProgress } from "@mui/material";
 import { textNewDress } from "../../locales/en";
 
-const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageReady, currentIteration, tutorial }) => {
+const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageReady, currentIteration }) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [src, setSrc] = useState("");
@@ -83,72 +83,13 @@ const ImageDisplay = ({ currentImages, currentImageIndex, isTransition, onImageR
   }, [currentImageIndex, currentImages, isTransition]);
 
   return (
-    <Box sx={{
-      width: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
-      maxWidth: '500px',
-      fontSize: 'small',
-      display: 'flex',
-      flexDirection: 'column',
-      // alignItems: 'center'
-    }}>
-      <Box sx={{
-        width: '100%',
-        display: 'flex',
-        alignItems: 'baseline',
-        justifyContent: 'space-between',
-        mb: { xs: 1, sm: 0.5, md: 0.75, lg: 1 }
-      }}>
-        <Typography variant="h6" component="h2" sx={{
-          fontSize: { xs: '1rem', sm: '0.9rem', md: '1rem', lg: '1.25rem' },
-          textAlign: 'left',
-          fontFamily: 'Arial, sans-serif',
-          fontWeight: 'bold'
-        }}>
-          {textNewDress}
-        </Typography>
-        {!tutorial && (
-          <Typography variant="h6" component="p" sx={{
-            fontSize: { xs: '0.5rem', sm: '0.75rem', md: '0.9rem', lg: '0.9rem' },
-            textAlign: 'right',
-            fontFamily: 'Arial, sans-serif',
-            fontWeight: 'bold',
-            color: 'text.secondary'
-          }}>
-            Iteration: {currentIteration + 1}
-          </Typography>
-        )}
-
-      </Box>
-
-      <Box sx={{
-        width: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
-        height: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
-        maxWidth: '500px',
-        maxHeight: '500px',
-        borderRadius: '0.5rem',
-        border: '1px solid #eeeeef',
-        boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-        backgroundColor: '#ffffff',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}>
-        {((!loaded && !error) || isTransition) && <CircularProgress aria-label="Loading the dress" />}
-        {loaded && !error && !isTransition && (
-          <Box
-            component="img"
-            src={src}
-            alt={`Rating Image ${currentImageIndex + 1}`}
-            sx={{
-              maxHeight: '100%',
-              maxWidth: '100%',
-              objectFit: 'contain',
-              borderRadius: '0.5rem'
-            }}
-          />
-        )}
-      </Box>
-    </Box>
+    <section>
+      <h2>{textNewDress}</h2>
+      <div className="rating-box">
+        {((!loaded && !error) || isTransition) && <CircularProgress color="inherit" aria-label="Loading the dress" />}
+        {loaded && !error && !isTransition && <img src={src} alt={`New dress ${currentImageIndex + 1}`} />}
+      </div>
+    </section>
   );
 };
 

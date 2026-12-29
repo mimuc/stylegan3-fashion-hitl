@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Link, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { formatTime, PAGES } from './format';
-import { BORDER } from './theme';
+import { BORDER } from '../../theme';
 
 const COLUMNS = ['Start', 'Page', 'Space', 'Result', 'Tasks', 'Iterations', 'Ratings', 'Last activity', 'Client', 'Server', 'Generator', 'Mark'];
 

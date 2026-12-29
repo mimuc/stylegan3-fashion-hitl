@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import { confirmSatisfiedQuesion, confirmSatisfiedButtonCancel, confirmSatisfiedButtonConfirm, navigateToCompletedText } from "../../locales/en";
+import { confirmSatisfiedQuesion, confirmSatisfiedButtonCancel, confirmSatisfiedButtonConfirm, navigateToCompletedText, skipTitle, skipWarning, buttonSkip, buttonKeepRating } from "../../locales/en";
 import { useNavigate } from 'react-router-dom';
 import { getCompletedPath } from './utils';
 
@@ -36,16 +36,16 @@ export function ConfirmDialog(props) {
           <p>{confirmSatisfiedQuesion}</p>
         )}
         {tutorial && (
-          <p>TUTORIAL FINISHED! 🥳 You got it  - The study tasks will follow on the next page! 😊</p>
+          <p>TUTORIAL FINISHED! 🥳 You got it  - The first dress follows on the next page! 😊</p>
         )}
       </DialogContent>
       <DialogActions>
         {!tutorial &&
-          <Button onClick={() => props.cancel()} style={{ fontWeight: "bold", color: "#757578ff" }}>
+          <Button variant="outlined" onClick={() => props.cancel()}>
             {confirmSatisfiedButtonCancel}
           </Button>
         }
-        <Button onClick={handleConfirm} style={{ fontWeight: "bold", color: "#3a08fff" }}>
+        <Button variant="contained" onClick={handleConfirm}>
           {confirmSatisfiedButtonConfirm}
         </Button>
       </DialogActions>
@@ -67,7 +67,7 @@ export function DoneDialog(props) {
         {navigateToCompletedText}
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleStudyDone} style={{ fontWeight: "bold" }}>
+        <Button variant="contained" onClick={handleStudyDone}>
           Close
         </Button>
       </DialogActions>
@@ -88,10 +88,10 @@ export function ClickIamSatisfiedButtoDialog(props) {
   return (
     <Dialog open={props.open} aria-labelledby={textId} sx={{ backdropFilter: "blur(5px)" }}>
       <DialogContent id={textId}>
-        <p> Nice, you got it! 😊 Now click the I am satisfied button to finish a task. Exit this dialog by clicking the close button.</p>
+        <p> Nice, you got it! 😊 Now click the I am satisfied button to finish a dress. Exit this dialog by clicking the close button.</p>
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose} style={{ fontWeight: "bold" }}>
+        <Button variant="contained" onClick={handleClose}>
           Close
         </Button>
       </DialogActions>
@@ -99,3 +99,19 @@ export function ClickIamSatisfiedButtoDialog(props) {
   )
 }
 
+export function SkipDialog({ open, cancel, confirm }) {
+  const titleId = useId();
+  const textId = useId();
+  return (
+    <Dialog open={open} onClose={cancel} aria-labelledby={titleId} aria-describedby={textId} sx={{ backdropFilter: "blur(5px)" }}>
+      <DialogContent>
+        <strong id={titleId}>{skipTitle}</strong>
+        <p id={textId}>{skipWarning}</p>
+      </DialogContent>
+      <DialogActions>
+        <Button variant="outlined" onClick={confirm}>{buttonSkip}</Button>
+        <Button variant="contained" onClick={cancel} autoFocus>{buttonKeepRating}</Button>
+      </DialogActions>
+    </Dialog>
+  )
+}

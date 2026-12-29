@@ -1,0 +1,58 @@
+/* Pages on which dresses are rated. The surroundings are neutral, so that they do not change how the colors of a dress look. */
+.rating {
+  width: 100%;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: calc(var(--header) + clamp(12px, 2.4vh, 28px)) 20px clamp(12px, 2.4vh, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vh, 22px);
+  color: #1d1417;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.rating * { box-sizing: border-box; min-width: 0; }
+.rating h1, .rating h2, .rating p { margin: 0; }
+.rating h1 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.15; letter-spacing: -0.025em; }
+.rating h2 { margin-bottom: 6px; font-size: 1rem; text-align: left; }
+.rating-intro { max-width: 760px; }
+.rating-intro ol { margin: 14px 0 0; padding-left: 1.4em; text-align: left; line-height: 1.45; }
+
+/* Both dresses have the same size. They get smaller on low screens, so that the slider and the buttons stay visible. */
+.rating-pair {
+  --size: max(150px, min(calc((min(100vw, 1000px) - 64px) / 2), calc(100dvh - 450px)));
+  display: grid;
+  grid-template-columns: repeat(2, var(--size));
+  gap: clamp(10px, 2vw, 24px);
+}
+.rating-box { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; border-radius: 14px; background: #f4f4f4; overflow: hidden; }
+.rating-box img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rating-text { flex-direction: column; gap: 10px; padding: 12px; border: 1px solid #999; background: white; }
+.rating-text textarea { flex: 1; width: 100%; padding: 4px; border: 0; background: none; color: inherit; font-size: 1rem; line-height: 1.5; resize: none; }
+.rating-text textarea:focus { outline: none; }
+.rating-text:focus-within { outline: 3px solid #a50f2d; }
+
+.rating-panel { display: grid; gap: clamp(8px, 1.5vh, 14px); width: min(620px, 100%); }
+.rating-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; color: #666; font-size: 0.92rem; }
+.rating-progress div { display: flex; gap: 6px; }
+.rating-progress i { width: 22px; height: 6px; border-radius: 3px; background: #ddd; }
+.rating-progress i.done { background: #1d1417; }
+.rating-progress i.now { background: #a50f2d; }
+.rating-hint { padding: 10px 16px; border-radius: 14px; background: #f4f4f4; }
+.rating-question { font-weight: bold; }
+.rating-slider { padding: 0 10px; }
+.rating-actions { display: flex; gap: 12px; }
+/* The free space sets skipping apart from the other two */
+.rating-actions .rating-skip { margin-left: auto; }
+
+@media (max-width: 600px) {
+  .rating { justify-content: flex-start; padding-left: 12px; padding-right: 12px; }
+  .rating-pair { --size: calc((100vw - 34px) / 2); }
+  .rating-text { padding: 8px; }
+  .rating-text textarea { font-size: 16px; line-height: 1.35; }
+  .rating-actions { flex-wrap: wrap; }
+  .rating-actions button { flex: 1 0 calc(50% - 6px); padding: 0 8px; }
+  .rating-actions .rating-skip { flex: 0 0 auto; margin: 18px auto 0; padding: 0 20px; }
+}

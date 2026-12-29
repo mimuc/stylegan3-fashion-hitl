@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
-import { BORDER, INK, INK_SECONDARY } from './theme';
+import { BORDER, INK, INK_SECONDARY } from '../../theme';
 
 const GRID = BORDER;
 const HEIGHT = 220;

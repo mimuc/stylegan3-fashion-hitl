@@ -3,7 +3,7 @@ import { Alert, Box, Button, MenuItem, TextField, Typography } from '@mui/materi
 import { getSession, imageUrl, setMark, targetUrl, zipUrl } from './api';
 import { ChartCard, XYChart } from './Charts';
 import { formatDuration, formatTime, PAGES } from './format';
-import { BORDER, INK_SECONDARY, RED } from './theme';
+import { BORDER, INK_SECONDARY, RED } from '../../theme';
 
 const Picture = ({ src, href, alt, children, final }) => (
   <Box sx={{ width: 112, fontSize: '0.75rem', textAlign: 'center' }}>

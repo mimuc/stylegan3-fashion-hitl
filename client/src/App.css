@@ -3,7 +3,8 @@ body {
   font-family: Arial, sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: rgb(245, 245, 245);
+  --header: 52px;
+  background-color: white;
 }
 
 .App {
@@ -28,17 +29,16 @@ body {
 .App-Header {
   position: fixed;
   z-index: 999;
-  background-color: #4a4a4d;
+  top: 0;
   width: 100%;
-  height: 2rem;
-  top: 0px;
-  color: white;
+  height: var(--header);
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 20px;
-  font-size: 15px;
+  padding: 0 max(20px, calc((100vw - 1000px) / 2));
+  background-color: #f4b8c4;
+  color: #1d1417;
+  font-size: 17px;
 }
 
 .Content-Container {
@@ -204,6 +204,8 @@ body {
   font-size: medium;
   width: 100%;
   max-width: 960px;
+  box-sizing: border-box;
+  min-width: 0;
   text-align: left;
   min-height: calc(100vh - 4rem);
 }
@@ -231,36 +233,15 @@ body {
   width: 35rem;
 }
 
-/* ############## speech bubble ########## */
-/* Speech bubble responsive adjustments */
-.speech-bubble {
-  position: relative;
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 12px 16px;
-  margin: 10px;
-  max-width: 250px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 2px solid #ffffff;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  box-sizing: border-box;
-  font-size: 13px;
-}
-
 /* Mobile responsive adjustments */
 @media (max-width: 600px) {
-  .speech-bubble {
-    max-width: 200px;
-    padding: 8px 12px;
-    font-size: 12px;
-    margin: 5px;
+  body {
+    --header: 42px;
   }
 
   .App-Header {
-    padding: 10px;
-    font-size: 14px;
-    height: 1.5rem;
+    padding: 0 12px;
+    font-size: 15px;
   }
 
   .main {
@@ -276,97 +257,9 @@ body {
 
 /* Tablet adjustments */
 @media (min-width: 601px) and (max-width: 960px) {
-  .speech-bubble {
-    max-width: 220px;
-    font-size: 12px;
-  }
-
   .main {
     padding: 15px;
   }
-}
-
-/* Speech bubble pointing down (above slider) */
-.speech-bubble-down::after {
-  content: '';
-  position: absolute;
-  bottom: -9px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 11px solid transparent;
-  border-right: 11px solid transparent;
-  border-top: 11px solid white;
-}
-
-.speech-bubble-down::before {
-  content: '';
-  position: absolute;
-  bottom: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 13px solid transparent;
-  border-right: 13px solid transparent;
-  border-top: 13px solid var(--arrow-color, #ffffff);
-}
-
-/* Speech bubble for submit button */
-.speech-bubble-up-left::after {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: 21px;
-  width: 0;
-  height: 0;
-  border-left: 11px solid transparent;
-  border-right: 11px solid transparent;
-  border-bottom: 11px solid white;
-}
-
-.speech-bubble-up-left::before {
-  content: '';
-  position: absolute;
-  top: -12px;
-  left: 19px;
-  width: 0;
-  height: 0;
-  border-left: 13px solid transparent;
-  border-right: 13px solid transparent;
-  border-bottom: 13px solid var(--arrow-color, #ffffff);
-}
-
-/* Speech bubble for satisfied button */
-.speech-bubble-up-right::after {
-  content: '';
-  position: absolute;
-  top: -9px;
-  right: 21px;
-  width: 0;
-  height: 0;
-  border-left: 11px solid transparent;
-  border-right: 11px solid transparent;
-  border-bottom: 11px solid white;
-}
-
-.speech-bubble-up-right::before {
-  content: '';
-  position: absolute;
-  top: -12px;
-  right: 19px;
-  width: 0;
-  height: 0;
-  border-left: 13px solid transparent;
-  border-right: 13px solid transparent;
-  border-bottom: 13px solid var(--arrow-color, #ffffff);
-}
-
-.speech-bubble p {
-  margin: 0;
-  line-height: 1.3;
-  color: #000000;
 }
 
 /* Font styling for Target Dress and New Designed Dress titles */

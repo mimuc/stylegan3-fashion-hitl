@@ -62,7 +62,7 @@ const Welcome = ({ debugging }) => {
         width: { xs: '100%', sm: '80%', lg: '97%' },
         maxWidth: '960px',
         margin: '0 auto',
-        textAlign: 'justify',
+        textAlign: 'left',
         marginBottom: { xs: '15px', sm: '15px', lg: '20px' },
         padding: { xs: '0', sm: '0', lg: '0 20px' }
       }}>
@@ -100,13 +100,11 @@ const Welcome = ({ debugging }) => {
           height: { xs: 'calc(100vw - 12px)', sm: 'calc(45% - 7.5px)', lg: '450px' },
           maxWidth: '450px',
           maxHeight: '450px',
-          border: '1px solid #eeeeef',
-          boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-          backgroundColor: 'white',
+          backgroundColor: '#f4f4f4',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: '0.5rem'
+          borderRadius: '14px'
         }}>
           <Box
             component="img"
@@ -116,7 +114,7 @@ const Welcome = ({ debugging }) => {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              borderRadius: '0.5rem'
+              borderRadius: '14px'
             }}
           />
         </Box>
@@ -126,13 +124,11 @@ const Welcome = ({ debugging }) => {
           height: { xs: 'calc(100vw - 12px)', sm: 'calc(45% - 7.5px)', lg: '450px' },
           maxWidth: '450px',
           maxHeight: '450px',
-          border: '1px solid #eeeeef',
-          boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-          backgroundColor: 'white',
+          backgroundColor: '#f4f4f4',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: '0.5rem'
+          borderRadius: '14px'
         }}>
           <Box
             component="img"
@@ -142,7 +138,7 @@ const Welcome = ({ debugging }) => {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              borderRadius: '0.5rem'
+              borderRadius: '14px'
             }}
           />
         </Box>
@@ -150,12 +146,9 @@ const Welcome = ({ debugging }) => {
 
       <Button
         variant="contained"
-        color="white"
         onClick={handleStart}
         sx={{
           marginTop: { xs: '20px', sm: '25px', lg: '40px' },
-          fontSize: { xs: '0.8rem', sm: '0.9rem', lg: '1rem' },
-          padding: { xs: '8px 16px', sm: '10px 20px', lg: '8px 16px' }
         }}
       >
         {buttonStartText}
@@ -182,9 +175,9 @@ const Welcome = ({ debugging }) => {
               fontSize: { xs: '0.8rem', sm: '0.875rem' }
             }
           }}>
-            <Button variant="contained" color="white" onClick={handleDebugTutorial}>Debug Tutorial</Button>
-            <Button variant="contained" color="white" onClick={handleDebugRating}>Debug Rating</Button>
-            <Button variant="contained" color="white" onClick={handleDebugFree}>Debug Free Exploration</Button>
+            <Button variant="outlined" onClick={handleDebugTutorial}>Debug Tutorial</Button>
+            <Button variant="outlined" onClick={handleDebugRating}>Debug Rating</Button>
+            <Button variant="outlined" onClick={handleDebugFree}>Debug Free Exploration</Button>
           </Box>
         </Box>
       )}

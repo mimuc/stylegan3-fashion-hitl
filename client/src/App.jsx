@@ -1,5 +1,7 @@
 import './App.css';
 import './mobile.css';
+import { ThemeProvider } from '@mui/material/styles';
+import { theme } from './theme';
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { FooterProvider, useFooter } from "./components/FooterContext";
@@ -63,55 +65,57 @@ function App() {
 
 
   return (
-    <div className="App">
-      {/* The landing page and the admin page have their own title. Links from and to it load the page anew, so this is always up to date. */}
-      {!hasOwnTitle && (
-        <header className="App-Header">
-          <strong>AI-Dress Designer: Couture Revée</strong>
-        </header>
-      )}
-      <FooterProvider>
-        <Router>
-          {/* display: contents, so that the pages are laid out as if <main> was not there */}
-          <main style={{ display: 'contents' }}>
-          <Routes>
-            <Route path="/" element={<LandingComponent />} />
-            <Route path="/admin" element={<Suspense fallback={null}><AdminComponent /></Suspense>} />
+    <ThemeProvider theme={theme}>
+      <div className="App">
+        {/* The landing page and the admin page have their own title. Links from and to it load the page anew, so this is always up to date. */}
+        {!hasOwnTitle && (
+          <header className="App-Header">
+            <strong>AI-Dress Designer</strong>
+          </header>
+        )}
+        <FooterProvider>
+          <Router>
+            {/* display: contents, so that the pages are laid out as if <main> was not there */}
+            <main style={{ display: 'contents' }}>
+            <Routes>
+              <Route path="/" element={<LandingComponent />} />
+              <Route path="/admin" element={<Suspense fallback={null}><AdminComponent /></Suspense>} />
 
-            {/* Complete user study */}
-            <Route path="/study" element={
-              <WelcomeComponent uuid={uuid} debugging={debugging} />
-            } />
-            <Route path="/study/tutorial" element={
-              <TutorialComponent uuid={uuid} debugging={debugging} />
-            } />
-            <Route path="/study/rating" element={
-              <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} />
-            } />
-            <Route path="/study/free" element={
-              <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} />
-            } />
-            <Route path="/study/completed" element={
-              <TaskCompleted uuid={uuid} debugging={debugging} />
-            } />
+              {/* Complete user study */}
+              <Route path="/study" element={
+                <WelcomeComponent uuid={uuid} debugging={debugging} />
+              } />
+              <Route path="/study/tutorial" element={
+                <TutorialComponent uuid={uuid} debugging={debugging} />
+              } />
+              <Route path="/study/rating" element={
+                <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} />
+              } />
+              <Route path="/study/free" element={
+                <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} />
+              } />
+              <Route path="/study/completed" element={
+                <TaskCompleted uuid={uuid} debugging={debugging} />
+              } />
 
-            {/* One target dress of the study. The server shuffles the targets for each uuid, so task 1 is a random one. */}
-            <Route path="/rate" element={
-              <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} standalone={true} />
-            } />
-            <Route path="/rate/completed" element={<TaskCompleted uuid={uuid} standalone={true} />} />
+              {/* One target dress of the study. The server shuffles the targets for each uuid, so task 1 is a random one. */}
+              <Route path="/rate" element={
+                <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} standalone={true} />
+              } />
+              <Route path="/rate/completed" element={<TaskCompleted uuid={uuid} standalone={true} />} />
 
-            {/* Free exploration with an own description, as the last task of the study */}
-            <Route path="/free" element={
-              <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} standalone={true} />
-            } />
-            <Route path="/free/completed" element={<TaskCompleted uuid={uuid} standalone={true} />} />
-          </Routes>
-          </main>
-        </Router>
-        <Footer debugging={debugging} />
-      </FooterProvider>
-    </div>
+              {/* Free exploration with an own description, as the last task of the study */}
+              <Route path="/free" element={
+                <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} standalone={true} />
+              } />
+              <Route path="/free/completed" element={<TaskCompleted uuid={uuid} standalone={true} />} />
+            </Routes>
+            </main>
+          </Router>
+          <Footer debugging={debugging} />
+        </FooterProvider>
+      </div>
+    </ThemeProvider>
   );
 }
 

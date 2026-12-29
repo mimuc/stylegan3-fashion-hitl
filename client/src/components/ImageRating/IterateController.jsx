@@ -5,14 +5,13 @@ import RatingInput from './RatingInput';
 import { useFooter } from "../FooterContext";
 import { submitRating, getTaskData, getInitialImages, getTaskImages, markSatisfied, skipTask } from './api';
 import { useNavigate } from 'react-router-dom';
-import { Box } from '@mui/material';
 import { CONFIG } from '../../config';
 import { generatorError } from '../../locales/en';
 
 import { useSetTaskAndIteration } from '../../hooks/useSetTaskAndIteration';
 
 
-export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial, free, standalone, textSaved, isTransition: parentIsTransition, setIsTransition: setParentIsTransition }) {
+export default function IterateController({ uuid, taskId, timer, saveTaskDuration, onSatisfyChange, textTaskStatement, tutorial, free, standalone, textSaved, isTransition: parentIsTransition, setIsTransition: setParentIsTransition, reference, skip }) {
     const navigate = useNavigate();
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage: originalShowMessage } = useFooter();
@@ -158,7 +157,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
                 try {
                     // Use skip functionality instead of satisfaction
-                    alert(`You have reached the maximum number of iterations for this task.${standalone ? '' : ' The system will now move you to the next task.'}`);
+                    alert(`You have reached the maximum number of iterations for this dress.${standalone || taskId === 10 ? '' : ' The next dress follows now.'}`);
                     await skipTask(uuid, taskId, taskDuration);
                     console.log(`Task ${taskId} marked as discontinued due to max iterations`);
                 } catch (error) {
@@ -452,21 +451,17 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
     }, [uuid, taskId]);
 
     return (
-        <Box sx={{
-            width: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' },
-            maxWidth: '500px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center'
-        }}>
-            <ImageDisplay
-                currentImages={currentImages}
-                currentImageIndex={currentImageIndex}
-                isTransition={isTransition}
-                onImageReady={handleImageReady}
-                currentIteration={currentIteration}
-                tutorial={tutorial}
-            />
+        <>
+            <div className="rating-pair">
+                {reference}
+                <ImageDisplay
+                    currentImages={currentImages}
+                    currentImageIndex={currentImageIndex}
+                    isTransition={isTransition}
+                    onImageReady={handleImageReady}
+                    currentIteration={currentIteration}
+                />
+            </div>
             <RatingInput
                 ref={sliderObjectRef}
                 setLatestRating={setLatestRating}
@@ -475,11 +470,13 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 tutorial={tutorial}
                 free={free}
                 currentIteration={currentIteration}
+                currentImageIndex={currentImageIndex}
                 textTaskStatement={textTaskStatement}
                 isTransition={isTransition}
                 textSaved={textSaved}
                 uuid={uuid}
+                skip={skip}
             />
-        </Box>
+        </>
     );
 }

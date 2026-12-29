@@ -3,7 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { Card, ChartCard, StackedRows, XYChart } from './Charts';
 import { formatDuration, formatNumber, PAGES } from './format';
 import { targetUrl } from './api';
-import { INK_SECONDARY, RED, RESULT_COLORS, TASK_COLORS } from './theme';
+import { INK_SECONDARY, RED, RESULT_COLORS, TASK_COLORS } from '../../theme';
 
 const TASKS = [{ key: 'A', name: 'Task A (target dress)', color: TASK_COLORS.A }, { key: 'B', name: 'Task B (own dress)', color: TASK_COLORS.B }];
 const RESULTS = [{ key: 'satisfied', name: 'Satisfied', color: RESULT_COLORS.satisfied }, { key: 'skipped', name: 'Skipped', color: RESULT_COLORS.skipped }, { key: 'abandoned', name: 'Abandoned', color: RESULT_COLORS.abandoned }];

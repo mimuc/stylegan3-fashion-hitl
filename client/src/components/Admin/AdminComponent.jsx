@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert, Box, Button, MenuItem, Tab, Tabs, TextField, Typography } from '@mui/material';
-import { ThemeProvider } from '@mui/material/styles';
 import { csvUrl, getSessions, getSystem, login, logout } from './api';
 import { PAGES, RESULTS } from './format';
 import Overview from './Overview';
@@ -9,7 +8,7 @@ import Sessions from './Sessions';
 import SessionDetail from './SessionDetail';
 import System, { diskWarning, generatorState } from './System';
 import Logs from './Logs';
-import { INK, ROSE, theme, TINT } from './theme';
+import { INK, ROSE, TINT } from '../../theme';
 
 const SYSTEM_INTERVAL_MS = 30000;
 const TABS = { overview: 'Overview', sessions: 'Sessions', system: 'System', logs: 'Logs' };
@@ -133,6 +132,4 @@ const Admin = () => {
   );
 };
 
-const ThemedAdmin = () => <ThemeProvider theme={theme}><Admin /></ThemeProvider>;
-
-export default ThemedAdmin;
+export default Admin;

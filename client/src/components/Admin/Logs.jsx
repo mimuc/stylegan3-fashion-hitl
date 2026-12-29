@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
 import { getLogs } from './api';
-import { BORDER, RED } from './theme';
+import { BORDER, RED } from '../../theme';
 
 const LEVELS = ['All', 'Warnings and errors'];
 

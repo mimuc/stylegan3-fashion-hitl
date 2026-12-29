@@ -6,8 +6,8 @@ import { useSetTaskAndIteration } from '../hooks/useSetTaskAndIteration';
 import { textTaskStatementTarget, textTaskStatementFree } from '../locales/en';
 import { useFooter } from './FooterContext';
 import IterateController from './ImageRating/IterateController';
-import { ratingText, rateTitle } from '../locales/en'
-import { Typography, Box } from '@mui/material';
+import { ratingText, rateHeading } from '../locales/en'
+import RatingPage from './ImageRating/RatingPage';
 import ResetAndNotworkInput from './ImageRating/ResetAndNotworkInput';
 import { getCompletedPath } from './ImageRating/utils';
 import { useNavigate } from 'react-router-dom';
@@ -19,7 +19,7 @@ import {
 } from './ImageRating/api';
 
 
-export default function ImageRatingComponent({ uuid, timer, debugging, tutorial, free, standalone }) {
+export default function ImageRatingComponent({ uuid, timer, debugging, tutorial, free, standalone, title, lead }) {
     const setTaskAndIteration = useSetTaskAndIteration();
     const { showMessage } = useFooter();
     const navigate = useNavigate();
@@ -115,63 +115,15 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
 
         } catch (error) {
             console.error('Error skipping task:', error);
-            showMessage("Error", "Failed to skip task", "error");
+            showMessage("Error", "The dress could not be skipped. Please try again.", "error");
         }
     };
 
     return (
-        <Box sx={{
-            marginTop: { xs: '2rem', sm: '2rem', lg: '4rem' },
-            marginLeft: 0,
-            marginRight: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: { xs: 'flex-start', lg: 'center' },
-            fontSize: 'medium',
-            width: '100%',
-            maxWidth: '960px',
-            textAlign: 'left',
-            minHeight: { xs: 'auto', sm: 'auto', lg: 'calc(100vh - 4rem)' },
-            padding: { xs: '8px', sm: '10px', lg: '0' },
-            paddingTop: { xs: '3.5rem', sm: '3.5rem', lg: '2rem' }
-        }}>
-            {!tutorial && (
-                <Box sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    marginBottom: { xs: '15px', sm: '15px', lg: '20px' }
-                }}>
-                    <Typography variant="h3" component="h1" sx={{
-                        marginBottom: { xs: '8px', sm: '10px', lg: '16px' },
-                        fontSize: { xs: '1rem', sm: '1.2rem', lg: '1.5rem' },
-                        fontFamily: 'Arial, sans-serif',
-                        fontWeight: 'bold'
-                    }}>
-                        {standalone ? rateTitle : `Application Task: ${taskId}/10`}
-                    </Typography>
-                    <Box sx={{
-                        width: {
-                            xs: '100%', sm: '70%', md: '77%', lg: '83%'
-                        },
-                        paddingLeft: { xs: '14px', sm: '2%', lg: '0' },
-                        textAlign: 'justify'
-                    }}>
-                        <Typography
-                            style={{ whiteSpace: "pre-line", lineHeight: 1.2 }}
-                            variant="body1"
-                            component="p"
-                            sx={{
-                                mb: { xs: 1, sm: 1.5, lg: 2 },
-                                fontSize: { xs: '0.8rem', sm: '0.9rem', lg: '1rem' }
-                            }}
-                        >
-                            {ratingText}
-                        </Typography>
-                    </Box>
-                </Box>
-            )}
+        <RatingPage
+            title={title || (standalone ? rateHeading : `Dress ${taskId} of 10`)}
+            lead={lead || <p>{ratingText}</p>}
+        >
             {debugging && (
                 <TaskControls
                     uuid={uuid}
@@ -181,54 +133,29 @@ export default function ImageRatingComponent({ uuid, timer, debugging, tutorial,
                     debugging={debugging}
                 />
             )}
-            <Box sx={{
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row', md: 'row', lg: 'row' },
-                alignItems: { xs: 'center', sm: 'flex-start', md: 'flex-start', lg: 'flex-start' },
-                justifyContent: 'center',
-                gap: { xs: '20px', sm: '15px', md: '15px', lg: '20px' },
-                width: { xs: '100%', sm: '90%', lg: '100%' },
-                maxWidth: { xs: '100%', sm: 'none', md: 'none', lg: 'none' }
-            }}>
-                <Box sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    marginBottom: { xs: '15px', sm: '15px', lg: '20px' }
-                }}>
-                    <ImageDisplayTarget
-                        uuid={uuid}
-                        taskId={taskId}
-                        tutorial={tutorial}
-                        free={free}
-                    />
+            <IterateController
+                uuid={uuid}
+                taskId={taskId}
+                timer={timer}
+                tutorial={tutorial}
+                free={free}
+                standalone={standalone}
+                saveTaskDuration={saveTaskDuration}
+                onSatisfyChange={handleSatisfyChange}
+                textTaskStatement={taskId === "10" || taskId === 10 ? textTaskStatementFree : textTaskStatementTarget}
+                isTransition={isTransition}
+                setIsTransition={setIsTransition}
+                reference={<ImageDisplayTarget uuid={uuid} taskId={taskId} />}
+                skip={!tutorial && (
                     <ResetAndNotworkInput
                         uuid={uuid}
                         taskId={taskId}
-                        tutorial={tutorial}
-                        free={free}
                         timer={timer}
-                        saveTaskDuration={saveTaskDuration}
-                        onSatisfyChange={handleSatisfyChange}
                         handleSkip={handleSkip}
                         isTransition={isTransition}
                     />
-                </Box>
-                <IterateController
-                    uuid={uuid}
-                    taskId={taskId}
-                    timer={timer}
-                    tutorial={tutorial}
-                    free={free}
-                    standalone={standalone}
-                    saveTaskDuration={saveTaskDuration}
-                    onSatisfyChange={handleSatisfyChange}
-                    textTaskStatement={taskId === "10" || taskId === 10 ? textTaskStatementFree : textTaskStatementTarget}
-                    isTransition={isTransition}
-                    setIsTransition={setIsTransition}
-                />
-            </Box>
-        </Box>
-
+                )}
+            />
+        </RatingPage>
     );
 }

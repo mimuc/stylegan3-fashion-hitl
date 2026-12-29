@@ -1,8 +1,8 @@
 import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
-import { Button, Typography, Box } from '@mui/material';
 import { useNavigate } from "react-router-dom";
 import { skipTask } from './api';
 import { getCompletedPath } from './utils';
+import SkipButton from './SkipButton';
 
 const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, tutorial, free, currentIteration, textTaskStatement, isTransition, textSaved, handleSkip, taskId, timer }, ref) => {
 
@@ -75,26 +75,7 @@ const ResetAndNotworkInput = forwardRef(({ uuid, setLatestRating, onSubmitRating
         }
     };
 
-    return (
-        <Box sx={{
-            display: 'block',
-            marginTop: { xs: '1rem', sm: '2rem', lg: '1rem' },
-            textAlign: 'center',
-            padding: { xs: '10px', sm: '10px', lg: '15px' },
-            width: '100%',
-            maxWidth: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' }
-
-        }}>
-            <Button sx={{ lineHeight: 1, fontSize: '12px' }}
-                variant="contained"
-                color="white"
-                onClick={navigateOrSkip}
-                disabled={isTransition || (effectiveIteration <= 2) || tutorial}
-            >
-                Skip Task
-            </Button>
-        </Box>
-    );
+    return <SkipButton onSkip={navigateOrSkip} disabled={isTransition || (effectiveIteration <= 2) || tutorial} />;
 });
 
 export default ResetAndNotworkInput;

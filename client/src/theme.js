@@ -16,7 +16,6 @@ export const theme = createTheme({
   palette: {
     primary: { main: RED },
     text: { primary: INK, secondary: INK_SECONDARY },
-    background: { default: TINT },
     divider: BORDER,
   },
   typography: { fontFamily: 'Arial, sans-serif' },
@@ -30,11 +29,13 @@ export const theme = createTheme({
           '&.MuiButton-outlined': { color: INK },
           '&.MuiButton-contained': { backgroundColor: INK, color: 'white' },
           '&.MuiButton-outlined:hover, &.MuiButton-contained:hover': { backgroundColor: RED, borderColor: RED, color: 'white' },
-          '&.MuiButton-outlined.Mui-disabled, &.MuiButton-contained.Mui-disabled': { backgroundColor: '#e5dcde', borderColor: '#e5dcde', color: INK_SECONDARY },
+          '&.MuiButton-outlined.Mui-disabled, &.MuiButton-contained.Mui-disabled': { backgroundColor: '#e4e4e4', borderColor: '#e4e4e4', color: INK_SECONDARY },
           '&.Mui-focusVisible': { outline: `3px solid ${RED}`, outlineOffset: 3 },
         },
       },
     },
+    MuiDialog: { styleOverrides: { paper: { borderRadius: 14 } } },
+    MuiDialogActions: { styleOverrides: { root: { padding: '0 24px 20px' } } },
     MuiTabs: { styleOverrides: { indicator: { height: 4, backgroundColor: INK } } },
     MuiTab: {
       styleOverrides: {

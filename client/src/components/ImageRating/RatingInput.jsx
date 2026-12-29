@@ -1,13 +1,13 @@
 import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
-import { Button, Typography, Box } from '@mui/material';
+import { Button } from '@mui/material';
 import DiscreteSlider from '../DiscreteSlider';
-import CheckroomIcon from '@mui/icons-material/Checkroom';
 import { ConfirmDialog, DoneDialog, ClickIamSatisfiedButtoDialog } from './Dialogs';
-import { buttonSubmitFeedback, buttonConfirmSatisfied } from '../../locales/en';
+import { CONFIG } from '../../config';
+import { buttonSubmitFeedback, buttonConfirmSatisfied, textNextDresses, tutorialHintRate, tutorialHintSubmit } from '../../locales/en';
 
 const DEFAULT_SLIDER_VALUE = 50;
 
-const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, free, isTransition, textSaved, currentIteration }, ref) => {
+const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatisfyChange, textTaskStatement, tutorial, free, isTransition, textSaved, currentIteration, currentImageIndex, skip }, ref) => {
 
   console.log('RatingInput received uuid:', uuid); // Debug log
   console.log('RatingInput currentIteration:', currentIteration); // Debug log
@@ -21,23 +21,8 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
   const [satisfyDialog, setSatisfyDialog] = useState(false);
   const [hasChanged, setHasChanged] = useState(false); // track if slider was moved
   const [yourDoneDialog, setYourDoneDialog] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(true);
-  const [isSatisfied, setIsSatisfied] = useState(false);
-  const [isAddRatings, setIsAddRatings] = useState(true);
-  const [hasProvidedFeedback, setHasProvidedFeedback] = useState(false); // Track if user has provided any feedbac
   const [clickIamSatisfiedDialog, setClickIamSatisfiedDialog] = useState(false);
-  const [tutorialCompleted, setTutorialCompleted] = useState(false);
   const [isEnoughTrials, setIsEnoughTrials] = useState(false); // Track if enough trials in tutorial
-
-
-  useEffect(() => {
-    if (hasChanged) {
-      setIsAddRatings(false);
-    }
-    else if (hasSubmitted) {
-      setIsAddRatings(true);
-    }
-  }, [hasChanged]);
 
 
   useEffect(() => {
@@ -59,8 +44,6 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         if (tutorial) {
           setHasChanged(false);
         }
-        //setHasSubmitted(false);
-        setIsSatisfied(false);
       }, 350);
     }
   }));
@@ -74,136 +57,54 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
 
 
   return (
-    <Box sx={{
-      display: 'block',
-      marginTop: { xs: '2rem', sm: '2rem', lg: '3rem' },
-      textAlign: 'center',
-      fontSize: 'small',
-      padding: 0,
-      width: '100%',
-      maxWidth: { xs: '90vw', sm: '20rem', md: '28rem', lg: '35rem' }
-    }}>
-      <Typography variant="body1" sx={{
-        mb: { xs: 1, sm: 1.5, lg: 2 },
-        fontSize: { xs: '0.8rem', sm: '0.85rem', md: '0.9rem', lg: '1rem' },
-        lineHeight: 1.4,
-        textAlign: 'center',
-        marginBottom: 2,
-      }}>
-        {textTaskStatement}
-      </Typography>
-      {tutorial &&
-        <div
-          className="speech-bubble speech-bubble-down"
-          style={{
-            borderColor: isAddRatings ? '#33a08fff' : '#ffffff',
-            color: hasChanged ? 'white' : 'black',
-            '--arrow-color': isAddRatings ? '#33a08fff' : '#ffffff'
-          }}
-        >
-          <p>Add your rating here please.</p>
+    <div className="rating-panel">
+      {tutorial && <p className="rating-hint" role="status">{hasChanged ? tutorialHintSubmit : tutorialHintRate}</p>}
+      <div className="rating-progress">
+        <div aria-hidden="true">
+          {Array.from({ length: CONFIG.IMAGES_PER_ITERATION }, (_, i) => (
+            <i key={i} className={isTransition || i < currentImageIndex ? 'done' : i === currentImageIndex ? 'now' : undefined} />
+          ))}
         </div>
-      }
-      <Box sx={{ width: '100%' }}>
+        <span role="status">
+          {isTransition ? textNextDresses : `Rating ${currentImageIndex + 1} of ${CONFIG.IMAGES_PER_ITERATION}, iteration ${currentIteration + 1}`}
+        </span>
+      </div>
+      <p className="rating-question">{textTaskStatement}</p>
+      <div className="rating-slider">
         <DiscreteSlider
           value={sliderValue}
           onChange={handleSliderChange}
           disabled={isTransition}
           aria-label={textTaskStatement || 'Similarity'}
         />
-      </Box>
+      </div>
 
-      <Box sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        gap: { xs: '8px', sm: '10px' },
-        marginTop: '37px',
-        flexDirection: { xs: 'column', sm: 'row' },
-        alignItems: 'center'
-      }}>
+      <div className="rating-actions">
         <Button
-          style={{ backgroundColor: !hasChanged || isTransition || (free && !textSaved) || (tutorial && isEnoughTrials) ? '#757578ff' : '#33a08fff', color: 'white' }}
+          variant="contained"
           onClick={() => {
-            setHasSubmitted(true);
-            setHasProvidedFeedback(true);
             if (onSubmitRating) {
               onSubmitRating();
             }
-          }
-          }
-          variant="contained"
-          disabled={!hasChanged || isTransition || (free && !textSaved) || (tutorial && isEnoughTrials)}
-          sx={{
-            fontSize: { xs: '0.8rem', sm: '0.875rem' },
-            padding: { xs: '8px 16px', sm: '6px 16px' },
-            width: { xs: '100%', sm: 'auto' },
-            maxWidth: { xs: '250px', sm: 'none' }
           }}
+          disabled={!hasChanged || isTransition || (free && !textSaved) || (tutorial && isEnoughTrials)}
         >
           {buttonSubmitFeedback}
         </Button>
         <Button
-          style={{ backgroundColor: '#ffffff', color: 'black' }}
-          onClick={() => {
-            if (tutorial) {
-              setIsSatisfied(true);
-
-            }
-            setSatisfyDialog(true);
-          }}
-          variant="contained"
-          startIcon={<CheckroomIcon />}
+          variant="outlined"
+          onClick={() => setSatisfyDialog(true)}
           disabled={(free && !textSaved) || (isTransition) || (currentIteration === 0)}
-          sx={{
-            fontSize: { xs: '0.8rem', sm: '0.875rem' },
-            padding: { xs: '8px 16px', sm: '6px 16px' },
-            width: { xs: '100%', sm: 'auto' },
-            maxWidth: { xs: '250px', sm: 'none' }
-          }}
         >
           {buttonConfirmSatisfied}
         </Button>
-      </Box>
-
-      {/* Speech bubbles for tutorial mode */}
-      <Box sx={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        marginTop: '10px',
-        gap: '20px',
-        flexDirection: { xs: 'column', sm: 'row' }
-      }}>
-        {tutorial &&
-          <div
-            className="speech-bubble speech-bubble-up-right"
-            style={{
-              borderColor: hasChanged ? '#33a08fff' : '#ffffff',
-              '--arrow-color': hasChanged ? '#33a08fff' : '#ffffff'
-            }}
-          >
-            <p> Confirm your rating to iterate the dress design.</p>
-          </div>
-        }
-        {tutorial &&
-          <div
-            className="speech-bubble speech-bubble-up-left"
-            style={{
-              borderColor: hasSubmitted ? '#f1b018ff' : '#ffffff',
-              '--arrow-color': hasSubmitted ? '#f1b018ff' : '#ffffff'
-            }}
-          >
-            <p>Submit if you are happy with the similarity to the target dress.</p>
-          </div>
-        }
-      </Box>
+        {skip}
+      </div>
 
       <ConfirmDialog
         open={satisfyDialog}
         cancel={() => {
           setSatisfyDialog(false);
-          if (tutorial) {
-            setIsSatisfied(false);
-          }
         }}
         confirm={() => {
           setSatisfyDialog(false);
@@ -241,7 +142,7 @@ const RatingInput = forwardRef(({ uuid, setLatestRating, onSubmitRating, onSatis
         taskid={taskid}
         iteration={iteration}
       />
-    </Box>
+    </div>
   );
 });
 
