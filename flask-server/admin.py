@@ -198,7 +198,7 @@ def get_sessions():
     ------------------------------
     from, to : first and last day of the session start, as YYYY-MM-DD
     page : "study", "rate", "free", or "unknown" for sessions without a saved page, such as those of the user study
-    study : name of a study on Prolific, or "(website)" for the other sessions of /study
+    study : name of a study on Prolific, "(website)" for the other sessions of /study, or "User study 2025"
     result : result of the session. Without it, sessions without any rating are left out.
     """
     found = sessions.find(request.args, read_marks())

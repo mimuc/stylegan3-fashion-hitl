@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert, Box, Button, MenuItem, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { answersUrl, csvUrl, getSessions, getSystem, login, logout } from './api';
-import { PAGES, RESULTS, WEBSITE } from './format';
+import { PAGES, RESULTS, USER_STUDY, WEBSITE } from './format';
 import Overview from './Overview';
 import Sessions from './Sessions';
 import SessionDetail from './SessionDetail';
@@ -117,6 +117,7 @@ const Admin = () => {
             <TextField select size="small" label="Study" value={filter.study} onChange={set('study')} sx={{ minWidth: 150 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
               <MenuItem value="">All</MenuItem>
               <MenuItem value={WEBSITE}>Website visitors</MenuItem>
+              <MenuItem value={USER_STUDY}>{USER_STUDY}</MenuItem>
               {data?.studies.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
             </TextField>
             <TextField select size="small" label="Result" value={filter.result} onChange={set('result')} sx={{ minWidth: 150 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>

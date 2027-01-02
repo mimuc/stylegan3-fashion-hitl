@@ -4,7 +4,7 @@ import re
 
 from flask import has_request_context, request
 
-NUMBER = "0.3.0"  # increase with every change of the flask-server
+NUMBER = "0.4.0"  # increase with every change of the flask-server
 
 
 def git_commit():

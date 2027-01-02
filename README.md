@@ -57,6 +57,9 @@ flask-server after a change and increase its `version`.
 * A line in `text` can have one version for `web` and one for `prolific`, and `"only": "prolific"` shows an item only there.
 * The raw answers are in `task-data/<session>/questionnaire_<page>.json`. Before the consent, the server saves no data of a participant,
   only the empty session. Sending a page again keeps the earlier answers, the last ones count.
+* The sessions of the user study in 2025 have their answers from Qualtrics, with `"source": "Qualtrics"` in `study.json` and the version
+  `qualtrics-2025`. Their consent form does not allow to publish the data (`"confidential": true`). Qualtrics only saved when the whole
+  survey ended, so all pages have this time. The original files are in `flask-server/admin-data/user-study-2025`.
 * The admin page shows the answers of a session and has a CSV file with one row per participant, with the codes and column names of the
   Qualtrics export of the user study.
 

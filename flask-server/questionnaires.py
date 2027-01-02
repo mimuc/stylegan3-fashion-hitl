@@ -38,6 +38,9 @@ DEFAULTS = {"participants": 20, "minutes": 60, "latent_space": "z", "compensatio
 WEB, PROLIFIC = "web", "prolific"
 
 CONSENT, AGREED = "consent", {"Consent": "1"}
+IMPORTED = "qualtrics-2025"  # instead of the version of the questions, for the answers of the user study in 2025
+IMPORTED_CONSENT = ("Agreed to the consent form of the 2025 study (LMU). It says that the data will not be published and kept confidential, "
+                    "stored for a maximum of 10 years, and deleted after the end of the research.")
 IS_DRAFT = PAGES[CONSENT].get("draft", False)
 
 
@@ -248,6 +251,8 @@ def readable(answers):
             rule = rules.get(name, {})
             values = value if isinstance(value, list) else [value]
             labels = [str(rule["values"].get(v, v)) if "values" in rule else str(v) for v in values]
+            if page_id == CONSENT and last["questions_version"] == IMPORTED:
+                labels = [IMPORTED_CONSENT]  # never the current text, these participants did not see it
             shown.append({"name": name, "question": rule.get("question", name), "answer": ", ".join(labels)})
         pages.append({"page": page_id, "title": PAGES.get(page_id, {}).get("title", page_id), "submitted": last["submitted"],
                       "duration_ms": last["duration_ms"], "questions_version": last["questions_version"],

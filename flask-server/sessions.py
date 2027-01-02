@@ -48,7 +48,10 @@ def mode(uuid):
 
 
 def study(uuid):
-    """Returns the settings that a session of /study started with, see start_settings in questionnaires.py. "name" is empty for visitors of the website."""
+    """
+    Returns the settings that a session of /study started with, see start_settings in questionnaires.py. "name" is empty for
+    visitors of the website. Sessions of the user study in 2025 have "source": "Qualtrics", their answers were imported later.
+    """
     content = _read(os.path.join(TASK_DATA_DIR, uuid), "study.json")
     return json.loads(content) if content else {}
 
@@ -133,7 +136,9 @@ def load(uuid):
         for row in csv.DictReader(io.StringIO(_read(folder, "randomized.csv"))):
             targets[int(row["Index"])] = row["original"]
 
-    files = [os.path.join(folder, f) for f in os.listdir(folder) if re.fullmatch(r"(task\d+\.(json|txt)|randomized\.csv|started\.txt|questionnaire_\w+\.json)", f)]
+    imported = settings.get("source", "")
+    files = [os.path.join(folder, f) for f in os.listdir(folder) if re.fullmatch(r"(task\d+\.(json|txt)|randomized\.csv|started\.txt|questionnaire_\w+\.json)", f)
+             and not (imported and f.startswith("questionnaire_"))]  # the time of the import says nothing about the session
     times = [os.path.getmtime(f) for f in files] or [os.path.getmtime(folder)]
     # Sessions before version 0.2.0 have no saved start time, the oldest file is the best estimate
     started = _read(folder, "started.txt") or _iso(min(times))
@@ -188,6 +193,7 @@ def load(uuid):
         "uuid": uuid,
         "page": page,
         "study": settings.get("name", ""),
+        "source": imported,
         "prolific_id": _prolific_id(answers),
         "latent_space": _read(folder, "latent_space.txt") or "z",
         "started": started,
@@ -216,7 +222,7 @@ def find(args, marks):
             continue
         if args.get("page") and session["page"] != args["page"]:
             continue
-        if args.get("study") and (session["page"] != "study" or (session["study"] or WEBSITE) != args["study"]):
+        if args.get("study") and (session["study"] or (WEBSITE if session["page"] == "study" else "")) != args["study"]:
             continue
         if args.get("result"):
             if session["result"] != args["result"]:
@@ -297,6 +303,11 @@ def stored_in(uuid, marks):
              if os.path.isdir(os.path.join(base, uuid))]
     if uuid in marks:
         found.append({"what": "Mark and note, the entry with this session ID", "path": os.path.join(SERVER_DIR, "admin-data", "marks.json")})
+    folder = os.path.join(SERVER_DIR, "admin-data", "user-study-2025")
+    for name in sorted(os.listdir(folder)) if study(uuid).get("source") and os.path.isdir(folder) else []:
+        with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as f:
+            if uuid in f.read():
+                found.append({"what": "Original export of Qualtrics, the row with this session ID", "path": os.path.join(folder, name)})
     folder = os.path.join(SERVER_DIR, "logs")
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if name.endswith(".log"):

@@ -57,6 +57,12 @@ const SessionDetail = ({ uuid, onOpen, onBack, onError }) => {
             {session.prolific_id && <>Prolific ID {session.prolific_id}<br /></>}
             Versions: client {session.versions.client_version.join(', ') || '–'}, server {session.versions.server_version.join(', ') || '–'}, generator {session.versions.gen_version.join(', ') || '–'}
           </Typography>
+          {session.source && (
+            <Alert severity="info">
+              The answers were imported from {session.source}. This person was told that the data will not be published, is stored for a maximum of 10 years,
+              and is deleted after the end of the research.
+            </Alert>
+          )}
           {session.same_person.length > 0 && (
             <Alert severity="warning">
               This Prolific ID has other sessions. Mark the ones that should not count as &quot;exclude&quot;.
