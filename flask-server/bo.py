@@ -16,15 +16,6 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Globaler Dictionary um Scaler pro User zu speichern
-_user_scalers = {}
-
-def get_user_scaler(uuid):
-    """Holt oder erstellt UserScaler für einen User"""
-    if uuid not in _user_scalers:
-        _user_scalers[uuid] = UserScaler(window=40, p_low=10, p_high=90, min_span=10)
-    return _user_scalers[uuid]
-
 def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATION, decay_rate=None, w_range=None):
     """
     Optimize the latent space for a given task.
@@ -63,7 +54,8 @@ def optimize(uuid, taskId, latent_dim=None, num_return: int = IMAGES_PER_ITERATI
     # --- Clean vectors and normalize ratings with UserScaler ---
     vectors_clean = []
     ratings_clean = []
-    scaler = get_user_scaler(uuid)
+    # Only the ratings of this dress, so the result does not depend on earlier rounds, other dresses or the server process
+    scaler = UserScaler(task_ratings, window=40, p_low=10, p_high=90, min_span=10)
     
     for vec, rating in zip(lstVectors, task_ratings):
         try:

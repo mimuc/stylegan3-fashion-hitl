@@ -7,8 +7,9 @@ import numpy as np
 class UserScaler:
     """Adaptive rating scaler that normalizes user ratings based on their usage patterns"""
     
-    def __init__(self, window=40, p_low=10, p_high=90, min_span=10):
-        self.buf = deque(maxlen=window)
+    def __init__(self, ratings, window=40, p_low=10, p_high=90, min_span=10):
+        # The range is calculated once from the last ratings, then all ratings are scaled in the same way
+        self.buf = deque((float(r) for r in ratings), maxlen=window)
         self.p_low = p_low
         self.p_high = p_high
         self.min_span = min_span 
@@ -38,7 +39,6 @@ class UserScaler:
 
     def normalize(self, r):
         # r in [0,100] (Rohwert vom Slider)
-        self.buf.append(float(r))
         if self.extremes_used():
             a, b = 0.0, 100.0
         else:
