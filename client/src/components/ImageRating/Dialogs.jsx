@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import { confirmSatisfiedQuesion, confirmSatisfiedButtonCancel, confirmSatisfiedButtonConfirm, navigateToCompletedText, skipTitle, skipWarning, buttonSkip, buttonKeepRating } from "../../locales/en";
+import { confirmSatisfiedQuesion, confirmSatisfiedButtonCancel, confirmSatisfiedButtonConfirm, navigateToCompletedText, navigateToQuestionsText, skipTitle, skipWarning, buttonSkip, buttonKeepRating } from "../../locales/en";
 import { useNavigate } from 'react-router-dom';
 import { getCompletedPath } from './utils';
 
@@ -64,7 +64,7 @@ export function DoneDialog(props) {
   return (
     <Dialog open={props.open} aria-labelledby={textId} sx={{ backdropFilter: "blur(5px)" }}>
       <DialogContent id={textId}>
-        {navigateToCompletedText}
+        {window.location.pathname.startsWith('/study') ? navigateToQuestionsText : navigateToCompletedText}
       </DialogContent>
       <DialogActions>
         <Button variant="contained" onClick={handleStudyDone}>

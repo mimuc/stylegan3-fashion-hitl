@@ -150,6 +150,11 @@ def save_mode(uuid, mode):
     with open(os.path.join(get_user_data_dir(uuid), "mode.txt"), "w") as f:
         f.write(mode)
 
+def save_study(uuid, content):
+    """Saves the study settings that a session of /study started with. "name" is empty for visitors of the website."""
+    with open(os.path.join(get_user_data_dir(uuid), "study.json"), "w", encoding="utf-8") as f:
+        json.dump(content, f, indent=2, ensure_ascii=False)
+
 def save_start_time(uuid):
     """Saves when the session started."""
     with open(os.path.join(get_user_data_dir(uuid), "started.txt"), "w") as f:

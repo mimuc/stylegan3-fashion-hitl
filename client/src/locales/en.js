@@ -48,15 +48,44 @@ export const welcomeThanks = [
 
 
 
-export const YourDone = [
-
-  `Congratulations on your creativity 🎨 🖼️`
-
-];
-
-
-
 export const navigateToCompletedText = `You are done 🎉!`;
+
+export const navigateToQuestionsText = "All your dresses are done 🎉! Only a few questions are left.";
+
+export const studyDone = "Thanks for taking part! 🎉";
+
+export const studyDoneText = "Your answers are saved. You can close this page now.";
+
+export const buttonComplete = "Finish and go back to Prolific";
+
+export const buttonNext = "Next";
+
+export const answersMissing = "Please answer the marked questions.";
+
+export const answersNotSaved = "Your answers could not be saved. Please check your internet connection and try again.";
+
+export const questionsNotLoaded = "The page could not be loaded. Please check your internet connection and try again.";
+
+export const studyErrors = {
+  unknown: "This study link does not work. Please open it again from Prolific or contact the researchers there.",
+  closed: "This study is closed and accepts no new participants.",
+};
+
+export const optionalText = "optional";
+
+export const consentDraft = "Draft of the consent form: do not collect data with it yet.";
+
+export const buttonSaveConsent = "Save or print this form";
+
+export const declinedTitle = "You did not agree to take part";
+
+export const declinedText = "We did not save any answers. You can close this page now.";
+
+export const declinedTextProlific = "We did not save any answers. Please return your submission on Prolific, so that someone else can take your place.";
+
+export const buttonBackToConsent = "Back to the consent form";
+
+export const sessionIdText = "If you want your data to be deleted, contact us and tell us this ID:";
 
 export const buttonStartText = "Start";
 
@@ -123,10 +152,6 @@ export const describeDress = "Example dress description: A green dress with shor
 export const pleaseRateImage = "Rate the similarity of the Newly Generated Dress to the target dress";
 
 export const textTask = "Describe a dress you have in mind and save it. Then rate each new dress until you are satisfied.";
-
-
-
-export const completeInstruction = ["Thanks for clicking the button above! Please complete the second part of the questionnaire 📝 😊! To do so, scroll down and click on the black button in the lower right corner of the main window to continue with the questions about the application."];
 
 export const landingName = "AI-Dress Designer";
 

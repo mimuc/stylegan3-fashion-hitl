@@ -13,10 +13,11 @@ from config import IMAGES_PER_ITERATION
 
 import latent_manipulation_interface
 import admin
+from questionnaires import questionnaires, read_studies, start_settings, WEBSITE
 # import eeg_ratings
 
 from version import client_version
-from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy, load_task_vectors, save_task_vectors, save_latent_space, save_mode, save_start_time, session_lock
+from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, get_task_data_dir, ensure_directories, get_user_data_dir, get_user_data_dir_legacy, load_task_vectors, save_task_vectors, save_latent_space, save_mode, save_study, save_start_time, session_lock
 
 app = Flask(__name__)
 admin.start_logging()
@@ -53,6 +54,9 @@ def one_at_a_time(route):
             return route(*args, **kwargs)
     return wrapper
 
+# Registered here, so that check_ids runs before its check of the consent
+app.register_blueprint(questionnaires)
+
 # Dateien
 task_RATINGS_PREFIX = 'task'
 task_RATINGS_SUFFIX = '.json'
@@ -74,20 +78,30 @@ def index():
 def get_uuid():
     """
     Endpoint to retrieve the UUID of the server.
-    The optional parameter "space" sets the latent space for this user: "z" (default, as in the user study) or "w".
+    The optional parameter "space" sets the latent space for this user: "z" (as in the user study) or "w". The default is the
+    setting from the admin page for the mode "study", otherwise "z". Studies on Prolific always use their setting.
     The optional parameter "mode" tells which page started the session: "study" (default), "rate" or "free".
+    The optional parameter "study" is the name of a Prolific study from the admin page, for the mode "study".
 
     Returns
     -------
     str
         The UUID of the server. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
     """
-    latent_space = request.args.get("space", "z")
-    if latent_space not in ("z", "w"):
+    latent_space = request.args.get("space")
+    if latent_space not in (None, "z", "w"):
         return jsonify({"status": "error", "message": "space must be 'z' or 'w'"}), 200
     mode = request.args.get("mode", "study")
     if mode not in ("study", "rate", "free"):
         return jsonify({"status": "error", "message": "mode must be 'study', 'rate' or 'free'"}), 200
+    if mode == "study":
+        study = request.args.get("study")
+        settings = read_studies().get(WEBSITE if study is None else study) if study != WEBSITE else None
+        if not settings or not settings["open"]:
+            # Never fall back to the consent form without compensation
+            return jsonify({"status": "error", "message": "This study does not exist or is closed", "study_error": "closed" if settings else "unknown"}), 200
+        if study is not None or latent_space is None:
+            latent_space = settings["latent_space"]
 
     # try:
     new_uuid = uuid.uuid4()
@@ -103,8 +117,10 @@ def get_uuid():
         return jsonify({"status": "error", "message": "Could not generate a unique UUID after 1000 attempts"}), 200
     else:
         ensure_directories(new_uuid)
-        save_latent_space(new_uuid, latent_space)
+        save_latent_space(new_uuid, latent_space or "z")
         save_mode(new_uuid, mode)
+        if mode == "study":
+            save_study(new_uuid, start_settings(study or "", settings))
         save_start_time(new_uuid)
         return jsonify({"status": "success",  "uuid": new_uuid }), 200
 

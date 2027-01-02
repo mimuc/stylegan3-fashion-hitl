@@ -1,19 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert, Box, Button, MenuItem, Tab, Tabs, TextField, Typography } from '@mui/material';
-import { csvUrl, getSessions, getSystem, login, logout } from './api';
-import { PAGES, RESULTS } from './format';
+import { answersUrl, csvUrl, getSessions, getSystem, login, logout } from './api';
+import { PAGES, RESULTS, WEBSITE } from './format';
 import Overview from './Overview';
 import Sessions from './Sessions';
 import SessionDetail from './SessionDetail';
 import System, { diskWarning, generatorState } from './System';
+import Studies from './Studies';
 import Logs from './Logs';
 import { INK, ROSE, TINT } from '../../theme';
 
 const SYSTEM_INTERVAL_MS = 30000;
-const TABS = { overview: 'Overview', sessions: 'Sessions', system: 'System', logs: 'Logs' };
+const TABS = { overview: 'Overview', sessions: 'Sessions', studies: 'Studies', system: 'System', logs: 'Logs' };
 const PAGE_WIDTH = { boxSizing: 'border-box', maxWidth: '1400px', margin: '0 auto', paddingLeft: '20px', paddingRight: '20px' };
-const NO_FILTER = { from: '', to: '', page: '', result: '' };
+const NO_FILTER = { from: '', to: '', page: '', study: '', result: '' };
 
 const Title = () => <Typography component="h1" sx={{ fontSize: '2rem', fontWeight: 'bold', lineHeight: 1.1, letterSpacing: '-0.025em' }}>Admin</Typography>;
 
@@ -95,7 +96,7 @@ const Admin = () => {
             <Button variant="outlined" onClick={() => { setError(''); setRefresh(refresh + 1); }}>Refresh</Button>
             <Button variant="outlined" onClick={onLogout}>Log out</Button>
           </Box>
-          <Tabs value={tab} onChange={(e, value) => setParams({ tab: value })}>
+          <Tabs value={tab} variant="scrollable" allowScrollButtonsMobile onChange={(e, value) => setParams({ tab: value })}>
             {Object.entries(TABS).map(([key, name]) => <Tab key={key} value={key} label={name} />)}
           </Tabs>
         </Box>
@@ -113,18 +114,25 @@ const Admin = () => {
               <MenuItem value="">All</MenuItem>
               {Object.entries(PAGES).map(([key, name]) => <MenuItem key={key} value={key}>{name}</MenuItem>)}
             </TextField>
+            <TextField select size="small" label="Study" value={filter.study} onChange={set('study')} sx={{ minWidth: 150 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
+              <MenuItem value="">All</MenuItem>
+              <MenuItem value={WEBSITE}>Website visitors</MenuItem>
+              {data?.studies.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
+            </TextField>
             <TextField select size="small" label="Result" value={filter.result} onChange={set('result')} sx={{ minWidth: 150 }} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
               <MenuItem value="">All</MenuItem>
               {RESULTS.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
             </TextField>
             <Button variant="outlined" onClick={() => setFilter(NO_FILTER)}>Reset</Button>
             <Button variant="outlined" href={csvUrl(filter)}>Download ratings as CSV</Button>
+            <Button variant="outlined" href={answersUrl(filter)}>Download answers as CSV</Button>
           </Box>
         )}
 
         {tab === 'overview' && data && <Overview data={data.overview} />}
         {tab === 'sessions' && !session && data && <Sessions sessions={data.sessions} onOpen={(uuid) => setParams({ tab: 'sessions', session: uuid })} />}
-        {session && <SessionDetail key={`${session}${refresh}`} uuid={session} onBack={() => setParams({ tab: 'sessions' })} onError={onError} />}
+        {session && <SessionDetail key={`${session}${refresh}`} uuid={session} onOpen={(uuid) => setParams({ tab: 'sessions', session: uuid })} onBack={() => setParams({ tab: 'sessions' })} onError={onError} />}
+        {tab === 'studies' && <Studies key={refresh} onError={onError} />}
         {tab === 'system' && system && <System system={system} onRefresh={loadSystem} />}
         {tab === 'logs' && <Logs refresh={refresh} onError={onError} />}
       </Box>

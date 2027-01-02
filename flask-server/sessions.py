@@ -23,6 +23,7 @@ ABANDONED_AFTER_S = 60 * 60
 TASK_B = 10
 EXPECTED_TASKS = {"rate": [1], "free": [TASK_B]}  # all others: 1 to 10
 OLD_STUDY = "unknown"  # no page was saved, as in the user study
+WEBSITE = "(website)"  # name for sessions of /study without a study on Prolific
 
 VERSION_KEYS = ("client_version", "server_version", "gen_version")
 
@@ -39,6 +40,53 @@ def _read(folder, name):
         return None
     with open(path, encoding="utf-8", errors="replace") as f:
         return f.read()
+
+
+def mode(uuid):
+    """Page that started the session: "study", "rate" or "free"."""
+    return _read(os.path.join(TASK_DATA_DIR, uuid), "mode.txt") or OLD_STUDY
+
+
+def study(uuid):
+    """Returns the settings that a session of /study started with, see start_settings in questionnaires.py. "name" is empty for visitors of the website."""
+    content = _read(os.path.join(TASK_DATA_DIR, uuid), "study.json")
+    return json.loads(content) if content else {}
+
+
+def _read_questionnaires(folder):
+    """Returns {page ID: list of submissions}, the last one counts."""
+    pages = {}
+    for name in os.listdir(folder):
+        match = re.fullmatch(r"questionnaire_(\w+)\.json", name)
+        if match:
+            pages[match.group(1)] = json.loads(_read(folder, name))["submissions"]
+    return pages
+
+
+def _prolific_id(answers):
+    for submissions in answers.values():
+        if "PROLIFIC_PID" in submissions[-1]["answers"]:
+            return submissions[-1]["answers"]["PROLIFIC_PID"]
+    return ""
+
+
+def same_person(marks):
+    """Returns {Prolific ID in lower case: [{"uuid":, "study":, "started":}]} for IDs with several sessions, without marked sessions."""
+    people = {}
+    for uuid in session_ids():
+        if marks.get(uuid, {}).get("mark"):
+            continue
+        folder = os.path.join(TASK_DATA_DIR, uuid)
+        prolific_id = _prolific_id(_read_questionnaires(folder)).lower()
+        if prolific_id:
+            people.setdefault(prolific_id, []).append({"uuid": uuid, "study": study(uuid).get("name", ""), "started": _read(folder, "started.txt") or ""})
+    return {key: sorted(found, key=lambda s: s["started"]) for key, found in people.items() if len(found) > 1}
+
+
+def _others(session, people):
+    """The other sessions of the same person. Empty for a marked session, because it does not count."""
+    found = [] if session["mark"] else people.get(session["prolific_id"].lower(), [])
+    return [s for s in found if s["uuid"] != session["uuid"]]
 
 
 def _read_tasks(folder):
@@ -76,14 +124,16 @@ def load(uuid):
     """Returns the summary of one session, including the content of its task files in "raw"."""
     folder = os.path.join(TASK_DATA_DIR, uuid)
     raw = _read_tasks(folder)
+    answers = _read_questionnaires(folder)
     page = _read(folder, "mode.txt") or OLD_STUDY
+    settings = study(uuid)
 
     targets = {}
     if os.path.exists(os.path.join(folder, "randomized.csv")):
         for row in csv.DictReader(io.StringIO(_read(folder, "randomized.csv"))):
             targets[int(row["Index"])] = row["original"]
 
-    files = [os.path.join(folder, f) for f in os.listdir(folder) if re.fullmatch(r"(task\d+\.(json|txt)|randomized\.csv|started\.txt)", f)]
+    files = [os.path.join(folder, f) for f in os.listdir(folder) if re.fullmatch(r"(task\d+\.(json|txt)|randomized\.csv|started\.txt|questionnaire_\w+\.json)", f)]
     times = [os.path.getmtime(f) for f in files] or [os.path.getmtime(folder)]
     # Sessions before version 0.2.0 have no saved start time, the oldest file is the best estimate
     started = _read(folder, "started.txt") or _iso(min(times))
@@ -123,10 +173,13 @@ def load(uuid):
     expected = EXPECTED_TASKS.get(page, range(1, TASK_B + 1))
     results = {t["id"]: t["result"] for t in tasks}
     ended = ("satisfied", "skipped", "not recorded")
-    if not started_tasks:
+    missing = [p for p in settings.get("pages", []) if p not in answers]
+    if not started_tasks and not answers:
         result = "not started"
     elif results.get(expected[-1]) in ended:  # earlier tasks can be left out in the study
         result = results[expected[0]] if len(expected) == 1 else "completed"
+        if missing:
+            result = "in progress" if open_result == "in progress" else "questionnaires missing"
     else:
         result = open_result
 
@@ -134,6 +187,8 @@ def load(uuid):
     return {
         "uuid": uuid,
         "page": page,
+        "study": settings.get("name", ""),
+        "prolific_id": _prolific_id(answers),
         "latent_space": _read(folder, "latent_space.txt") or "z",
         "started": started,
         "last_activity": _iso(max(times)),
@@ -143,6 +198,9 @@ def load(uuid):
         "iterations": sum(t["iterations"] for t in started_tasks),
         "ratings": sum(t["ratings"] for t in started_tasks),
         "versions": versions,
+        "answers_done": len(answers),
+        "answers_expected": len(settings.get("pages", answers)),
+        "answers": answers,
         "tasks": tasks,
         "raw": raw,
     }
@@ -151,11 +209,14 @@ def load(uuid):
 def find(args, marks):
     """Returns the sessions for the filter of the admin page, newest first."""
     found = []
+    people = same_person(marks)
     for uuid in session_ids():
         session = load(uuid)
         if (args.get("from") and session["started"][:10] < args["from"]) or (args.get("to") and session["started"][:10] > args["to"]):
             continue
         if args.get("page") and session["page"] != args["page"]:
+            continue
+        if args.get("study") and (session["page"] != "study" or (session["study"] or WEBSITE) != args["study"]):
             continue
         if args.get("result"):
             if session["result"] != args["result"]:
@@ -163,8 +224,22 @@ def find(args, marks):
         elif session["result"] == "not started":
             continue
         session.update({"mark": "", "note": "", **marks.get(uuid, {})})
+        session["same_person"] = _others(session, people)
         found.append(session)
     return sorted(found, key=lambda s: datetime.fromisoformat(s["started"]), reverse=True)
+
+
+def participants(marks):
+    """Returns {name of the study: {result: number of sessions}} of the sessions with consent. Marked sessions are left out."""
+    counts = {}
+    for uuid in session_ids():
+        if mode(uuid) != "study" or marks.get(uuid, {}).get("mark"):
+            continue
+        session = load(uuid)
+        if "consent" in session["answers"]:
+            results = counts.setdefault(session["study"] or WEBSITE, {})
+            results[session["result"]] = results.get(session["result"], 0) + 1
+    return counts
 
 
 def overview(sessions):
@@ -212,12 +287,30 @@ def overview(sessions):
 
 
 def for_list(session):
-    return {k: v for k, v in session.items() if k not in ("raw", "tasks")}
+    return {k: v for k, v in session.items() if k not in ("raw", "tasks", "answers")}
+
+
+def stored_in(uuid, marks):
+    """Returns [{"what":, "path":}] with every place on this server that has data of a session, for deletion requests."""
+    found = [{"what": what, "path": os.path.join(base, uuid)}
+             for what, base in (("Session with ratings, answers and images", TASK_DATA_DIR), ("Tutorial", TUTORIAL_DIR))
+             if os.path.isdir(os.path.join(base, uuid))]
+    if uuid in marks:
+        found.append({"what": "Mark and note, the entry with this session ID", "path": os.path.join(SERVER_DIR, "admin-data", "marks.json")})
+    folder = os.path.join(SERVER_DIR, "logs")
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith(".log"):
+            with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as f:
+                if any(uuid in line for line in f):
+                    found.append({"what": "Log, the lines with this session ID", "path": os.path.join(folder, name)})
+    return found
 
 
 def detail(uuid, marks):
     """Returns one session with every iteration, its images, ratings and decision times."""
     session = {**load(uuid), "mark": "", "note": "", **marks.get(uuid, {})}
+    session["same_person"] = _others(session, same_person(marks))
+    session["stored_in"] = stored_in(uuid, marks)
     raw = session.pop("raw")
     for task in session["tasks"]:
         final = raw[task["id"]].get("_satisfied_info") or {}
@@ -240,13 +333,16 @@ def detail(uuid, marks):
 CSV_COLUMNS = ["session", "page", "latent_space", "session_started", "session_result", "mark", "note",
                "task", "task_type", "task_result", "task_duration_ms", "target", "description",
                "iteration", "image_index", "image_file", "rating", "decision_time_ms", "final_choice",
-               "truncation_psi", *VERSION_KEYS]
+               "truncation_psi", *VERSION_KEYS, "study"]
+
+
+def safe_text(value):
+    """Visitors write some of the texts: keep spreadsheets from running them as formulas."""
+    return "'" + value if value and value[0] in "=+-@\t\r" else value
 
 
 def to_csv(sessions):
     """One row per rating. "iteration" and "image_index" start with 0, as in the files."""
-    # Visitors write the descriptions: keep spreadsheets from running them as formulas
-    text = lambda value: "'" + value if value and value[0] in "=+-@\t\r" else value
     out = io.StringIO()
     writer = csv.writer(out)
     writer.writerow(CSV_COLUMNS)
@@ -257,11 +353,11 @@ def to_csv(sessions):
                 images = iteration.get("images") or []
                 for index, rating, ms in _ratings(iteration):
                     writer.writerow([
-                        s["uuid"], s["page"], s["latent_space"], s["started"], s["result"], s["mark"], text(s["note"]),
-                        t["id"], t["type"], t["result"], t["duration_ms"], t["target"], text(t["description"]),
+                        s["uuid"], s["page"], s["latent_space"], s["started"], s["result"], s["mark"], safe_text(s["note"]),
+                        t["id"], t["type"], t["result"], t["duration_ms"], t["target"], safe_text(t["description"]),
                         number, index, images[index] if index < len(images) else None, rating, ms,
                         final.get("iteration") == number and final.get("imageIndex") == index,
-                        iteration.get("truncation_psi"), *(iteration.get(k) for k in VERSION_KEYS)])
+                        iteration.get("truncation_psi"), *(iteration.get(k) for k in VERSION_KEYS), s["study"]])
     return out.getvalue()
 
 

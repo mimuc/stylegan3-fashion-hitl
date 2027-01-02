@@ -23,8 +23,11 @@ export const getLogs = (date) => request(`logs?${query({ date })}`);
 export const getSessions = (filter) => request(`sessions?${query(filter)}`);
 export const getSession = (uuid) => request(`sessions/${uuid}`);
 export const setMark = (uuid, mark, note) => request(`sessions/${uuid}/mark`, { mark, note });
+export const getStudies = () => request('studies');
+export const saveStudy = (study) => request('studies', study);
 
 export const csvUrl = (filter) => `${ADMIN}ratings.csv?${query(filter)}`;
+export const answersUrl = (filter) => `${ADMIN}answers.csv?${query(filter)}`;
 export const zipUrl = (uuid) => `${ADMIN}sessions/${uuid}.zip`;
 export const imageUrl = (uuid, file, full = false) => `${ADMIN}sessions/${uuid}/images/${file}${full ? '?full=1' : ''}`;
 export const targetUrl = (name) => `${ADMIN}targets/${name}`;

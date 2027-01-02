@@ -10,7 +10,10 @@ import ImageRatingComponent from './components/ImageRatingComponent';
 import ImageFreeComponent from './components/ImageFreeComponent';
 import WelcomeComponent from './components/WelcomeComponent';
 import TutorialComponent from './components/TutorialComponent';
+import { Alert } from '@mui/material';
+import { questionsNotLoaded, studyErrors } from './locales/en';
 import { getUUID } from './components/ImageRating/api';
+import Questionnaire from './components/Questionnaire/Questionnaire';
 import TaskCompleted from './components/TaskCompleted';
 import LandingComponent from './components/LandingComponent';
 
@@ -36,6 +39,7 @@ function App() {
   }, []);
 
   const [uuid, setUuid] = useState(null);
+  const [startError, setStartError] = useState('');
   let hasRequestedUUID = false;
 
   useEffect(() => {
@@ -60,7 +64,10 @@ function App() {
 
         window.location.href = `${window.location.origin}${window.location.pathname}?${currentParams}`;
       })
-      .catch(err => console.error("Error fetching UUID:", err));
+      .catch(err => {
+        console.error("Error fetching UUID:", err);
+        setStartError(studyErrors[err.studyError] || questionsNotLoaded);
+      });
   }, []);
 
 
@@ -77,25 +84,36 @@ function App() {
           <Router>
             {/* display: contents, so that the pages are laid out as if <main> was not there */}
             <main style={{ display: 'contents' }}>
+            {startError ? <div className="questions"><Alert severity="error">{startError}</Alert></div> : (
             <Routes>
               <Route path="/" element={<LandingComponent />} />
               <Route path="/admin" element={<Suspense fallback={null}><AdminComponent /></Suspense>} />
 
-              {/* Complete user study */}
+              {/* Complete user study. Every page first asks for the questionnaires that are still open, so nobody gets around the consent. */}
               <Route path="/study" element={
+                <Questionnaire uuid={uuid} when="before">
                 <WelcomeComponent uuid={uuid} debugging={debugging} />
+              </Questionnaire>
               } />
               <Route path="/study/tutorial" element={
+                <Questionnaire uuid={uuid} when="before">
                 <TutorialComponent uuid={uuid} debugging={debugging} />
+              </Questionnaire>
               } />
               <Route path="/study/rating" element={
+                <Questionnaire uuid={uuid} when="before">
                 <ImageRatingComponent timer={timerRef} uuid={uuid} debugging={debugging} tutorial={false} />
+              </Questionnaire>
               } />
               <Route path="/study/free" element={
+                <Questionnaire uuid={uuid} when="before">
                 <ImageFreeComponent timer={timerRef} uuid={uuid} debugging={debugging} />
+              </Questionnaire>
               } />
               <Route path="/study/completed" element={
+                <Questionnaire uuid={uuid} when="after">
                 <TaskCompleted uuid={uuid} debugging={debugging} />
+              </Questionnaire>
               } />
 
               {/* One target dress of the study. The server shuffles the targets for each uuid, so task 1 is a random one. */}
@@ -110,6 +128,7 @@ function App() {
               } />
               <Route path="/free/completed" element={<TaskCompleted uuid={uuid} standalone={true} />} />
             </Routes>
+            )}
             </main>
           </Router>
           <Footer debugging={debugging} />

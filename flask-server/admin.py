@@ -25,12 +25,13 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from PIL import Image
 
 import latent_manipulation_interface
+import questionnaires
 import sessions
 from version import VERSION
 
 SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
 LOG_DIR = os.path.join(SERVER_DIR, "logs")
-ADMIN_DATA_DIR = os.path.join(SERVER_DIR, "admin-data")  # marks, failed logins and the key for the cookies
+ADMIN_DATA_DIR = os.path.join(SERVER_DIR, "admin-data")  # marks, studies, failed logins and the key for the cookies
 ENV_FILE = os.path.join(SERVER_DIR, ".env")
 MAX_LINES = 5000
 
@@ -197,10 +198,12 @@ def get_sessions():
     ------------------------------
     from, to : first and last day of the session start, as YYYY-MM-DD
     page : "study", "rate", "free", or "unknown" for sessions without a saved page, such as those of the user study
+    study : name of a study on Prolific, or "(website)" for the other sessions of /study
     result : result of the session. Without it, sessions without any rating are left out.
     """
     found = sessions.find(request.args, read_marks())
-    return jsonify({"status": "success", "overview": sessions.overview(found), "sessions": [sessions.for_list(s) for s in found]})
+    return jsonify({"status": "success", "overview": sessions.overview(found), "sessions": [sessions.for_list(s) for s in found],
+                    "studies": [name for name in questionnaires.read_studies() if name != sessions.WEBSITE]})
 
 
 @admin.route("/api/admin/ratings.csv", methods=["GET"])
@@ -211,6 +214,14 @@ def get_csv():
                     headers={"Content-Disposition": f"attachment; filename=ratings_{datetime.now():%Y-%m-%d_%H%M}.csv"})
 
 
+@admin.route("/api/admin/answers.csv", methods=["GET"])
+def get_answers_csv():
+    """One row per session with answers to the questionnaires, with the same filter as /api/admin/sessions."""
+    found = sessions.find(request.args, read_marks())
+    return Response(questionnaires.to_csv(found), mimetype="text/csv",
+                    headers={"Content-Disposition": f"attachment; filename=answers_{datetime.now():%Y-%m-%d_%H%M}.csv"})
+
+
 def not_found():
     return jsonify({"status": "error", "message": "Not found"}), 404
 
@@ -219,7 +230,9 @@ def not_found():
 def get_session(uuid):
     if uuid not in sessions.session_ids():
         return not_found()
-    return jsonify({"status": "success", "session": sessions.detail(uuid, read_marks())})
+    session = sessions.detail(uuid, read_marks())
+    session["answers"] = questionnaires.readable(session["answers"])
+    return jsonify({"status": "success", "session": session})
 
 
 @admin.route("/api/admin/sessions/<uuid>.zip", methods=["GET"])
@@ -242,6 +255,68 @@ def set_mark(uuid):
         marks[uuid] = {"mark": mark, "note": note}
     logger.info(f"Marked session {uuid} as '{mark}'")
     return jsonify({"status": "success", "mark": mark, "note": note})
+
+
+# ---------- Studies ----------
+
+def studies_response():
+    """All studies with the number of participants per result, first the one for the website."""
+    counts = sessions.participants(read_marks())
+    studies = [{"name": name, **study, "counts": counts.get(name, {})} for name, study in questionnaires.read_studies().items()]
+    return jsonify({"status": "success", "website": sessions.WEBSITE, "is_draft": questionnaires.IS_DRAFT, "studies": studies})
+
+
+@admin.route("/api/admin/studies", methods=["GET"])
+def get_studies():
+    return studies_response()
+
+
+@admin.route("/api/admin/studies", methods=["POST"])
+def save_study():
+    """
+    Add ("is_new": true) or change a study with JSON "name", "participants", "minutes", "latent_space", "compensation",
+    "completion_url" and "open". The name "(website)" is for visitors of the website, without compensation and completion link.
+    There is no route to delete or rename a study, because sessions refer to it. Started sessions keep their settings.
+    """
+    data = request.get_json(silent=True)
+    data = data if isinstance(data, dict) else {}
+    name, compensation, url = (str(data.get(key) or "").strip() for key in ("name", "compensation", "completion_url"))
+    is_open, people, minutes, space = (data.get(key) for key in ("open", "participants", "minutes", "latent_space"))
+    is_website = name == sessions.WEBSITE
+    whole = lambda value, highest: isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= highest
+    error = None
+    if not is_website and not re.fullmatch(r"[A-Za-z0-9_-]{1,60}", name):
+        error = "The name can only have letters, digits, _ and -, and up to 60 characters."
+    elif not is_website and (not compensation or len(compensation) > 200):
+        error = "Please enter the compensation, with up to 200 characters."
+    elif not is_website and (not re.fullmatch(r"https://[^\s/]+\.[^\s/]+/\S*", url) or len(url) > 500):
+        error = "Please enter the complete completion link from Prolific, starting with https://"
+    elif not isinstance(is_open, bool):
+        error = "open must be true or false"
+    elif not whole(people, 100000):
+        error = "Please enter the number of participants as a whole number."
+    elif not whole(minutes, 600):
+        error = "Please enter the duration in minutes, as a whole number up to 600."
+    elif space not in ("z", "w"):
+        error = "latent_space must be 'z' or 'w'"
+    elif is_open and not is_website and questionnaires.IS_DRAFT:
+        error = "The study cannot be open while the consent form is a draft."
+    if error:
+        return jsonify({"status": "error", "message": error}), 400
+    settings = {"participants": people, "minutes": minutes, "latent_space": space, "open": is_open}
+    if not is_website:
+        settings.update(compensation=compensation, completion_url=url)
+    has_participants = bool(sessions.participants(read_marks()).get(name))
+    with shared_json("studies.json", {}) as studies:
+        if data.get("is_new") and (name in studies or is_website):
+            return jsonify({"status": "error", "message": "A study with this name already exists."}), 409
+        if not data.get("is_new") and name not in studies and not is_website:
+            return not_found()
+        if not data.get("is_new") and has_participants and space != {**questionnaires.DEFAULTS, **studies.get(name, {})}["latent_space"]:
+            return jsonify({"status": "error", "message": "The latent space cannot change anymore, because the study has participants."}), 409
+        studies[name] = settings
+    logger.info(f"Saved study {name}: " + ", ".join(f"{key} '{value}'" for key, value in settings.items() if key != "completion_url"))
+    return studies_response()
 
 
 def small_image(folder, name):

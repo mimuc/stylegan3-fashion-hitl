@@ -1,0 +1,77 @@
+/* Questionnaires of the study */
+.questions {
+  align-self: flex-start;
+  display: grid;
+  gap: 28px;
+  width: min(820px, 100%);
+  min-width: 0;
+  box-sizing: border-box;
+  padding: calc(var(--header) + clamp(20px, 5vh, 48px)) 20px 64px;
+  color: #1d1417;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.questions * { box-sizing: border-box; min-width: 0; }
+.questions h1, .questions h2, .questions p { margin: 0; }
+.questions h1 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.2; letter-spacing: -0.025em; }
+.questions h2 { margin-top: 10px; font-size: 1rem; }
+.questions-text { display: grid; gap: 8px; }
+.questions-text ul { margin: 0; padding-left: 22px; }
+.questions-save { margin-top: 10px; }
+.questions-text a { margin-right: 20px; color: #a50f2d; }
+
+.question { display: grid; gap: 10px; }
+.question-title { font-weight: bold; white-space: pre-line; }
+.question-title small { color: #666; font-weight: normal; font-size: 0.9em; }
+.question.wrong, .question-row.wrong { outline: 2px solid #a50f2d; outline-offset: 8px; border-radius: 4px; }
+.question-row.wrong { outline-offset: -2px; }
+.question input[type="text"], .question textarea { width: 100%; max-width: 460px; padding: 10px 12px; border: 1px solid #999; border-radius: 8px; background: white; color: inherit; font-size: 1rem; }
+.question textarea { max-width: none; }
+.question input.short { max-width: 120px; }
+.question input[type="radio"], .question input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #a50f2d; cursor: pointer; }
+.question input:focus-visible, .question textarea:focus-visible { outline: 3px solid #a50f2d; outline-offset: 2px; }
+.question-option { display: flex; align-items: flex-start; gap: 10px; white-space: pre-line; cursor: pointer; }
+.question-option input { margin-top: 2px !important; }
+
+.question-slider { padding: 0 10px; }
+.question-slider > div { display: flex; justify-content: space-between; margin: 0 -10px; color: #666; font-size: 0.9rem; }
+.question-slider strong { color: #1d1417; }
+
+.question-matrix, .question-pairs { gap: 0; }
+.question-matrix > .question-title, .question-pairs > .question-title { margin-bottom: 14px; }
+.question-head, .question-matrix .question-row { display: grid; grid-template-columns: 2.4fr repeat(var(--steps), 1fr); gap: 6px; align-items: center; }
+.question-head { padding: 8px; font-size: 0.8rem; line-height: 1.25; text-align: center; color: #555; }
+.question-row { padding: 10px 8px; }
+.question-row:nth-child(odd) { background: #f4f4f4; }
+.question-matrix .question-option { justify-content: center; }
+/* On wide screens, the head of the table shows the text of the options */
+.question-matrix .question-option span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.question-pairs .question-row { display: grid; grid-template-columns: 1fr minmax(0, 330px) 1fr; gap: 14px; align-items: center; }
+.question-pairs .question-row > span:first-child { text-align: right; }
+.question-pairs .question-row > div { display: flex; justify-content: space-between; }
+.question-pairs label { display: flex; padding: 6px; cursor: pointer; }
+
+@media print {
+  /* The top bar would cover text on every page */
+  body:has(.questions) header { display: none; }
+  /* Browsers let the lines of a grid overlap at a page break */
+  .questions, .questions-text { display: block; padding-top: 0; }
+  .questions h1, .questions p, .questions-text ul { margin-bottom: 8px; }
+  .questions h2 { break-after: avoid; }
+  .questions .MuiButton-root { display: none; }
+}
+
+@media (max-width: 700px) {
+  .questions { padding-left: 14px; padding-right: 14px; }
+  .question-head { display: none; }
+  .question-matrix .question-row { grid-template-columns: 1fr; }
+  .question-matrix .question-row > span { font-weight: bold; }
+  .question-matrix .question-option { justify-content: flex-start; }
+  .question-matrix .question-option span { position: static; width: auto; height: auto; clip-path: none; }
+  .question-pairs .question-row { grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .question-pairs .question-row > div { grid-column: 1 / -1; grid-row: 2; }
+  .question-pairs .question-row > span:first-child { text-align: left; }
+  .question-pairs .question-row > span:last-child { text-align: right; }
+}

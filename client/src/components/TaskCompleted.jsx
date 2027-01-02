@@ -1,16 +1,9 @@
 import React from 'react';
 import { Button, Box } from '@mui/material';
-import { YourDone, completeInstruction, standaloneDone, buttonTryAgain, buttonBackToStart } from '../locales/en';
+import { studyDone, studyDoneText, buttonComplete, sessionIdText, standaloneDone, buttonTryAgain, buttonBackToStart } from '../locales/en';
 import { getStartPath } from './ImageRating/utils';
 
-const TaskCompleted = ({ uuid, standalone }) => {
-
-    const postMessage = () => {
-        window.parent.postMessage(
-            { type: "toolDone", uuid: uuid },
-            "*"
-        );
-    }
+const TaskCompleted = ({ uuid, standalone, completionUrl, contacts }) => {
 
     if (standalone) {
         const mode = `/${window.location.pathname.split('/')[1]}`;
@@ -29,20 +22,13 @@ const TaskCompleted = ({ uuid, standalone }) => {
 
     return (
         <div className='main completed-page'>
-            <div style={{ alignSelf: 'stretch', minWidth: 0, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginTop: '4rem', marginLeft: '1rem', marginRight: '1rem' }}>
-                <h1 style={{ fontSize: '1.5em', margin: '0.83em 0' }}>All your dresses are done 🎉</h1>
-                <p>{YourDone}</p>
-                <Button
-                    variant="outlined"
-                    onClick={postMessage}
-                    style={{ marginTop: '3rem', marginBottom: '3rem' }}
-                >
-                    Please click here to activate the survey and continue.
-                </Button>
-                <Box sx={{ lineHeight: '1.2' }} style={{ fontSize: '0.99rem', textAlign: 'center', width: '38rem', maxWidth: '100%', boxSizing: 'border-box', marginLeft: 'auto', marginRight: 'auto' }}>
-                    <p>{completeInstruction}</p>
-                </Box>
-            </div>
+            <Box sx={{ alignSelf: 'stretch', minWidth: 0, textAlign: 'center', margin: '4rem 1rem 0' }}>
+                <h1 style={{ fontSize: '1.5em', margin: '0.83em 0' }}>{studyDone}</h1>
+                <p>{studyDoneText}</p>
+                {completionUrl && <Button variant="contained" href={completionUrl} sx={{ marginTop: '1rem' }}>{buttonComplete}</Button>}
+                <p style={{ marginTop: '3rem', overflowWrap: 'anywhere' }}>{sessionIdText}<br />{uuid}</p>
+                <p>{contacts?.map(({ name, url }) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" style={{ margin: '0 10px' }}>{name}</a>)}</p>
+            </Box>
         </div>
     );
 };

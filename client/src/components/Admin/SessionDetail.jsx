@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Box, Button, MenuItem, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Link, MenuItem, Table, TableBody, TableCell, TableRow, TextField, Typography } from '@mui/material';
 import { getSession, imageUrl, setMark, targetUrl, zipUrl } from './api';
-import { ChartCard, XYChart } from './Charts';
+import { Card, ChartCard, XYChart } from './Charts';
 import { formatDuration, formatTime, PAGES } from './format';
 import { BORDER, INK_SECONDARY, RED } from '../../theme';
 
@@ -33,7 +33,7 @@ const Mark = ({ session, onError }) => {
   );
 };
 
-const SessionDetail = ({ uuid, onBack, onError }) => {
+const SessionDetail = ({ uuid, onOpen, onBack, onError }) => {
   const [session, setSession] = useState(null);
   const [notFound, setNotFound] = useState(false);
 
@@ -42,7 +42,7 @@ const SessionDetail = ({ uuid, onBack, onError }) => {
   }, [uuid]);
 
   return (
-    <Box sx={{ display: 'grid', gap: '16px' }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '16px' }}>
       <Box sx={{ display: 'flex', gap: '12px' }}>
         <Button variant="outlined" onClick={onBack}>Back to the list</Button>
         {session && <Button variant="outlined" href={zipUrl(uuid)}>Download as ZIP</Button>}
@@ -51,12 +51,43 @@ const SessionDetail = ({ uuid, onBack, onError }) => {
       {session && (
         <>
           <Typography variant="body2" component="div" sx={{ lineHeight: 1.8 }}>
-            <strong>{PAGES[session.page] || session.page}, {session.result}</strong><br />
+            <strong>{PAGES[session.page] || session.page}{session.study && ` (${session.study})`}, {session.result}</strong><br />
             {formatTime(session.started)} to {formatTime(session.last_activity)}, {session.latent_space}-space<br />
             Session {session.uuid}<br />
+            {session.prolific_id && <>Prolific ID {session.prolific_id}<br /></>}
             Versions: client {session.versions.client_version.join(', ') || '–'}, server {session.versions.server_version.join(', ') || '–'}, generator {session.versions.gen_version.join(', ') || '–'}
           </Typography>
+          {session.same_person.length > 0 && (
+            <Alert severity="warning">
+              This Prolific ID has other sessions. Mark the ones that should not count as &quot;exclude&quot;.
+              {session.same_person.map((s) => (
+                <Box key={s.uuid}><Link component="button" type="button" onClick={() => onOpen(s.uuid)}>{formatTime(s.started)}{s.study && ` (${s.study})`}</Link></Box>
+              ))}
+            </Alert>
+          )}
           <Mark session={session} onError={onError} />
+          {session.answers.length > 0 && (
+            <Card title="Questionnaires">
+              {session.answers.map((page) => (
+                <details key={page.page}>
+                  <summary>
+                    <strong>{page.title}</strong>, {formatTime(page.submitted)}, {formatDuration(page.duration_ms)}
+                    {page.submissions > 1 && `, sent ${page.submissions} times, the last one is shown`}
+                  </summary>
+                  <Table size="small" sx={{ marginBottom: '12px' }}>
+                    <TableBody>
+                      {page.answers.map(({ name, question, answer }) => (
+                        <TableRow key={name}>
+                          <TableCell sx={{ width: '60%' }}>{question}</TableCell>
+                          <TableCell sx={{ overflowWrap: 'anywhere' }}>{answer}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </details>
+              ))}
+            </Card>
+          )}
           {session.tasks.map((task) => (
             <Box key={task.id} component="section" sx={{ backgroundColor: 'white', border: `1px solid ${BORDER}`, borderRadius: '14px', padding: '16px' }}>
               <Typography component="h2" sx={{ fontWeight: 'bold' }}>Task {task.id}: {task.result}</Typography>
@@ -90,6 +121,20 @@ const SessionDetail = ({ uuid, onBack, onError }) => {
               ))}
             </Box>
           ))}
+          <Card>
+            <details>
+              <summary><strong>Where this data is stored</strong></summary>
+              <Typography variant="body2" sx={{ margin: '8px 0' }}>
+                For deletion requests. This page deletes nothing, please delete these places on the server by hand. Also think of your downloads and backups.
+                Data that is already published cannot be taken back.
+              </Typography>
+              {session.stored_in.map(({ what, path }) => (
+                <Typography key={path} variant="body2" sx={{ marginBottom: '8px' }}>
+                  {what}<br /><Box component="span" sx={{ fontFamily: 'monospace', overflowWrap: 'anywhere' }}>{path}</Box>
+                </Typography>
+              ))}
+            </details>
+          </Card>
         </>
       )}
     </Box>

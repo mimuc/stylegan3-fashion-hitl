@@ -159,18 +159,37 @@ export const getGeneratorStatus = async () => {
     }
 };
 
+// Pages of the questionnaires, "done" tells which ones are already answered
+export const getQuestionnaire = async (uuid) => {
+    const data = await (await fetch(`${API_ENTRY_POINT}questionnaire/${uuid}`)).json();
+    if (data.status !== "success") throw new Error(data.message);
+    return data;
+};
+
+export const saveQuestionnaire = async (uuid, page, answers, durationMs) => {
+    const response = await fetch(`${API_ENTRY_POINT}questionnaire`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ uuid, page, answers, duration_ms: durationMs }),
+    });
+    const data = await response.json();
+    if (data.status !== "success") throw Object.assign(new Error(data.message), { fields: data.fields });
+};
+
 export const getUUID = async () => {
-    // Latent space from the study link: ?space=w or ?space=z (default)
-    const space = new URLSearchParams(window.location.search).get("space") || "z";
+    // Latent space from the link: ?space=w or ?space=z. Without it, the server decides.
+    const space = new URLSearchParams(window.location.search).get("space");
     // Page that starts the session: study, rate or free
     const mode = window.location.pathname.split("/")[1];
-    const response = await fetch(`${API_ENTRY_POINT}uuid?space=${encodeURIComponent(space)}&mode=${mode}`, {
+    // Study on Prolific: /study?study=<name>
+    const study = new URLSearchParams(window.location.search).get("study");
+    const response = await fetch(`${API_ENTRY_POINT}uuid?mode=${mode}${space ? `&space=${encodeURIComponent(space)}` : ""}${study === null ? "" : `&study=${encodeURIComponent(study)}`}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
         },
     });
     const data = await response.json();
-    if (data.status !== "success") throw new Error(data.message);
+    if (data.status !== "success") throw Object.assign(new Error(data.message), { studyError: data.study_error });
     return data;
 };

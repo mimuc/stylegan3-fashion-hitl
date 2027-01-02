@@ -1,0 +1,47 @@
+{
+    "versionData": "0.3",
+    "docLanguage": "en",
+    "type": "user study",
+    "title": "Online User Study: Generative Fashion Using A Human In The Loop Approach",
+    "duration": "60 minutes",
+    "participants": "20",
+    "personalData": "age, sex, country of birth, and Prolific ID",
+    "storageTime": "at least 10 years",
+    "share": "anonymized",
+    "encryption": "no",
+    "purpose": "This research studies how people can design dresses with generative AI by rating images instead of writing text prompts.",
+    "goal": "The goal is to find out how well the AI can approach a dress that you see or imagine, based on your ratings.",
+    "procedure": "1. You answer questions about yourself.\n2. You read the instructions and try the tool in a tutorial.\n3. For nine target dresses, you rate how similar the generated dresses are to the target dress.\n4. You describe a dress of your own and rate how similar the generated dresses are to it.\n5. You answer questions about the tool and your experience with it.",
+    "compensation": "money",
+    "monetaryCompensation": "{compensation}",
+    "pointsCompensation": "",
+    "institution": "TU Dortmund University",
+    "departmentHead": "",
+    "thePIname": "Sven Mayer",
+    "thePIemail": "",
+    "researchers": [
+        {
+            "name": "Fiona Lau",
+            "email": ""
+        },
+        {
+            "name": "Sven Mayer",
+            "email": ""
+        }
+    ],
+    "ethicalComittee": "",
+    "funding": "",
+    "record": {
+        "demographics": true,
+        "contact": false,
+        "audio": false,
+        "photos": false,
+        "videos": false,
+        "motion": false,
+        "physiological": false,
+        "eyetracking": false,
+        "screenrecording": false,
+        "interaction": true,
+        "notes": false
+    }
+}

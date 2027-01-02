@@ -1,0 +1,581 @@
+{
+  "version": "1",
+  "pages": [
+    {
+      "id": "consent",
+      "when": "before",
+      "title": "Online User Study: Generative Fashion Using A Human In The Loop Approach",
+      "draft": true,
+      "timing": "TimeConsent",
+      "text": [
+        "You are invited to participate in the user study Online User Study: Generative Fashion Using A Human In The Loop Approach, initiated and conducted by Fiona Lau and Sven Mayer. The research is supervised by Sven Mayer at TU Dortmund University. Please note:",
+        "• Your participation is voluntary.",
+        "• The user study will last approximately {minutes} minutes.",
+        {
+          "web": "• We will record personal demographics (age, sex, and country of birth).",
+          "prolific": "• We will record personal demographics (age, sex, country of birth, and Prolific ID)."
+        },
+        "• We will record interaction data (e.g., clicks, timings) during the session.",
+        {
+          "web": "• You will receive no compensation.",
+          "prolific": "• You will receive {compensation} as compensation."
+        },
+        "• We may publish results from this and other sessions.",
+        "• All data you provide in this user study will be published anonymized; thus, they will neither include your name nor be associated with your identity.",
+        "If you have any questions about the whole informed consent process of this research or your rights as a human research subject, please contact Sven Mayer (see the links below). You should carefully read the information below. You may take as much time as you need to read the consent form. If you do not fully agree with something, or if your questions have not all been answered to your satisfaction, then you should not give your consent.",
+        "1. Purpose and Goal of this Research",
+        "This research studies how people can design dresses with generative AI by rating images instead of writing text prompts. The goal is to find out how well the AI can approach a dress that you see or imagine, based on your ratings. Your participation will help us achieve this goal. The results of this research may be presented at scientific or professional meetings or published in scientific proceedings and journals.",
+        "2. Participation and Compensation",
+        {
+          "web": "Your participation in this user study is voluntary. You will be one of approximately {participants} people being tested for this research. You will receive no compensation. You may withdraw and discontinue participation at any time. If possible, you may refuse to answer any questions you do not want to answer or withdraw from participation at any time.",
+          "prolific": "Your participation in this user study is voluntary. You will be one of approximately {participants} people being tested for this research. You will receive {compensation} as compensation for your participation. You may withdraw and discontinue participation at any time without penalty or losing the compensation. If you stop early, please send us a message on Prolific so that we can pay you. If possible, you may refuse to answer any questions you do not want to answer or withdraw from participation at any time."
+        },
+        "At any time and without giving any reason, you can notify us that you want to withdraw the consent given (GDPR Art. 7(3)). In case of withdrawal, your data stored based on your consent will be deleted or anonymized where this is legally permissible (GDPR Art. 17). If deletion is impossible or only possible with unreasonable technical effort, your data will be anonymized by deleting the personal identification information. However, anonymization of your data cannot entirely exclude the possibility of subsequent tracing of information to you via other sources. Finally, once the data is anonymized, the deletion of the data is not possible anymore as we will not be able to identify which data is yours.",
+        "3. Procedure",
+        "After giving consent, you will be guided through the following steps:",
+        "1. You answer questions about yourself.",
+        "2. You read the instructions and try the tool in a tutorial.",
+        "3. For nine target dresses, you rate how similar the generated dresses are to the target dress.",
+        "4. You describe a dress of your own and rate how similar the generated dresses are to it.",
+        "5. You answer questions about the tool and your experience with it.",
+        "The complete procedure of this user study will last approximately {minutes} minutes.",
+        "4. Risks and Benefits",
+        {
+          "web": "There are no risks associated with this user study. Discomforts or inconveniences will be minor and are unlikely to happen. If you feel uncomfortable, you may discontinue your participation. (You will not directly benefit through participation in this user study. We hope that the information obtained from your participation may help to bring forward the research in this field.) With this research, we will advance knowledge in this research field.",
+          "prolific": "There are no risks associated with this user study. Discomforts or inconveniences will be minor and are unlikely to happen. If you feel uncomfortable, you may discontinue your participation. Your benefit in participating is your compensation described above. With this research, we will advance knowledge in this research field."
+        },
+        "5. Data Protection and Confidentiality",
+        "The General Data Protection Regulation (GDPR) of the European Union (EU) governs this data collection. The legal basis for processing personal data is the participant's consent pursuant to Art. 6(1)(a) GDPR. The GDPR guarantees a set of rights to the data subjects, including the right to access, rectification, and erasure of personal data.",
+        "• You have the right to access your personal data at any time (GDPR Art. 15).",
+        "• You have the right to correct inaccurate personal data at any time (GDPR Art. 16).",
+        "• You have the right to have your personal data deleted (GDPR Art. 17).",
+        "• You have the right to limit the processing of your personal data (GDPR Art. 18).",
+        "• You have the right to receive a copy of your personal data and transfer it to another organization (GDPR Art. 20).",
+        "• You have the right to object to the processing of your personal data (GDPR Art. 21).",
+        "If you wish to exercise any of your rights, please contact the researchers.",
+        {
+          "web": "We will record personal data (age, sex, and country of birth) during participation. Researchers will not identify you by your real name in any reports using information obtained from this user study, and your confidentiality as a participant in this user study will remain secure. Data collected in this user study will be treated in compliance with the GDPR.",
+          "prolific": "We will record personal data (age, sex, country of birth, and Prolific ID) during participation. Researchers will not identify you by your real name in any reports using information obtained from this user study, and your confidentiality as a participant in this user study will remain secure. Data collected in this user study will be treated in compliance with the GDPR."
+        },
+        "We will record personal demographics and interaction logs during the user study. All data you provide in this user study will be published anonymized. Subsequent uses of records and data will be subject to standard data use policies that protect the participating individuals' anonymity. We will remove or code any personal information that could identify you before publishing the data to ensure that no one can identify you from the information we share. We will use current scientific standards and known methods for anonymization. When your data are anonymized, they are altered in a manner that they can no longer be traced back to your person or only with disproportionate technical effort. Despite these measures, we cannot guarantee the anonymity of your personal data.",
+        "Your non-anonymized data will be stored for at least 10 years from the time your consent is given, unless you withdraw your consent before this period has elapsed. Your non-anonymized data will be stored in a secure location and will be accessible only to the researchers involved in this work.",
+        "Anonymized data collected can be shared publicly. Data collected that have not been made public will be deleted if you contact the researchers to delete them.",
+        "This consent form will be retained securely and in compliance with the GDPR for no longer than necessary.",
+        "As with any publication or online-related activity, the risk of a breach of confidentiality is always possible. According to the GDPR, the researchers will inform the participant if a breach of confidential data is detected.",
+        "6. Identification of Investigators",
+        "If you have any questions or concerns about the research, or want your data to be deleted, please feel free to contact:",
+        "Principal Investigator: Sven Mayer (Joseph-von-Fraunhofer-Straße 25, 44227 Dortmund)"
+      ],
+      "contacts": [
+        {
+          "name": "Fiona Lau",
+          "url": "https://haii.cs.tu-dortmund.de/team/fiona-lau/"
+        },
+        {
+          "name": "Sven Mayer, Principal Investigator",
+          "url": "https://haii.cs.tu-dortmund.de/team/sven-mayer/"
+        }
+      ],
+      "items": [
+        {
+          "type": "choice",
+          "name": "Consent",
+          "text": "7. Informed Consent and Agreement",
+          "options": [
+            {
+              "value": "1",
+              "text": "I understand the explanation provided to me. I was able to save a copy of this form. I have had all my questions answered to my satisfaction. Therefore, I voluntarily agree to participate in this user study.\nI voluntarily consent to my data being recorded and subsequently processed in line with the GDPR. I have been informed about the consequences of withdrawing my consent."
+            },
+            {
+              "value": "2",
+              "text": "I do not consent to participate in the study."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demographics",
+      "when": "before",
+      "title": "About you",
+      "timing": "TimeDemographics",
+      "items": [
+        {
+          "type": "text",
+          "name": "PROLIFIC_PID",
+          "text": "What is your Prolific ID?",
+          "from_link": "PROLIFIC_PID",
+          "only": "prolific"
+        },
+        {
+          "type": "number",
+          "name": "Age",
+          "text": "How old are you?",
+          "min": 18,
+          "max": 120
+        },
+        {
+          "type": "choice",
+          "name": "Sex",
+          "text": "What is your sex?",
+          "options": [
+            {
+              "value": "1",
+              "text": "Male"
+            },
+            {
+              "value": "2",
+              "text": "Female"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "name": "Country of birth",
+          "text": "What is your country of birth?"
+        },
+        {
+          "type": "slider",
+          "name": "ImportanceClothStyle_1",
+          "text": "My clothing style is very important to me.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ati",
+      "when": "before",
+      "title": "Technical systems",
+      "timing": "TimeAti",
+      "items": [
+        {
+          "type": "matrix",
+          "name": "ATI ",
+          "text": "In the following questionnaire, we will ask you about your interaction with technical systems. The term “technical systems” refers to apps and other software applications, as well as entire digital devices (e.g., mobile phone, computer, TV, car navigation).",
+          "rows": [
+            "I like to occupy myself in greater detail with technical systems.",
+            "I like testing the functions of new technical systems.",
+            "I predominantly deal with technical systems because I have to.",
+            "When I have a new technical system in front of me, I try it out intensively.",
+            "I enjoy spending time becoming acquainted with a new technical system.",
+            "It is enough for me that a technical system works; I don’t care how or why.",
+            "I try to understand how a technical system exactly works",
+            "It is enough for me to know the basic functions of a technical system.",
+            "I try to make full use of the capabilities of a technical system."
+          ],
+          "options": [
+            "completely disagree",
+            "largely disagree",
+            "slightly disagree",
+            "slightly agree",
+            "largely agree",
+            "completely agree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ueq",
+      "when": "after",
+      "title": "User Experience Questionnaire",
+      "timing": "TimeTask1",
+      "text": [
+        "The next questions are with respect to the dresses for which you were given a target dress to recreate.",
+        "Please make your evaluation now.",
+        "For the assessment, please fill out the following questionnaire. The questionnaire consists of pairs of contrasting attributes that may apply to the product. The circles between the attributes represent gradations between the opposites. You can express your agreement with the attributes by ticking the circle that most closely reflects your impression.",
+        "Please decide spontaneously. Don’t think too long about your decision to make sure that you convey your original impression.",
+        "Sometimes you may not be completely sure about your agreement with a particular attribute or you may find that the attribute does not apply completely to the particular product. Nevertheless, please tick a circle in every line.",
+        "It is your personal opinion that counts. Please remember: there is no wrong or right answer!"
+      ],
+      "items": [
+        {
+          "type": "pairs",
+          "name": "UEQ_",
+          "text": "Please make an assessment by ticking one circle per line.",
+          "rows": [
+            [
+              "annoying",
+              "enjoyable"
+            ],
+            [
+              "not understandable",
+              "understandable"
+            ],
+            [
+              "creative",
+              "dull"
+            ],
+            [
+              "easy to learn",
+              "difficult to learn"
+            ],
+            [
+              "valuable",
+              "inferior"
+            ],
+            [
+              "boring",
+              "exciting"
+            ],
+            [
+              "not interesting",
+              "interesting"
+            ],
+            [
+              "unpredictable",
+              "predictable"
+            ],
+            [
+              "fast",
+              "slow"
+            ],
+            [
+              "inventive",
+              "conventional"
+            ],
+            [
+              "obstructive",
+              "supportive"
+            ],
+            [
+              "good",
+              "bad"
+            ],
+            [
+              "complicated",
+              "easy"
+            ],
+            [
+              "unlikable",
+              "pleasing"
+            ],
+            [
+              "usual",
+              "leading edge"
+            ],
+            [
+              "unpleasant",
+              "pleasant"
+            ],
+            [
+              "secure",
+              "not secure"
+            ],
+            [
+              "motivating",
+              "demotivating"
+            ],
+            [
+              "meets expectations",
+              "does not meet expectations"
+            ],
+            [
+              "inefficient",
+              "efficient"
+            ],
+            [
+              "clear",
+              "confusing"
+            ],
+            [
+              "impractical",
+              "practical"
+            ],
+            [
+              "organized",
+              "cluttered"
+            ],
+            [
+              "attractive",
+              "unattractive"
+            ],
+            [
+              "friendly",
+              "unfriendly"
+            ],
+            [
+              "conservative",
+              "innovative"
+            ]
+          ],
+          "steps": 7
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "when": "after",
+      "title": "Target dresses",
+      "timing": "TimeTask2",
+      "text": [
+        "The next questions are with respect to the dresses for which you were given a target dress to recreate."
+      ],
+      "items": [
+        {
+          "type": "slider",
+          "name": "SatisfiedOutcome_1",
+          "text": "In general I was satisfied with the similarity of the final generated dresses to the target dresses.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "SatisfiedTime_1",
+          "text": "The time it took me to search for dresses felt too long.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "Control_1",
+          "text": "I was able to control the AI-Designer to generate the dresses I wanted.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "Q58_1",
+          "text": "It was hard to find out how the slider influences the design of the dresses.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "MentalDemand_1",
+          "text": "How much mental and perceptual activity was required (e.g., thinking, deciding, calculating, remembering, looking, searching, etc.?)",
+          "min": 1,
+          "max": 21,
+          "start": 1,
+          "labels": [
+            "low",
+            "high"
+          ],
+          "show_value": true
+        }
+      ]
+    },
+    {
+      "id": "free",
+      "when": "after",
+      "title": "Your own dress",
+      "timing": "TimeFeeTask",
+      "text": [
+        "The next questions are with respect to the last dress, which you designed based on the text description of your envisioned dress."
+      ],
+      "items": [
+        {
+          "type": "slider",
+          "name": "UseProud_1",
+          "text": "I am proud of my freely designed image based on the text description I provided.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "Q62_1",
+          "text": "The text description matched my final image visually.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "Q75_1",
+          "text": "I would like to use the tool to find free designs without target image or text description.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "when": "after",
+      "title": "General questions",
+      "timing": "TimeGeneral",
+      "items": [
+        {
+          "type": "slider",
+          "name": "UseFun_1",
+          "text": "The tool was very fun to use.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "Q60_1",
+          "text": "Locating similar dresses proved more involved than expected.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "UseAgain_1",
+          "text": "I would definitely use the tool to generate personalized, self designed dresses (or general clothes) and order them.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "Synergy_1",
+          "text": "The synergy of searching and design in one unified process is very interesting.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "choices",
+          "name": "PrimaryAttribute",
+          "text": "What were the primary attributes you thought about during one task experiment to match the new designed dress and the target dress.",
+          "options": [
+            {
+              "value": "1",
+              "text": "Color"
+            },
+            {
+              "value": "6",
+              "text": "Shape"
+            },
+            {
+              "value": "7",
+              "text": "Pattern"
+            },
+            {
+              "value": "8",
+              "text": "Another"
+            }
+          ],
+          "other": {
+            "value": "8",
+            "name": "PrimaryAttribute_8_TEXT"
+          }
+        },
+        {
+          "type": "slider",
+          "name": "PersonalizationAI_1",
+          "text": "The tool provided a higher level of personalization than common generative AI tools.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "PersonalizationE_1",
+          "text": "I prefer the conceptual idea of fashion personalization through AI to conventional e-commerce methods, such as searching in an online shop like Zalando.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "SliderStressfull_1",
+          "text": "Slider rating input to generate creative output is less stressful than prompting wanted outputs from a generative AI.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "LernedPreferences_1",
+          "text": "I like the idea that an AI learns my preferences iteratively and gives me more control over the output.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "slider",
+          "name": "Q61_1",
+          "text": "The concept of personalized AI generated fashion should be further developed.",
+          "min": 0,
+          "max": 100,
+          "start": 50,
+          "labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "type": "text",
+          "name": "Comments",
+          "text": "Feel free to leave any additional comments below.",
+          "optional": true,
+          "long": true
+        }
+      ]
+    }
+  ]
+}
