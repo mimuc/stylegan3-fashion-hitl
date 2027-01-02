@@ -3,7 +3,7 @@ import { getInitialImageForTaskId, getCompletedPath } from './utils';
 import ImageDisplay from './ImageDisplay';
 import RatingInput from './RatingInput';
 import { useFooter } from "../FooterContext";
-import { submitRating, getTaskData, getInitialImages, getTaskImages, markSatisfied, skipTask } from './api';
+import { API_ENTRY_POINT, submitRating, getTaskData, getInitialImages, getTaskImages, markSatisfied, skipTask } from './api';
 import { useNavigate } from 'react-router-dom';
 import { CONFIG } from '../../config';
 import { generatorError } from '../../locales/en';
@@ -190,7 +190,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
                 if (data.newImagesAvailable && data.images) {
                     const serverImages = data.images.map(
-                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
+                        img => `${API_ENTRY_POINT}images/${uuid}/${img}`
                     );
 
                     console.log('[IterateController] Starting new iteration timeout');
@@ -269,7 +269,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
 
             if (data[currentIterKey] && data[currentIterKey].images) {
                 const serverImages = data[currentIterKey].images.map(
-                    img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
+                    img => `${API_ENTRY_POINT}images/${uuid}/${img}`
                 );
                 setCurrentImages(serverImages);
                 setImagesLoaded(true);
@@ -280,7 +280,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                         alert(generatorError);
                     } else if (imageData.images && imageData.images.length > 0) {
                         const serverImages = imageData.images.map(
-                            img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
+                            img => `${API_ENTRY_POINT}images/${uuid}/${img}`
                         );
                         setCurrentImages(serverImages);
                         setImagesLoaded(true);
@@ -314,7 +314,7 @@ export default function IterateController({ uuid, taskId, timer, saveTaskDuratio
                 // short time ut for ease transition
                 setTimeout(() => {
                     const serverImages = imageData.images.map(
-                        img => `https://genfashioneeg.medien.ifi.lmu.de/api/images/${uuid}/${img}`
+                        img => `${API_ENTRY_POINT}images/${uuid}/${img}`
                     );
                     setCurrentImages(serverImages);
                     setImagesLoaded(true);

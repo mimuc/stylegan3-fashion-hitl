@@ -14,6 +14,9 @@ POST /generate      Generate an image from a given z or w vector
 POST /map           Convert z vectors to w vectors
 GET  /unload_model  Remove the model from memory
 
+Every call needs the header X-Generator-Key with the key from the file .env, see .env.example. Without a key in .env, all calls are refused.
+Only the flask-server knows the key. Other computers use its jump server, see flask-server/generator.py.
+
 All routes return JSON with "status". If it is "error", "message" contains the reason. Errors that the
 routes handle themselves are returned with HTTP status 200, so check "status" and not the HTTP code.
 
@@ -31,7 +34,9 @@ from io import BytesIO
 import numpy as np
 
 from datetime import datetime
+import hmac
 import logging
+import os
 import threading
 
 from version import VERSION
@@ -48,6 +53,27 @@ w_range = None  # 1% and 99% quantile of each w dimension
 load_lock = threading.Lock()  # prevents loading the model twice at the same time
 
 gen_version = VERSION  # number in version.py and Git commit
+
+def read_key():
+    """Returns GEN_SERVER_KEY from the file .env, "" if it is missing. Read for every call, so a new key needs no restart."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                name, _, value = line.strip().partition("=")
+                if name.strip() == "GEN_SERVER_KEY":
+                    return value.strip().strip("\"'")
+    return ""
+
+
+@app.before_request
+def check_key():
+    key = read_key()
+    if not key:
+        return jsonify({"status": "error", "message": "GEN_SERVER_KEY is missing in gen-server/.env"}), 503
+    if not hmac.compare_digest(request.headers.get("X-Generator-Key", "").encode(), key.encode()):
+        return jsonify({"status": "error", "message": "GEN_SERVER_KEY in flask-server/.env and gen-server/.env must be the same"}), 401
+
 
 @app.route('/')
 def index():

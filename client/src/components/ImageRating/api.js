@@ -1,6 +1,7 @@
 import { generatorError } from '../../locales/en';
 
-export const API_ENTRY_POINT = "https://genfashioneeg.medien.ifi.lmu.de/api/"
+// "npm start" uses the flask-server on this computer, see vite.config.mjs. The finished website uses the web server.
+export const API_ENTRY_POINT = import.meta.env.DEV ? `${window.location.origin}/api/` : "https://genfashioneeg.medien.ifi.lmu.de/api/"
 
 export const CLIENT_VERSION = __CLIENT_VERSION__;  // set in vite.config.mjs
 

@@ -15,6 +15,7 @@ try {
 export default defineConfig({
   plugins: [react()],
   define: { __CLIENT_VERSION__: JSON.stringify(`${version}+${commit}`) },
-  server: { port: 3000 },
+  // For "npm start": the flask-server on this computer. Port 5001, because macOS uses 5000 itself.
+  server: { port: 3000, proxy: { '/api': process.env.API_SERVER || 'http://127.0.0.1:5001' } },
   build: { outDir: 'build' },
 });

@@ -2,7 +2,7 @@ import numpy as np
 from PIL import Image
 import os
 import random
-import requests
+import generator
 import base64
 from io import BytesIO
 from utils import ensure_directories, load_task_vectors, save_task_vectors, get_current_task_id, load_task_ratings, load_latent_space
@@ -16,8 +16,7 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-gen_server_url = 'http://jupyter.medien.ifi.lmu.de:50010' 
-model_path = "models/00040-network-snapshot-010000.pkl" 
+model_path = generator.MODEL_PATH
 z_dim = Z_DIM  # Input latent dimension
 w_dim = W_DIM  # Intermediate latent dimension (W-space)
 
@@ -49,7 +48,7 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
     logging.info("Load model")
     # Determine the latent dimension based on the working space
     latent_dim = w_dim if latent_space == "w" else z_dim
-    resp_load = requests.post(f'{gen_server_url}/load_model', json={
+    resp_load = generator.post('/load_model', json={
         "model_path": model_path, 
         "z_dim": z_dim,
         "w_dim": w_dim
@@ -110,15 +109,15 @@ def generate_new_images_for_iteration_from_gen_server(uuid, task_id, iteration, 
                 latent_send = latent_vec
             
             # Gen-Server -> sende Vektor (W-space oder Z-space)
-            print(f"Send generate request to {gen_server_url}/generate...")
+            print("Send generate request...")
             gen_request = {
                 'latent_vector': latent_send,
                 'latent_space': 'z' if iteration == 0 else latent_space
             }
             if latent_space == "w":
                 gen_request['truncation_psi'] = W_TRUNCATION_PSI
-            resp_gen = requests.post(
-                f'{gen_server_url}/generate',
+            resp_gen = generator.post(
+                '/generate',
                 json=gen_request,
                 timeout=30  # Timeout für Bildgenerierung
             )
@@ -189,7 +188,7 @@ def generate_initial_images_batch(num_images=13):
     """
     Generate initial imgs
     """
-    global model_path, z_dim, w_dim, gen_server_url
+    global model_path, z_dim, w_dim
     
     # Erstelle Ordner
     img_dir = "./new_img_inits"
@@ -198,12 +197,12 @@ def generate_initial_images_batch(num_images=13):
     os.makedirs(vec_dir, exist_ok=True)
     
     # Lade Modell
-    requests.post(f'{gen_server_url}/load_model', 
+    generator.post('/load_model',
                   json={
                       "model_path": model_path, 
                       "z_dim": z_dim,
                       "w_dim": w_dim
-                  })
+                  }, timeout=60)
     
     # Generiere Bilder
     for i in range(num_images):
@@ -211,11 +210,11 @@ def generate_initial_images_batch(num_images=13):
             latent_random = np.random.randn(1, z_dim).tolist()
 
             # Generiere Bild
-            resp = requests.post(f'{gen_server_url}/generate',
+            resp = generator.post('/generate',
                                json={
                                    'latent_vector': latent_random,
                                    'latent_space': 'z'
-                               })
+                               }, timeout=30)
             result = resp.json()
             
             # Speichere Bild

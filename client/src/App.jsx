@@ -12,7 +12,7 @@ import WelcomeComponent from './components/WelcomeComponent';
 import TutorialComponent from './components/TutorialComponent';
 import { Alert } from '@mui/material';
 import { questionsNotLoaded, studyErrors } from './locales/en';
-import { getUUID } from './components/ImageRating/api';
+import { API_ENTRY_POINT, getUUID } from './components/ImageRating/api';
 import Questionnaire from './components/Questionnaire/Questionnaire';
 import TaskCompleted from './components/TaskCompleted';
 import LandingComponent from './components/LandingComponent';
@@ -31,7 +31,7 @@ function App() {
   const timerRef = useRef(createTimer()).current;
 
   useEffect(() => {
-    fetch("https://genfashioneeg.medien.ifi.lmu.de/api/members")
+    fetch(`${API_ENTRY_POINT}members`)
       .then(response => response.json())
       .then(data => console.log(data))
       .catch(error => console.error("Error fetching data:", error));

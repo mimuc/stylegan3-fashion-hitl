@@ -1,7 +1,7 @@
 """Version of the gen-server, e.g. "0.2.0+08552df": the number is increased by hand, the Git commit is added automatically."""
 import os
 
-NUMBER = "0.2.0"  # increase with every change of the gen-server
+NUMBER = "0.3.0"  # increase with every change of the gen-server
 
 
 def git_commit():

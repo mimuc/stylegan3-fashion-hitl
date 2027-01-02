@@ -31,6 +31,7 @@ client/coverage/
 
 # environment variables
 flask-server/.env
+gen-server/.env
 client/.env
 client/.env.*.local
 !client/.env.example

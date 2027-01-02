@@ -80,6 +80,24 @@ Changes apply at once, but a session keeps the settings it started with, in `tas
 after the first consent; sessions marked as "test" or "exclude" do not count. Both CSV files have the column `study`. The settings are in
 `flask-server/admin-data/studies.json`, not in Git, as they have the completion code.
 
+***Generator***
+
+The gen-server only answers calls with its key. Make one with `openssl rand -hex 32` and set it as `GEN_SERVER_KEY` in `flask-server/.env`
+and `gen-server/.env`, in this order. Both servers read it again for every call.
+
+Other computers use the generator through the flask-server of the web server, `/api/generator`. In `flask-server/.env` on your computer:
+
+	GEN_SERVER_URL=https://genfashioneeg.medien.ifi.lmu.de/api/generator
+	GEN_SERVER_USER=	login of the admin page of the web server
+	GEN_SERVER_PASSWORD=
+
+* `python example_generate.py dress.png` tests it. In your own scripts, use `get` and `post` of `generator.py`, with the routes of `gen-server/app.py`.
+* Allowed are the status, `/load_model` with the model of the study, `/generate` and `/map`, one call at a time. While a study on Prolific is
+  open, all except the status are refused.
+* 10 calls with a wrong login block the admin login for 15 minutes.
+* Complete local copy: `flask run --port 5001` in `flask-server` and `npm start` in `client`. It saves only on your computer. The port is 5001,
+  because macOS uses 5000 itself.
+
 ***Versions***
 
 Client, flask-server and gen-server each have a version such as `0.2.0+08552df`: a number and the Git commit. Increase the number with every

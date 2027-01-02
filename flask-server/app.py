@@ -2,7 +2,6 @@ import os
 import requests
 import json
 import glob
-import numpy as np
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit
@@ -13,6 +12,8 @@ from config import IMAGES_PER_ITERATION
 
 import latent_manipulation_interface
 import admin
+import generator
+from jump_server import jump_server
 from questionnaires import questionnaires, read_studies, start_settings, WEBSITE
 # import eeg_ratings
 
@@ -22,6 +23,7 @@ from utils import get_task_ratings_file, load_task_ratings, save_task_ratings, g
 app = Flask(__name__)
 admin.start_logging()
 app.register_blueprint(admin.admin)
+app.register_blueprint(jump_server)
 
 CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS"], "allow_headers": ["Content-Type", "X-Client-Version"]}})
 
@@ -60,8 +62,6 @@ app.register_blueprint(questionnaires)
 # Dateien
 task_RATINGS_PREFIX = 'task'
 task_RATINGS_SUFFIX = '.json'
-
-GEN_SERVER_URL = "http://jupyter.medien.ifi.lmu.de:50010"
 
 @app.route('/api/')
 def index():
@@ -880,27 +880,6 @@ def save_text():
         traceback.print_exc()
         return jsonify({"error": f"Failed to save text: {str(e)}"}), 500
 
-@app.route("/api/gen-server/status", methods=["GET", "POST"])
-@admin.login_required
-def generate_server_status():
-    '''
-    Get the status of the generation server
-    This endpoint is used to check the status of the generation server.
-
-    Returns
-    -------
-    flask.Response
-        A JSON response containing the status of the generation server. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
-    '''
-    try:
-        response = requests.get(f"{GEN_SERVER_URL}")
-        if response.status_code == 200:
-            return jsonify(response.json())
-        else:
-            return jsonify({"status": "error", "message": "Failed to fetch status from generation server"}), 200
-    except requests.RequestException as e:
-        return jsonify({"status": "error", "message": str(e)}), 200
-
 @app.route("/api/gen-server/load_model", methods=["GET", "POST"])
 def load_generation_model():
     '''
@@ -912,63 +891,20 @@ def load_generation_model():
     flask.Response
         A JSON response. "status" is "success" when the model is ready, "loading" while it is being loaded, or "error" with the details in "message", e.g. if the generation server is offline.
     '''
-    model_path = latent_manipulation_interface.model_path
+    model_path = generator.MODEL_PATH
     try:
-        info = requests.get(GEN_SERVER_URL, timeout=3).json()
+        info = generator.get("/").json()
         if info.get("model_path") == model_path:
             return jsonify({"status": "success", "message": "Model is ready"})
         try:
             # Short timeout to keep the workers free, the generation server continues to load the model
-            response = requests.post(f"{GEN_SERVER_URL}/load_model", json={"model_path": model_path}, timeout=3)
+            response = generator.post("/load_model", json={"model_path": model_path}, timeout=3)
             return jsonify(response.json())
         except requests.ReadTimeout:
             return jsonify({"status": "loading", "message": "Model is being loaded"})
     except requests.RequestException as e:
         return jsonify({"status": "error", "message": str(e)}), 200
 
-@app.route("/api/gen-server/unload_model", methods=["GET", "POST"])
-@admin.login_required
-def unload_generation_model():
-    '''
-    Trigger the model unloading on the generation server
-    This endpoint is used to unload the model from the generation server.
-
-    Returns
-    -------
-    flask.Response
-        A JSON response containing the status of the model unloading process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
-    '''
-    try:
-        response = requests.post(f"{GEN_SERVER_URL}/unload_model")
-        if response.status_code == 200:
-            return jsonify(response.json())
-        else:
-            return jsonify({"status": "error", "message": "Failed to unload model on generation server"}), 200
-    except requests.RequestException as e:
-        return jsonify({"status": "error", "message": str(e)}), 200
-
-@app.route("/api/gen-server/generate", methods=["GET", "POST"])
-@admin.login_required
-def generate():
-    '''
-    Trigger the model unloading on the generation server
-    This endpoint is used to unload the model from the generation server.
-
-    Returns
-    -------
-    flask.Response
-        A JSON response containing the status of the model unloading process. "status" can be "success" or "error". If "error", the "message" key will contain the error details.
-    '''
-    try:
-        response = requests.post(f"{GEN_SERVER_URL}/generate",
-                    json={'latent_vector': np.random.randn(1, 20).tolist()},
-                    timeout=30)
-        if response.status_code == 200:
-            return jsonify(response.json())
-        else:
-            return jsonify({"status": "error", "message": "Failed to unload model on generation server", "details": response.json()}), response.status_code
-    except requests.RequestException as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
 @app.route("/api/skip_task", methods=["POST", "OPTIONS"])
 def skip_task():
     """Skips a task and adds a discontinued flag"""

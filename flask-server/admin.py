@@ -16,7 +16,6 @@ import time
 from collections import deque
 from contextlib import contextmanager
 from datetime import datetime
-from functools import wraps
 from io import BytesIO
 
 import requests
@@ -24,15 +23,15 @@ from flask import Blueprint, Response, jsonify, request, send_file, send_from_di
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from PIL import Image
 
-import latent_manipulation_interface
+import generator
 import questionnaires
 import sessions
+from env import read_env
 from version import VERSION
 
 SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
 LOG_DIR = os.path.join(SERVER_DIR, "logs")
 ADMIN_DATA_DIR = os.path.join(SERVER_DIR, "admin-data")  # marks, studies, failed logins and the key for the cookies
-ENV_FILE = os.path.join(SERVER_DIR, ".env")
 MAX_LINES = 5000
 
 COOKIE = "admin_login"
@@ -64,21 +63,6 @@ def start_logging():
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     logging.getLogger().addHandler(handler)
     logger.info(f"Started flask-server {VERSION}")
-
-
-def read_env():
-    """Returns the KEY=value lines of the file .env."""
-    values = {}
-    if os.path.exists(ENV_FILE):
-        with open(ENV_FILE, encoding="utf-8") as f:
-            for line in f:
-                key, separator, value = line.strip().partition("=")
-                if separator and not key.startswith("#"):
-                    value = value.strip()
-                    if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
-                        value = value[1:-1]
-                    values[key.strip()] = value
-    return values
 
 
 @contextmanager
@@ -130,14 +114,6 @@ def login_error():
         return jsonify({"status": "error", "message": "Please log in"}), 401
 
 
-def login_required(route):
-    """For routes outside of this file."""
-    @wraps(route)
-    def wrapper(*args, **kwargs):
-        return login_error() or route(*args, **kwargs)
-    return wrapper
-
-
 @admin.before_request
 def check_login():
     if request.endpoint != "admin.login":
@@ -151,14 +127,11 @@ def no_store(response):
     return response
 
 
-@admin.route("/api/admin/login", methods=["POST"])
-def login():
-    """Log in with JSON "user" and "password". Sets a cookie that scripts cannot read, valid for 30 days."""
+def password_error(user, password):
+    """Returns None if user name and password are right, otherwise the error response. Also used by the jump server to the generator."""
     env = read_env()
     if not env.get("ADMIN_USER") or not env.get("ADMIN_PASSWORD"):
         return login_error()
-    data = request.get_json(silent=True)
-    data = data if isinstance(data, dict) else {}
 
     # No IP addresses are saved, so the block applies to everybody. Existing logins stay valid.
     with shared_json("failed_logins.json", []) as failed:
@@ -167,13 +140,24 @@ def login():
             logger.warning("Admin login blocked after too many failed logins")
             return jsonify({"status": "error", "message": "Too many failed logins. Please try again in 15 minutes."}), 429
         # Compare both in constant time
-        user_ok = hmac.compare_digest(str(data.get("user", "")).encode(), env["ADMIN_USER"].encode())
-        password_ok = hmac.compare_digest(str(data.get("password", "")).encode(), env["ADMIN_PASSWORD"].encode())
+        user_ok = hmac.compare_digest(str(user).encode(), env["ADMIN_USER"].encode())
+        password_ok = hmac.compare_digest(str(password).encode(), env["ADMIN_PASSWORD"].encode())
         if not (user_ok and password_ok):
             failed.append(time.time())
             logger.warning("Failed admin login")
             return jsonify({"status": "error", "message": "Wrong user name or password"}), 401
 
+
+@admin.route("/api/admin/login", methods=["POST"])
+def login():
+    """Log in with JSON "user" and "password". Sets a cookie that scripts cannot read, valid for 30 days."""
+    data = request.get_json(silent=True)
+    data = data if isinstance(data, dict) else {}
+    refused = password_error(data.get("user", ""), data.get("password", ""))
+    if refused:
+        return refused
+
+    env = read_env()
     logger.info("Admin login")
     response = jsonify({"status": "success"})
     response.set_cookie(COOKIE, signer(env).dumps("admin"), max_age=LOGIN_MAX_AGE_S, path="/api", secure=True, httponly=True, samesite="Strict")
@@ -353,15 +337,15 @@ def get_target(name):
 @admin.route("/api/admin/system", methods=["GET"])
 def get_system():
     """Get the state of the generator, the versions and the free disk space."""
-    generator = {"reachable": False, "model_loaded": False, "version": None, "message": None}
+    state = {"reachable": False, "model_loaded": False, "version": None, "message": None}
     try:
-        info = requests.get(latent_manipulation_interface.gen_server_url, timeout=3).json()
-        generator.update(reachable=True, model_loaded=bool(info.get("model_name")), model=info.get("model_path"),
+        info = generator.get("/").json()
+        state.update(reachable=True, model_loaded=bool(info.get("model_name")), model=info.get("model_path"),
                          version=info.get("gen_version"), message=info.get("message"))
     except (requests.RequestException, ValueError) as e:
-        generator["message"] = str(e)
+        state["message"] = str(e)
     disk = shutil.disk_usage(SERVER_DIR)
-    return jsonify({"status": "success", "generator": generator, "server_version": VERSION,
+    return jsonify({"status": "success", "generator": state, "server_version": VERSION,
                     "disk": {"free": disk.free, "total": disk.total}})
 
 
